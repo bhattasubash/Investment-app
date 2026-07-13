@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Withdrawal | Fortress Wealth</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#252cc6",
+                    "tertiary-fixed": "#dee1ff",
+                    "card-surface": "#F3F4FF",
+                    "text-secondary": "#707070",
+                    "danger": "#E14B4B",
+                    "primary": "#2f2be0",
+                    "on-tertiary-container": "#e2e4ff",
+                    "background-primary": "#FFFFFF",
+                    "outline-variant": "#c6c4d9",
+                    "primary-fixed": "#e1e0ff",
+                    "inverse-primary": "#c0c1ff",
+                    "inverse-on-surface": "#f3f0ef",
+                    "error-container": "#ffdad6",
+                    "surface-tint": "#4242f0",
+                    "on-background": "#1c1b1b",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "on-secondary-fixed": "#01006e",
+                    "on-primary-fixed-variant": "#241cd9",
+                    "on-primary": "#ffffff",
+                    "text-muted": "#9C9C9C",
+                    "surface-bright": "#fcf9f8",
+                    "on-tertiary-fixed-variant": "#334186",
+                    "error": "#ba1a1a",
+                    "surface-container-low": "#f6f3f2",
+                    "secondary-container": "#5a63f5",
+                    "warning": "#FFA72B",
+                    "secondary-fixed": "#e0e0ff",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-dim": "#dcd9d9",
+                    "on-surface-variant": "#454556",
+                    "on-error": "#ffffff",
+                    "tertiary": "#3b4a8e",
+                    "surface-container-high": "#ebe7e7",
+                    "surface-container-highest": "#e5e2e1",
+                    "tertiary-container": "#5462a8",
+                    "outline": "#767588",
+                    "success": "#33C95D",
+                    "surface": "#fcf9f8",
+                    "surface-container": "#f0edec",
+                    "secondary": "#3f47db",
+                    "on-primary-fixed": "#06006c",
+                    "primary-container": "#4b4cf8",
+                    "on-secondary-container": "#fffbff",
+                    "divider": "#ECECF5",
+                    "on-surface": "#1c1b1b",
+                    "secondary-fixed-dim": "#bfc2ff",
+                    "tertiary-fixed-dim": "#b9c3ff",
+                    "background": "#fcf9f8",
+                    "on-tertiary": "#ffffff",
+                    "inverse-surface": "#313030",
+                    "background-secondary": "#F5F6FF",
+                    "on-tertiary-fixed": "#001258",
+                    "on-primary-container": "#e5e3ff",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#e5e2e1",
+                    "on-error-container": "#93000a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "4px",
+                    "lg": "8px",
+                    "xl": "12px",
+                    "2xl": "16px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "xs": "8px",
+                    "base": "8px",
+                    "sm": "16px",
+                    "md": "24px",
+                    "gutter": "24px",
+                    "xxl": "64px",
+                    "xl": "48px",
+                    "margin-desktop": "40px",
+                    "lg": "32px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "caption": ["Inter"],
+                    "display-md": ["Inter"],
+                    "display-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "title-md": ["Inter"]
+            },
+            "fontSize": {
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "caption": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "display-lg": ["38px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .sidebar-item-active { background-color: rgba(255, 255, 255, 0.1); }
+        .premium-input { border: 1px solid #e5e7eb; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .premium-input:focus { border-color: #2f2be0; box-shadow: 0 0 0 2px rgba(47, 43, 224, 0.1); }
+        .btn-hover-lift { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-hover-lift:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c6c4d9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #767588; }
+    </style>
+</head>
+<body class="bg-background text-on-surface">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 shadow-xl flex flex-col py-lg z-50 bg-[#303234]">
+<div class="px-6 mb-10 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style='font-variation-settings: "FILL" 1;'>fort</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-white leading-none">Fortress Wealth</h2>
+<p class="text-[10px] uppercase tracking-widest text-text-muted mt-1">Premium Management</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-white hover:bg-white/10 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<a class="text-white hover:bg-white/10 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-sm text-label-sm">Deposit</span>
+</a>
+<a class="sidebar-item-active text-white rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 shadow-sm" href="#">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Withdrawal</span>
+</a>
+<a class="text-white hover:bg-white/10 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">My Profile</span>
+</a>
+<a class="text-white hover:bg-white/10 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">group_add</span>
+<span class="font-label-sm text-label-sm">Referral</span>
+</a>
+<a class="text-white hover:bg-white/10 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="font-label-sm text-label-sm">KYC</span>
+</a>
+</nav>
+<div class="mt-auto px-2 pb-8">
+<a class="text-danger hover:bg-white/10 rounded-lg px-4 py-3 flex items-center gap-3 transition-all" href="#"><span class="material-symbols-outlined">logout</span><span class="font-label-sm text-label-sm">Logout</span></a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen flex flex-col bg-background-primary">
+<!-- Top Navigation -->
+<header class="w-full top-0 sticky z-40 bg-background border-b border-divider">
+<div class="flex justify-between items-center h-16 px-margin-desktop w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<h1 class="font-title-md text-title-md font-bold text-on-surface">Withdrawal</h1>
+</div>
+<div class="flex items-center gap-6">
+<button class="relative p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-95 transition-transform">
+<span class="material-symbols-outlined" style='font-variation-settings: "wght" 400;'>notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-danger rounded-full border-2 border-background"></span>
+</button>
+<div class="flex items-center gap-3 pl-4 border-l border-divider">
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-surface">Alex Thompson</p>
+<p class="text-[10px] text-text-muted font-medium">Premium Client</p>
+</div>
+<img class="w-9 h-9 rounded-full border border-divider object-cover" data-alt="Alex Thompson" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHpGkwseFf9VUw4_lQEDaNHivkgnVzBYy-ZPyFDmuC_ML0zfsaCmO4aNF8rft-q0Q0QO2DD9YV1QXnpXz5ogkDseXV1VlLs7K6DL7ql2wrkee7NNO6HhQOouVUs0lwSEQzB2UJcmtNLrXnrDmAOCBsyddXDfmwlEgvTp26uHnjuOGVWJMkGK2hdwb0tA-KBK01BeWGJpFD4NTFOCIIj7Pr2gcDwBa5kjgIq3HA5MZ2QV6i7LfEA4s7"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Body -->
+<section class="flex-1 p-margin-desktop max-w-7xl mx-auto w-full">
+<div class="mb-lg">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Asset Withdrawal</h2>
+<p class="font-body-lg text-body-lg text-text-secondary mt-1 max-w-2xl">
+                Add or update your destination wallet. All future withdrawals will be processed to this address.
+            </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Withdrawal Form Section -->
+<div class="lg:col-span-7 bg-background-primary rounded-xl p-8 shadow-sm border border-divider">
+<div class="flex items-start gap-4 mb-8">
+<div class="w-11 h-11 bg-primary/5 rounded-lg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl" style='font-variation-settings: "wght" 300;'>account_balance_wallet</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Withdrawal Wallet</h3>
+<p class="font-caption text-caption text-text-secondary">
+                            Configure your Trust Wallet address for USDT (TRC20) settlements.
+                        </p>
+</div>
+</div>
+<form class="space-y-5">
+<div class="space-y-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Withdrawal Amount</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">payments</span>
+<input class="w-full pl-11 pr-16 py-3.5 bg-surface-container-lowest rounded-lg premium-input outline-none font-body-lg text-body-lg" placeholder="0.00" type="number"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-primary text-label-sm">USDT</span>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Wallet Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">link</span>
+<input class="w-full pl-11 pr-4 py-3.5 bg-surface-container-lowest rounded-lg premium-input outline-none font-body-lg text-body-lg" placeholder="Enter USDT (TRC20) address" type="text"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Confirm Wallet Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">verified</span>
+<input class="w-full pl-11 pr-4 py-3.5 bg-surface-container-lowest rounded-lg premium-input outline-none font-body-lg text-body-lg" placeholder="Re-enter address to confirm" type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2 text-success px-1 h-5" id="matchFeedback" style="opacity: 0;">
+<span class="material-symbols-outlined text-[18px]" style='font-variation-settings: "wght" 600;'>check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Wallet addresses match</span>
+</div>
+<div class="pt-4">
+<button class="w-full bg-[#303234] hover:bg-on-background text-white py-4 rounded-lg flex items-center justify-center gap-3 transition-all btn-hover-lift font-bold">
+                            Save Withdrawal Wallet
+                            <span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+<p class="font-caption text-caption text-text-muted mt-4 text-center">
+                            For security, withdrawals are restricted to this verified address only.
+                        </p>
+</div>
+</form>
+</div>
+<!-- Side Information Column -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Security Card -->
+<div class="bg-surface-container-low rounded-xl p-7 border border-divider"><div class="flex items-center gap-3 mb-5 text-warning"><span class="material-symbols-outlined text-xl" style='font-variation-settings: "FILL" 1;'>warning</span><h4 class="font-title-md text-[18px] font-bold">Security Protocols</h4></div><ul class="space-y-5"><li class="flex gap-4 items-start"><div class="w-1.5 h-1.5 bg-warning rounded-full mt-2 shrink-0"></div><p class="font-caption text-caption text-on-surface-variant leading-relaxed">Ensure the wallet address is correct. Assets sent to an incorrect address cannot be recovered.</p></li><li class="flex gap-4 items-start"><div class="w-1.5 h-1.5 bg-warning rounded-full mt-2 shrink-0"></div><p class="font-caption text-caption text-on-surface-variant leading-relaxed">Fortress Wealth strictly utilizes the <strong>TRC20 (Tron)</strong> network for all USDT withdrawals.</p></li><li class="flex gap-4 items-start"><div class="w-1.5 h-1.5 bg-warning rounded-full mt-2 shrink-0"></div><p class="font-caption text-caption text-on-surface-variant leading-relaxed">Withdrawal requests undergo an institutional security review which may take up to 24 hours.</p></li><li class="flex gap-4 items-start"><div class="w-1.5 h-1.5 bg-warning rounded-full mt-2 shrink-0"></div><p class="font-caption text-caption text-on-surface-variant leading-relaxed">Staff will never ask for your seed phrase or login credentials. Protect your account security.</p></li></ul></div>
+<!-- Info Card -->
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="mt-auto w-full bg-surface-container-low py-12 border-t border-divider">
+<div class="max-w-7xl mx-auto px-margin-desktop">
+<div class="flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 bg-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-[14px]" style='font-variation-settings: "FILL" 1;'>fort</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Fortress Wealth</span>
+</div>
+<p class="font-caption text-caption text-text-muted">
+                    © 2026 Fortress Wealth. Institutional Grade Asset Management.
+                </p>
+<div class="flex gap-5">
+<a class="text-text-muted hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">share</span></a>
+<a class="text-text-muted hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">public</span></a>
+<a class="text-text-muted hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">lock</span></a>
+</div>
+</div>
+</div>
+</footer>
+</main>
+<script>
+    // Input feedback logic
+    const inputs = document.querySelectorAll('input[type="text"]');
+    const feedback = document.getElementById('matchFeedback');
+    
+    const checkMatch = () => {
+        if(inputs[0].value && inputs[1].value && inputs[0].value === inputs[1].value) {
+            feedback.style.opacity = '1';
+        } else {
+            feedback.style.opacity = '0';
+        }
+    };
+
+    inputs.forEach(input => {
+        input.addEventListener('input', checkMatch);
+    });
+</script>
+<div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" id="withdrawalModal">
+<div class="bg-background-primary w-full max-w-2xl rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.12)] overflow-hidden flex flex-col">
+<div class="p-8 border-b border-divider">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Withdrawal Information</h2>
+<p class="font-body-lg text-body-lg text-text-secondary mt-2">Before requesting a withdrawal, please review the following information.</p>
+</div>
+<div class="p-8 space-y-6 overflow-y-auto max-h-[60vh]">
+<div class="space-y-2">
+<h4 class="font-title-md text-[18px] font-bold text-on-surface">Processing Time</h4>
+<p class="font-body-lg text-body-lg text-text-secondary">Withdrawals are reviewed by our operations team and are typically processed within 24 hours.</p>
+</div>
+<div class="space-y-2">
+<h4 class="font-title-md text-[18px] font-bold text-on-surface">Supported Network</h4>
+<p class="font-body-lg text-body-lg text-text-secondary">At this time, Fortress Wealth supports withdrawals only in USDT (TRC20) to your verified Trust Wallet address.</p>
+</div>
+<div class="space-y-2">
+<h4 class="font-title-md text-[18px] font-bold text-on-surface">Withdrawal Review</h4>
+<ul class="space-y-2">
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">info</span>
+<p class="font-body-lg text-body-lg text-text-secondary">Your withdrawal request enters our verification queue.</p>
+</li>
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">lock</span>
+<p class="font-body-lg text-body-lg text-text-secondary">The requested amount is temporarily reserved and cannot be invested or withdrawn again.</p>
+</li>
+<li class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">verified_user</span>
+<p class="font-body-lg text-body-lg text-text-secondary">This is a normal security procedure and does not mean your funds are lost.</p>
+</li>
+</ul>
+</div>
+<div class="space-y-2">
+<h4 class="font-title-md text-[18px] font-bold text-on-surface">Receiving Your Funds</h4>
+<p class="font-body-lg text-body-lg text-text-secondary">After approval, your USDT will be transferred to your verified wallet. Most withdrawals arrive within 2–24 hours, depending on blockchain network conditions.</p>
+</div>
+</div>
+<div class="p-8 bg-surface-container-low border-t border-divider">
+<label class="flex items-center gap-3 cursor-pointer mb-6">
+<input class="w-5 h-5 rounded border-divider text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-body-lg text-body-lg text-on-surface">I have read and understand the withdrawal process.</span>
+</label>
+<div class="flex flex-col sm:flex-row gap-4">
+<button class="flex-1 px-6 py-4 rounded-lg border border-divider bg-white text-on-surface font-bold hover:bg-surface-container-high transition-all" onclick="document.getElementById('withdrawalModal').remove()">
+          Cancel
+        </button>
+<button class="flex-1 px-6 py-4 rounded-lg bg-[#303234] text-white font-bold hover:bg-on-background transition-all btn-hover-lift">
+          Continue Withdrawal
+        </button>
+</div>
+</div>
+</div>
+</div></body></html>

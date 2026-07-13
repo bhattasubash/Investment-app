@@ -1,0 +1,264 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Aura Wealth | Secure Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #F5F6FF;
+        }
+        .organic-gradient {
+            background: linear-gradient(135deg, #A7B8FF 0%, #6F7EFF 25%, #5357FB 55%, #4245F8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        /* Animated blurred organic shapes for depth */
+        .gradient-blur {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.15) 0%, transparent 50%);
+            filter: blur(60px);
+            animation: drift 15s infinite alternate ease-in-out;
+        }
+        @keyframes drift {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(10%, 10%); }
+        }
+        .login-card {
+            box-shadow: 0 12px 64px -12px rgba(60, 70, 255, 0.08), 0 32px 48px -20px rgba(0, 0, 0, 0.04);
+        }
+        .primary-btn-gradient {
+            background: linear-gradient(135deg, #5D62FF, #4347F8);
+            box-shadow: 0 6px 20px rgba(70, 80, 255, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .primary-btn-gradient:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(70, 80, 255, 0.2);
+        }
+        .input-focus-ring:focus-within {
+            box-shadow: 0 0 0 1.5px #2f2be0, 0 0 0 4px rgba(47, 43, 224, 0.1);
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#e5e2e1",
+                    "on-primary-container": "#e5e3ff",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed": "#dee1ff",
+                    "secondary-fixed-dim": "#bfc2ff",
+                    "surface-container-high": "#ebe7e7",
+                    "surface-container": "#f0edec",
+                    "success": "#33C95D",
+                    "inverse-surface": "#313030",
+                    "on-tertiary-fixed": "#001258",
+                    "on-tertiary": "#ffffff",
+                    "surface": "#fcf9f8",
+                    "outline": "#767588",
+                    "on-tertiary-fixed-variant": "#334186",
+                    "text-secondary": "#707070",
+                    "surface-dim": "#dcd9d9",
+                    "on-primary-fixed-variant": "#241cd9",
+                    "surface-bright": "#fcf9f8",
+                    "surface-container-low": "#f6f3f2",
+                    "outline-variant": "#c6c4d9",
+                    "background-primary": "#FFFFFF",
+                    "on-secondary-fixed": "#01006e",
+                    "background-secondary": "#F5F6FF",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "card-surface": "#F3F4FF",
+                    "background": "#fcf9f8",
+                    "secondary": "#3f47db",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#e0e0ff",
+                    "tertiary": "#3b4a8e",
+                    "on-tertiary-container": "#e2e4ff",
+                    "danger": "#E14B4B",
+                    "surface-variant": "#e5e2e1",
+                    "primary": "#2f2be0",
+                    "error": "#ba1a1a",
+                    "warning": "#FFA72B",
+                    "primary-fixed": "#e1e0ff",
+                    "on-secondary-container": "#fffbff",
+                    "tertiary-container": "#5462a8",
+                    "surface-container-lowest": "#ffffff",
+                    "inverse-primary": "#c0c1ff",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#4242f0",
+                    "primary-container": "#4b4cf8",
+                    "secondary-container": "#5a63f5",
+                    "on-primary-fixed": "#06006c",
+                    "inverse-on-surface": "#f3f0ef",
+                    "on-surface-variant": "#454556",
+                    "on-secondary-fixed-variant": "#252cc6",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-surface": "#1c1b1b",
+                    "text-muted": "#9C9C9C",
+                    "divider": "#ECECF5",
+                    "on-background": "#1c1b1b",
+                    "tertiary-fixed-dim": "#b9c3ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "xxl": "64px",
+                    "sm": "16px",
+                    "lg": "32px",
+                    "base": "8px",
+                    "gutter": "24px",
+                    "xs": "8px",
+                    "md": "24px",
+                    "margin-desktop": "40px",
+                    "xl": "48px"
+            },
+            "fontFamily": {
+                    "display-lg-mobile": ["Inter", "Plus Jakarta Sans"],
+                    "display-lg": ["Inter", "Plus Jakarta Sans"],
+                    "headline-sm": ["Inter", "Plus Jakarta Sans"],
+                    "label-sm": ["Inter", "Plus Jakarta Sans"],
+                    "display-md": ["Inter", "Plus Jakarta Sans"],
+                    "caption": ["Inter", "Plus Jakarta Sans"],
+                    "title-md": ["Inter", "Plus Jakarta Sans"],
+                    "body-lg": ["Inter", "Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                    "display-lg": ["38px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                    "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                    "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                    "display-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                    "caption": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                    "title-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                    "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<plasmo-csui id="qaiWebPageCopilotShadowHostEl"></plasmo-csui><body class="min-h-screen flex flex-col items-center justify-center p-6 md:p-12 overflow-x-hidden">
+<!-- Content Shell -->
+<main class="w-full max-w-[1000px] flex flex-col items-center gap-xl">
+<!-- Login Card -->
+<div class="login-card w-full bg-background-primary rounded-[28px] flex flex-col md:flex-row overflow-hidden min-h-[640px]">
+<!-- LEFT PANEL: Brand Narrative (Hidden on mobile small screens) -->
+<section class="organic-gradient md:w-[45%] p-lg md:p-xl flex flex-col justify-between rounded-[24px] m-base md:m-md" style="background-image: linear-gradient(135deg, rgb(138, 157, 255) 0%, rgb(111, 126, 255) 25%, rgb(83, 87, 251) 55%, rgb(66, 69, 248) 100%);">
+<div class="gradient-blur" style="transform: translate(15.6719px, 19.8438px);"></div>
+<div class="relative z-10">
+<!-- Brand Icon (White) -->
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-primary text-[32px]" data-icon="fort" style="font-variation-settings: &quot;FILL&quot; 1;">fort</span>
+<span class="text-on-primary font-bold text-title-md tracking-tight">Fortress Wealth</span>
+</div>
+</div>
+<div class="relative z-10 mb-md">
+<h1 class="text-on-primary font-display-lg text-display-lg-mobile md:text-display-lg mb-sm">Your money, managed by experts</h1>
+<p class="text-on-primary-container opacity-90 font-body-lg text-body-lg">Grow your wealth with confidence through our institutional-grade investment platform.</p>
+</div>
+</section>
+<!-- RIGHT PANEL: Authentication Form -->
+<section class="flex-1 p-lg md:p-xl flex flex-col justify-center">
+<div class="max-w-[400px] mx-auto w-full">
+<!-- Form Header -->
+<div class="mb-xl">
+<div class="w-12 h-12 bg-background-secondary rounded-xl flex items-center justify-center mb-md">
+<span class="material-symbols-outlined text-primary text-[28px]" data-icon="lock" style="font-variation-settings: &quot;FILL&quot; 1;">lock</span>
+</div>
+<h2 class="text-[#111111] font-headline-sm text-headline-sm mb-xs">Log in to your account</h2>
+<p class="text-[#444444] font-caption text-caption">Access your portfolio anytime, anywhere.</p>
+</div>
+<!-- Login Form -->
+<form class="flex flex-col gap-md" onsubmit="return false;">
+<!-- Email Field -->
+<div class="flex flex-col gap-xs">
+<label class="text-[#444444] font-label-sm text-label-sm ml-xs" for="email">EMAIL ADDRESS</label>
+<div class="input-focus-ring bg-background-secondary rounded-[18px] flex items-center px-md h-[52px] transition-all">
+<span class="material-symbols-outlined text-text-muted mr-sm" data-icon="mail">mail</span>
+<input class="bg-transparent border-none w-full h-full focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder:text-text-muted" id="email" placeholder="name@company.com" type="email">
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-xs">
+<label class="text-[#444444] font-label-sm text-label-sm ml-xs" for="password">PASSWORD</label>
+<div class="input-focus-ring bg-background-secondary rounded-[18px] flex items-center px-md h-[52px] transition-all">
+<span class="material-symbols-outlined text-text-muted mr-sm" data-icon="key">key</span>
+<input class="bg-transparent border-none w-full h-full focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder:text-text-muted" id="password" placeholder="••••••••" type="password">
+<button class="ml-sm text-text-muted hover:text-primary transition-colors" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined" data-icon="visibility" id="eye-icon">visibility</span>
+</button>
+</div>
+<div class="flex justify-end">
+<a class="text-primary font-label-sm text-label-sm hover:underline transition-all" href="#">Forgot password?</a>
+</div>
+</div>
+<!-- Submit Button -->
+<button class="bg-[#000000] shadow-lg w-full h-[52px] rounded-[18px] text-white font-semibold text-body-lg flex items-center justify-center gap-sm mt-base transition-all active:scale-[0.98]">
+<span class="">Log In</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<!-- Trust Indicator -->
+
+</div>
+</section>
+</div>
+<!-- Footer Link -->
+<p class="text-on-surface font-body-lg text-body-lg">
+            Don't have an account? 
+            <a class="text-primary font-semibold hover:underline" href="#">Sign up</a>
+</p>
+</main>
+<!-- Global Footer (from JSON blueprint) -->
+<footer class="fixed bottom-0 w-full z-40 flex flex-col md:flex-row justify-center items-center gap-xs pb-sm text-center px-margin-mobile">
+<span class="font-label-sm text-label-sm text-text-muted">© 2026 Aura Wealth Management. Professional grade security.</span>
+<div class="flex gap-sm">
+
+<span class="text-text-muted opacity-30">•</span>
+<a class="text-text-muted font-caption text-caption hover:text-primary transition-colors" href="#">Terms of Service</a>
+<span class="text-text-muted opacity-30">•</span>
+
+</div>
+</footer>
+<script>
+        function togglePassword() {
+            const pwdInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.innerText = 'visibility_off';
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.innerText = 'visibility';
+            }
+        }
+
+        // Add a subtle parallax effect to the left panel gradient
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            const blurs = document.querySelectorAll('.gradient-blur');
+            blurs.forEach(blur => {
+                blur.style.transform = `translate(${x * 20}px, ${y * 20}px)`;
+            });
+        });
+    </script>
+
+
+
+
+</body></html>

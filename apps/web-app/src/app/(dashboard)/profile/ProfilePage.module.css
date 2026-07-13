@@ -1,0 +1,408 @@
+.container {
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px; /* gap-gutter */
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Profile Card */
+.profileCard {
+  background-color: var(--color-background-primary);
+  border-radius: 12px; /* rounded-xl */
+  padding: 24px; /* p-md */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* shadow-sm */
+  border: 1px solid var(--color-divider);
+  text-align: center;
+}
+
+.avatarWrapper {
+  position: relative;
+  width: 128px; /* w-32 */
+  height: 128px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 24px; /* mb-6 */
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--color-divider);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  position: relative;
+  z-index: 10;
+}
+
+.avatarImg {
+  object-fit: cover;
+}
+
+.activeBadge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background-color: var(--color-success);
+  width: 24px; /* w-6 */
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  z-index: 20;
+}
+
+.profileMeta {
+  margin-bottom: 32px; /* mb-8 */
+}
+
+.metaLabel {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px; /* mb-2 */
+}
+
+.metaValue {
+  color: var(--color-on-surface);
+  font-weight: 500;
+  font-size: 14px;
+  margin-bottom: 16px; /* mb-4 */
+}
+
+.userName {
+  font-size: var(--font-size-headline-sm);
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.clientId {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  margin-top: 4px; /* mt-1 */
+}
+
+.uploadBtn {
+  width: 100%;
+  padding-top: 12px; /* py-3 */
+  padding-bottom: 12px;
+  background-color: #303234;
+  color: #ffffff;
+  border-radius: 8px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* gap-2 */
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.uploadBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.uploadBtn:active {
+  transform: translateY(0);
+  scale: 0.98;
+}
+
+/* Security Promo Banner */
+.securityBanner {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-radius: 12px; /* rounded-xl */
+  padding: 28px; /* p-7 */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.bannerContent {
+  position: relative;
+  z-index: 10;
+}
+
+.bannerTitle {
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  margin-bottom: 8px; /* mb-2 */
+}
+
+.bannerDesc {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  margin-bottom: 20px; /* mb-5 */
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.bannerBtn {
+  background-color: #ffffff;
+  color: var(--color-primary);
+  font-weight: 700;
+  padding: 10px 20px; /* px-5 py-2.5 */
+  border-radius: 8px;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bannerBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.bannerWatermark {
+  position: absolute;
+  right: -32px; /* -right-8 */
+  bottom: -32px;
+  opacity: 0.1;
+  color: #ffffff;
+}
+
+.bannerWatermark span {
+  font-size: 140px !important;
+}
+
+/* Details Card */
+.detailsCard {
+  background-color: var(--color-background-primary);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--color-divider);
+  overflow: hidden;
+}
+
+.detailsHeader {
+  padding: 24px; /* px-md */
+  padding-top: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-divider);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detailsTitle {
+  font-size: var(--font-size-headline-sm);
+  color: var(--color-on-surface);
+  font-weight: 700; /* Aeonik Pro Bold */
+}
+
+.detailsDesc {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  margin-top: 4px; /* mt-1 */
+  font-weight: 300;
+}
+
+.securitySettingsBtn {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.securitySettingsBtn:hover {
+  text-decoration: underline;
+}
+
+.rowsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.rowItem {
+  padding: 24px; /* p-md */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-divider);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.rowItem:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.rowItem:active {
+  transform: scale(0.998);
+}
+
+.rowLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* gap-4 */
+}
+
+.rowIconBox {
+  width: 44px; /* w-11 */
+  height: 44px;
+  background-color: var(--color-surface-container-low);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-container);
+  transition: all 0.2s ease;
+}
+
+.rowItem:hover .rowIconBox {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.rowLabel {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+
+.rowValue {
+  font-weight: 700;
+  color: var(--color-on-surface);
+  font-size: 14px;
+}
+
+.rowRight {
+  display: flex;
+  align-items: center;
+  gap: 24px; /* gap-6 */
+}
+
+.badgeSuccess {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: rgba(51, 201, 93, 0.05); /* success/5 */
+  padding: 4px 10px; /* px-2.5 py-1 */
+  border-radius: 4px;
+  border: 1px solid rgba(51, 201, 93, 0.1);
+}
+
+.badgeDanger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-danger);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: rgba(225, 75, 75, 0.05); /* danger/5 */
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(225, 75, 75, 0.1);
+}
+
+.badgeWarning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-warning);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: rgba(255, 167, 43, 0.05); /* warning/5 */
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 167, 43, 0.1);
+}
+
+.detailsActions {
+  background-color: var(--color-surface-container-lowest);
+  padding: 24px; /* p-md */
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px; /* gap-4 */
+}
+
+.discardBtn {
+  padding: 10px 24px; /* px-6 py-2.5 */
+  border-radius: 8px;
+  border: 1px solid var(--color-divider);
+  color: var(--color-on-surface);
+  font-weight: 700;
+  font-size: 14px;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.discardBtn:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.saveBtn {
+  padding: 10px 32px; /* px-8 py-2.5 */
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.saveBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.saveBtn:active {
+  transform: translateY(0);
+  scale: 0.98;
+}
+
+.smallIcon {
+  font-size: 14px !important;
+}
+
+.outlineIcon {
+  color: var(--color-outline);
+}
+
+.buttonIcon {
+  font-size: 18px !important;
+}
+
+

@@ -1,0 +1,462 @@
+.container {
+  width: 100%;
+}
+
+.introText {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-lg);
+  margin-top: -16px; /* -mt-4 */
+  margin-bottom: 32px; /* mb-8 */
+  font-weight: 300;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px; /* gap-gutter */
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.leftCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* gap-gutter */
+}
+
+/* Deposit Card */
+.depositCard {
+  background-color: var(--color-background-primary);
+  border-radius: 16px; /* rounded-xxl / 16px */
+  padding: 24px; /* p-lg */
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1); /* premium-shadow */
+  border: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .depositCard {
+    padding: 32px; /* md:p-xl */
+  }
+}
+
+.cardHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* gap-3 */
+  margin-bottom: 24px; /* mb-lg */
+}
+
+.walletIcon {
+  filter: grayscale(1) opacity(0.6);
+  object-fit: contain;
+}
+
+.cardTitle {
+  font-size: var(--font-size-body-lg);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.qrContainer {
+  margin-bottom: 24px; /* mb-lg */
+}
+
+.qrBorder {
+  padding: 8px; /* p-2 */
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.qrImg {
+  width: 180px;
+  height: 180px;
+  object-contain: contain;
+}
+
+.networkBadge {
+  inline-flex: inline-flex;
+  align-items: center;
+  padding: 6px 16px; /* px-4 py-1.5 */
+  border-radius: 9999px; /* rounded-full */
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font-weight: 700; /* Aeonik Pro Bold */
+  font-size: var(--font-size-label-sm);
+  margin-bottom: 24px; /* mb-lg */
+  border: 1px solid var(--color-divider);
+}
+
+.addressBox {
+  width: 100%;
+  text-align: left;
+  margin-bottom: 32px; /* mb-xl */
+}
+
+.addressLabel {
+  font-size: var(--font-size-label-sm);
+  color: var(--color-text-secondary);
+  font-weight: 700; /* Aeonik Pro Bold */
+  margin-bottom: 8px; /* mb-2 */
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.addressField {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  padding: 14px; /* p-3.5 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px; /* gap-sm */
+  box-shadow: 0 12px 40px rgba(60, 70, 255, 0.18);
+}
+
+.addressText {
+  color: var(--color-on-surface);
+  font-family: monospace;
+  font-size: var(--font-size-body-lg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyIconBtn {
+  color: var(--color-primary);
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.copyIconBtn:hover {
+  color: var(--color-secondary);
+}
+
+.actionBtns {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* gap-3 */
+}
+
+.btnCopyAddress {
+  width: 100%;
+  height: 52px;
+  background-color: #303234;
+  color: #ffffff;
+  border-radius: 8px;
+  font-weight: 700; /* Aeonik Pro Bold */
+  font-size: var(--font-size-body-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btnCopyAddress:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+
+.btnCopySuccess {
+  background-color: var(--color-success) !important;
+}
+
+.btnOpenWallet {
+  width: 100%;
+  height: 52px;
+  background-color: #ffffff;
+  border: 1px solid var(--color-divider);
+  color: var(--color-on-surface);
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnOpenWallet:hover {
+  background-color: var(--color-surface-container);
+}
+
+/* History Card */
+.historyCard {
+  background-color: var(--color-background-primary);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-divider);
+  margin-top: 24px;
+}
+
+@media (min-width: 768px) {
+  .historyCard {
+    padding: 32px;
+  }
+}
+
+.historyHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px; /* mb-lg */
+}
+
+.exportBtn {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.exportBtn:hover {
+  text-decoration: underline;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.tableHeaderRow {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.th {
+  padding-bottom: 12px;
+  font-weight: 700;
+}
+
+.tableBody {
+  display: table-row-group;
+}
+
+.tr {
+  border-bottom: 1px solid var(--color-divider);
+  transition: background-color 0.2s ease;
+}
+
+.tr:hover {
+  background-color: var(--color-surface-container-lowest);
+}
+
+.td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-size: var(--font-size-caption);
+  color: var(--color-on-surface);
+  font-weight: 300;
+}
+
+.tdMono {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-family: monospace;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.amountBold {
+  font-weight: 700; /* Aeonik Pro Bold */
+  font-size: var(--font-size-body-lg);
+  color: var(--color-on-surface);
+}
+
+.amountUnit {
+  font-size: var(--font-size-caption);
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}
+
+.statusCompleted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+}
+
+.statusProcessing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-warning);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+}
+
+.dotSuccess {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+}
+
+.dotWarning {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-warning);
+}
+
+/* Onboarding Process Steps */
+.instructionsCard {
+  background-color: var(--color-background-primary);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-divider);
+}
+
+@media (min-width: 768px) {
+  .instructionsCard {
+    padding: 32px;
+  }
+}
+
+.cardTitleInstructions {
+  font-size: var(--font-size-body-lg);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+  margin-bottom: 24px; /* mb-lg */
+}
+
+.stepsTimeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px; /* gap-8 */
+}
+
+.timelineBar {
+  position: absolute;
+  left: 19px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background-color: var(--color-divider);
+}
+
+.stepItem {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px; /* gap-4 */
+  z-index: 10;
+}
+
+.stepIcon {
+  width: 40px; /* w-10 */
+  height: 40px;
+  background-color: var(--color-surface-container);
+  border-radius: 8px;
+  border: 1px solid var(--color-divider);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-on-surface);
+}
+
+.stepTitle {
+  font-weight: 700;
+  color: var(--color-on-surface);
+  font-size: var(--font-size-caption);
+}
+
+.stepDesc {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: 300;
+}
+
+/* Security notice styles */
+.noticeCard {
+  background-color: #FFFDF5; /* amber-50 equivalent */
+  border-radius: 16px;
+  padding: 24px; /* p-lg */
+  border: 1px solid #FFEBA5; /* amber-200/50 equivalent */
+}
+
+.noticeHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.noticeTitle {
+  font-weight: 700;
+  color: #7A5300; /* amber-900 */
+  font-size: var(--font-size-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.noticeList {
+  color: #8A650D; /* amber-800 */
+  font-size: var(--font-size-caption);
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* space-y-2.5 */
+}
+
+.noticeItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.noticeBullet {
+  color: #FFAA00; /* amber-500 */
+  margin-top: 2px;
+}
+
+.noticeBold {
+  font-weight: 700;
+}
+
+.mediumIcon {
+  font-size: 20px !important;
+}
+
+.shieldIcon {
+  color: #d97706; /* amber-600 */
+  font-size: 20px !important;
+}
+

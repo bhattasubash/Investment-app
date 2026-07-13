@@ -1,0 +1,3566 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+[APP NAME]
+Managed Investment Platform
+Mobile Application (Android & iOS) + Web Administration Portal
+
+Document Version: 1.0
+Document Status: Draft for Client Review & Approval
+Prepared For: [Client Company Name]
+Prepared By: Subash Bhatta
+Date: July 2026
+
+Project Overview
+[APP NAME] is a secure managed investment platform designed to simplify digital investment management through a professionally administered ecosystem. The platform enables users to complete identity verification, deposit funds, monitor compounded investment growth, participate in a multi-level referral program, and request withdrawals through a secure mobile application, while administrators manage financial operations through a centralized web-based administration portal.
+Unlike traditional trading platforms, users do not execute trades directly. Investments are managed internally, while users receive transparent portfolio updates, daily compounded returns, transaction history, referral earnings, and account management features.
+The system prioritizes security, operational transparency, scalability, and privacy, ensuring that sensitive company financial information, administrative identities, and internal operational details are never exposed to end users.
+
+Document Purpose
+This Software Requirements Specification (SRS) defines the complete business, functional, technical, and security requirements for the [APP NAME]
+The document serves as the primary reference for all project stakeholders throughout the software development lifecycle and establishes a single source of truth for planning, implementation, testing, deployment, and future maintenance.
+
+Intended Audience
+This document is intended for:
+	Client Representatives 
+	Project Managers 
+	Business Analysts 
+	Solution Architects 
+	UI/UX Designers 
+	Mobile Application Developers 
+	Backend Developers 
+	QA & Testing Engineers 
+	DevOps Engineers 
+	System Administrators 
+
+Technology Scope
+Mobile Application
+	Android 
+	iOS 
+Administration Portal
+	Responsive Web Application 
+Backend
+	REST API 
+	PostgreSQL Database 
+	Secure Authentication 
+	Financial Transaction Processing 
+	Audit Logging 
+	Notification Services 
+
+Document Classification
+Classification: Confidential
+Distribution: Restricted
+This document contains proprietary business information relating to the [APP NAME] Managed Investment Platform. It is intended solely for the client, authorized stakeholders, and members of the software development team. Unauthorized copying, distribution, disclosure, or reproduction of this document, in whole or in part, is prohibited without prior written consent from the project owner.
+1. Document Control
+
+1.1 Document Information
+Field	Description
+Document Title	Software Requirements Specification (SRS)
+Project Name	[Project Name Placeholder]
+Application Name	[Application Name Placeholder]
+Project Type	Managed Investment Platform
+Document Version	1.0
+Document Status	Draft for Client Review
+Prepared By	Subash Bhatta
+Prepared For	[Client Company Name]
+Date Created	July 2026
+Last Updated	July 2026
+Document Classification	Confidential
+Distribution Level	Client & Development Team Only
+
+1.2 Document Purpose
+This Software Requirements Specification (SRS) formally defines the business requirements, functional requirements, technical architecture, security requirements, business rules, workflows, and acceptance criteria for the [Application Name Placeholder] Managed Investment Platform.
+The purpose of this document is to establish a single, authoritative reference for all stakeholders throughout the software development lifecycle. It serves as the baseline for design, implementation, testing, deployment, and future maintenance.
+Any requirement not explicitly documented within this specification shall be considered out of scope unless approved through the formal change management process.
+
+1.3 Intended Audience
+This document is intended for the following stakeholders:
+Stakeholder	Responsibility
+Client Representatives	Business approval and requirement validation
+Project Manager	Project planning and delivery oversight
+Business Analyst	Requirement validation and change management
+Solution Architect	System architecture and technical design
+UI/UX Designer	User interface and user experience implementation
+Mobile Developers	Android and iOS application development
+Backend Developers	API, business logic, and database implementation
+QA Engineers	Functional and non-functional testing
+DevOps Engineers	Deployment, infrastructure, and monitoring
+System Administrators	Production environment management
+
+1.4 Document Scope
+This document covers the complete Version 1.0 implementation of the Managed Investment Platform, including:
+	Mobile Application (Android) 
+	Mobile Application (iOS) 
+	Web-based Administration Portal 
+	Backend REST APIs 
+	Authentication & Authorization 
+	KYC Verification 
+	Wallet Management 
+	Investment Management 
+	Daily Compounding Engine 
+	Referral System 
+	Rank Management 
+	Deposit Management 
+	Withdrawal Management 
+	Notification System 
+	Transaction History 
+	Administrative Audit Logging 
+	Security Requirements 
+	Database Design 
+	API Specifications 
+	Business Rules 
+	Acceptance Criteria 
+Features not documented within this specification are considered outside the scope of Version 1.0 unless formally approved through a documented change request.
+
+1.5 Document Ownership
+Role	Name
+Business Owner	[To Be Provided by Client]
+Product Owner	[To Be Provided by Client]
+Technical Consultant	Subash Bhatta
+Lead Software Architect	To Be Assigned
+Development Team	To Be Assigned
+QA Team	To Be Assigned
+
+1.6 Confidentiality Statement
+This document contains confidential business, technical, and operational information related to the [Application Name Placeholder] Managed Investment Platform.
+The information contained within this document is intended solely for authorized stakeholders directly involved in the planning, design, development, testing, deployment, and maintenance of the project.
+No section of this document may be copied, reproduced, disclosed, distributed, or transmitted to any third party without prior written authorization from the client.
+
+1.7 Revision History
+Version	Date	Author	Description
+0.1	July 2026	Subash Bhatta	Initial document structure created
+0.5	July 2026	Subash Bhatta	Business requirements documented
+0.8	July 2026	Subash Bhatta	Functional requirements completed
+0.9	July 2026	Subash Bhatta	Client review draft
+1.0	July 2026	Subash Bhatta	Approved baseline specification
+The above revision history is a template and should be updated as the document progresses through review and approval.
+
+1.8 Document Approval
+Role	Name	Signature	Date
+Client Representative	__________________	__________	__________
+Project Manager	__________________	__________	__________
+Technical Consultant	Subash Bhatta	__________	__________
+
+1.9 Distribution List
+Recipient	Purpose
+Client Representatives	Business review and approval
+Project Manager	Project planning and tracking
+Business Analyst	Requirement validation
+Solution Architect	Technical design
+Development Team	System implementation
+QA Team	Testing and quality assurance
+
+1.10 Change Management
+Any modification to the approved requirements documented within this SRS shall follow the project's formal change management process.
+A change request should include:
+	Unique Change Request ID 
+	Request Date 
+	Requested By 
+	Description of the proposed change 
+	Business justification 
+	Impact analysis (scope, timeline, budget, technical) 
+	Approval status 
+	Version affected 
+No changes shall be considered part of the project scope until formally approved by the client and incorporated into a revised version of this document.
+1.7 Revision History
+Version	Date	Author	Description	Status
+0.1	July 2026	Subash Bhatta	Initial draft of the Software Requirements Specification (SRS) created.	Draft
+0.2	July 2026	Subash Bhatta	Incorporated client business requirements, workflows, and investment logic.	Draft
+0.3	July 2026	Subash Bhatta	Added functional requirements, business rules, security requirements, and system architecture.	Draft
+0.4	July 2026	Subash Bhatta	Updated document based on client review and feedback.	Client Review
+1.0	TBD	Subash Bhatta	Final approved version after client sign-off.	Approved
+Revision Policy
+This document follows a controlled versioning process:
+	0.x – Working drafts under preparation and review. 
+	1.0 – First officially approved baseline version. 
+	1.x – Minor revisions, corrections, and clarifications that do not significantly affect scope or functionality. 
+	2.x – Major revisions introducing substantial functional or business changes requiring formal client approval. 
+All revisions shall be documented in this section, including the version number, revision date, author, summary of changes, and approval status, to maintain complete traceability throughout the project lifecycle.
+Table of Contents
+Section	Page No.
+Cover Page	i
+Document Control	ii
+Revision History	iii
+Table of Contents	iv
+1. Introduction	TBD
+2. Overall Product Description	TBD
+3. Business Requirements	TBD
+4. Functional Requirements – User Application	TBD
+    4.1 Authentication Module	TBD
+    4.2 Dashboard Module	TBD
+    4.3 Wallet Module	TBD
+    4.4 Investment Module	TBD
+    4.5 Deposit Module	TBD
+    4.6 Withdrawal Module	TBD
+    4.7 Referral Module	TBD
+    4.8 Rank Module	TBD
+    4.9 KYC Module	TBD
+    4.10 Notification Module	TBD
+    4.11 Profile & Settings Module	TBD
+    4.12 Transaction History Module	TBD
+5. Functional Requirements – Admin Panel	TBD
+    5.1 Admin Dashboard	TBD
+    5.2 User Management	TBD
+    5.3 KYC Management	TBD
+    5.4 Deposit Management	TBD
+    5.5 Withdrawal Management	TBD
+    5.6 Investment Management	TBD
+    5.7 Referral Management	TBD
+    5.8 Rank Management	TBD
+    5.9 Announcement Management	TBD
+    5.10 Audit Log Management	TBD
+    5.11 System Settings	TBD
+6. Financial & Investment Engine	TBD
+    6.1 Investment Lifecycle	TBD
+    6.2 Daily Compounding Engine	TBD
+    6.3 Monthly Referral Settlement	TBD
+    6.4 Wallet Balance Calculation	TBD
+    6.5 Withdrawal Processing	TBD
+7. Referral & Rank System	TBD
+8. KYC System	TBD
+9. Wallet, Deposit & Withdrawal	TBD
+10. Notifications	TBD
+11. Security & Audit Log	TBD
+12. Database Design	TBD
+    12.1 Database Overview	TBD
+    12.2 Entity Relationship Diagram (ERD)	TBD
+    12.3 Table Structures	TBD
+13. API Specifications	TBD
+    13.1 Authentication APIs	TBD
+    13.2 User APIs	TBD
+    13.3 Wallet APIs	TBD
+    13.4 Deposit APIs	TBD
+    13.5 Withdrawal APIs	TBD
+    13.6 Referral APIs	TBD
+    13.7 Admin APIs	TBD
+14. Non-Functional Requirements	TBD
+15. System Diagrams	TBD
+    15.1 System Architecture Diagram	TBD
+    15.2 User Flow Diagram	TBD
+    15.3 Activity Diagrams	TBD
+    15.4 Sequence Diagrams	TBD
+    15.5 State Diagrams	TBD
+16. Acceptance Criteria	TBD
+17. Appendix	TBD
+    17.1 Glossary	TBD
+    17.2 Acronyms	TBD
+    17.3 References	TBD
+    17.4 Assumptions & Dependencies	TBD
+1. Introduction
+1.1 Purpose
+The purpose of this Software Requirements Specification (SRS) is to define the complete business, functional, technical, and security requirements for the [Application Name Placeholder] Managed Investment Platform.
+This document serves as the primary reference throughout the software development lifecycle, ensuring that all stakeholders—including the client, project managers, software architects, designers, developers, quality assurance engineers, and system administrators—have a shared understanding of the project's objectives, business processes, system functionality, and implementation requirements.
+The SRS establishes a single source of truth for the platform and minimizes ambiguity by documenting all approved requirements before development begins. It also serves as the baseline for project planning, development, testing, deployment, and future maintenance.
+
+1.2 Project Overview
+The [Application Name Placeholder] is a secure managed investment platform designed to provide users with a simple, transparent, and secure investment experience through a professionally managed investment model.
+Unlike conventional trading platforms, users do not execute trades or manage investment portfolios themselves. Instead, users complete Know Your Customer (KYC) verification, deposit funds into the platform, and participate in a managed investment program where their investment balance grows through a predefined daily compounding mechanism.
+The platform also provides users with live market information for informational purposes, including selected cryptocurrency, forex, commodity, and stock market data. These live market updates do not affect the user's investment balance, which is managed independently by the platform according to predefined business rules.
+The system consists of two major components:
+	Mobile Application (Android & iOS) – Used by investors to manage their accounts, complete KYC, deposit funds, monitor investment growth, manage referrals, and request withdrawals. 
+	Web-Based Administration Portal – Used by authorized administrators to manage users, verify KYC submissions, approve financial transactions, manage referrals, monitor platform activities, and administer the overall system. 
+The platform is designed with a strong emphasis on security, privacy, transparency, scalability, and operational efficiency.
+
+1.3 Scope
+Version 1.0 of the platform includes the complete implementation of the managed investment ecosystem, including:
+	User Registration and Authentication 
+	User Profile Management 
+	Automatic and Manual KYC Verification 
+	Secure Wallet Management 
+	Investment Management 
+	Daily 1% Compounding Engine 
+	Deposit Management 
+	Withdrawal Management 
+	Referral System 
+	Rank Progression System 
+	Live Market Information 
+	Notification System 
+	Transaction History 
+	Administrative Web Portal 
+	Audit Logging 
+	Security Controls 
+	RESTful Backend APIs 
+	Relational Database 
+	Mobile Applications for Android and iOS 
+Features not explicitly described within this document shall be considered outside the scope of Version 1.0 unless approved through the project's formal change management process.
+
+1.4 Business Objective
+The primary objective of the platform is to provide users with a secure and intuitive digital investment experience while enabling administrators to efficiently manage investments, user verification, financial transactions, referrals, and operational workflows through a centralized administration portal.
+The system is intended to:
+	Simplify user onboarding through a guided registration and KYC process. 
+	Provide a transparent investment experience based on predefined daily compounded growth. 
+	Maintain accurate financial records through a secure internal wallet and transaction ledger. 
+	Encourage platform growth through a structured multi-level referral program. 
+	Ensure secure handling of financial operations through administrative approval workflows and comprehensive audit logging. 
+	Protect sensitive operational and financial information from unauthorized access or exposure. 
+
+1.5 Intended Audience
+This document is intended for the following stakeholders:
+Stakeholder	Purpose
+Client Representatives	Requirement review, validation, and approval
+Project Manager	Project planning, scope management, and delivery
+Business Analyst	Requirement analysis and change management
+Solution Architect	System architecture and technical planning
+UI/UX Designer	User interface and user experience implementation
+Mobile Developers	Android and iOS application development
+Backend Developers	API development, business logic, and database implementation
+QA Engineers	Functional and non-functional testing
+DevOps Engineers	Deployment, infrastructure, and monitoring
+System Administrators	Production environment management and operational support
+
+1.6 Definitions, Acronyms, and Abbreviations
+Term	Description
+SRS	Software Requirements Specification
+API	Application Programming Interface
+KYC	Know Your Customer – Identity verification process required before investing
+OTP	One-Time Password used for user verification
+JWT	JSON Web Token used for secure authentication
+REST	Representational State Transfer architectural style for web APIs
+UI	User Interface
+UX	User Experience
+Admin	Authorized platform administrator responsible for system operations
+Investor	Registered user of the investment platform
+Wallet	Internal digital balance maintained within the platform for each user
+Daily Compounding	Automatic daily growth of the user's wallet balance at the configured rate
+Pending Referral Earnings	Referral commissions accumulated but not yet credited to the user's wallet
+Audit Log	Secure record of administrative and financial activities performed within the platform
+
+1.7 Assumptions and Dependencies
+The implementation of the platform is based on the following assumptions:
+	The client will provide all required branding assets, including the application name, company logo, and brand guidelines, before production deployment. 
+	The client will provide legal documentation such as the Privacy Policy and Terms & Conditions before the production release. 
+	A third-party KYC verification provider will be selected and integrated by the client before deployment. 
+	Trust Wallet will be used for handling cryptocurrency deposits and withdrawals, with administrative verification of transactions. 
+	Live market data will be obtained through approved third-party data providers. 
+	Users will require an active internet connection to access platform services. 
+	The platform will comply with applicable financial, privacy, and data protection regulations within its intended operating regions. 
+
+1.8 References
+This Software Requirements Specification has been prepared based on:
+	Client requirement discussions and requirement clarification sessions. 
+	Approved UI/UX designs and finalized application screens. 
+	Business workflow documentation. 
+	Industry best practices for secure financial application development. 
+	Standard software engineering principles and documentation practices. 
+
+2. Overall Product Description
+2.1 Product Overview
+[Application Name Placeholder] is a secure, mobile-first managed investment platform designed to enable users to participate in professionally managed investment opportunities through a simple and transparent digital experience.
+The platform allows users to register, complete Know Your Customer (KYC) verification, deposit funds, monitor investment growth, participate in a referral program, and request withdrawals through a dedicated mobile application. Administrative users manage platform operations through a secure web-based administration portal.
+Unlike traditional trading applications, users are not responsible for executing trades or managing investment portfolios. Instead, the platform follows a managed investment model in which all operational investment activities are handled by the organization. Users simply monitor the performance of their investment balance through the application.
+The system provides a predefined daily compounding mechanism, where the user's investment wallet grows automatically based on the configured daily growth rate. Live market prices and financial charts are displayed for informational purposes only and do not directly affect the user's investment balance.
+The platform has been designed with strong emphasis on:
+	Security 
+	Privacy 
+	Operational transparency 
+	Financial integrity 
+	Scalability 
+	Ease of use 
+________________________________________
+2.2 Product Perspective
+The platform consists of three primary components working together as a single ecosystem.
+Mobile Application
+The mobile application serves as the primary interface for investors.
+Users can:
+	Register an account 
+	Log in securely 
+	Complete KYC verification 
+	Deposit investment funds 
+	Monitor wallet growth 
+	View transaction history 
+	Track referral earnings 
+	Monitor rank progression 
+	Request withdrawals 
+	Receive notifications 
+	Manage account settings 
+________________________________________
+Administration Portal
+The administration portal provides authorized administrators with centralized control over the platform.
+Administrators can:
+	Manage users 
+	Verify KYC applications 
+	Approve deposits 
+	Approve withdrawals 
+	Configure investment settings 
+	Monitor referrals 
+	Manage announcements 
+	View audit logs 
+	Monitor financial transactions 
+	Manage platform configuration 
+________________________________________
+Backend Services
+The backend acts as the core processing engine responsible for:
+	Authentication 
+	Wallet management 
+	Daily compounding calculations 
+	Referral calculations 
+	Monthly referral settlement 
+	Notification delivery 
+	Transaction processing 
+	Administrative approval workflows 
+	Security enforcement 
+	Audit logging 
+	Database management 
+________________________________________
+2.3 Product Objectives
+The primary objectives of the platform are:
+	Provide a secure digital investment experience. 
+	Simplify investment management through an intuitive mobile application. 
+	Eliminate unnecessary complexity for end users. 
+	Maintain complete transparency of user balances and transactions. 
+	Automate recurring investment calculations. 
+	Encourage platform growth through a structured referral program. 
+	Ensure all financial operations are secure and auditable. 
+	Provide administrators with centralized operational control. 
+________________________________________
+2.4 Product Features
+Version 1.0 includes the following major features.
+User Application
+	User Registration 
+	Secure Authentication 
+	OTP Verification 
+	Password Recovery 
+	Profile Management 
+	Automatic KYC Verification 
+	Manual KYC Review (Fallback) 
+	Wallet Dashboard 
+	Investment Wallet 
+	Daily Compounded Growth 
+	Deposit Submission 
+	Deposit Status Tracking 
+	Withdrawal Request 
+	Withdrawal Status Tracking 
+	Transaction History 
+	Referral Dashboard 
+	Rank Progress Tracking 
+	Live Market Information 
+	Push Notifications 
+	Account Settings 
+________________________________________
+Administration Portal
+	Secure Admin Authentication 
+	Dashboard Analytics 
+	User Management 
+	KYC Management 
+	Deposit Approval 
+	Withdrawal Approval 
+	Investment Monitoring 
+	Referral Management 
+	Rank Management 
+	Notification Management 
+	Announcement Management 
+	Audit Log Management 
+	System Configuration 
+________________________________________
+2.5 User Classes
+The platform supports two primary user roles.
+Investor
+An investor is a registered platform user.
+An investor can:
+	Register 
+	Authenticate 
+	Complete KYC 
+	Deposit funds 
+	View wallet 
+	View investment growth 
+	Invite referrals 
+	Monitor referral earnings 
+	Request withdrawals 
+	View transaction history 
+	Manage account settings 
+Investors cannot:
+	Execute trades 
+	Modify investment rates 
+	Approve transactions 
+	Access administrative functions 
+	View internal operational information 
+________________________________________
+Administrator
+Administrators are authorized personnel responsible for operating the platform.
+Administrators can:
+	Manage users 
+	Approve KYC 
+	Approve deposits 
+	Approve withdrawals 
+	Configure system settings 
+	Publish announcements 
+	Manage referrals 
+	View audit logs 
+	Monitor platform activity 
+Administrators cannot bypass security controls or perform unauthorized financial operations outside their assigned permissions.
+________________________________________
+2.6 Operating Environment
+The platform is designed to operate within the following environment.
+Mobile Application
+	Android (Latest supported versions) 
+	iOS (Latest supported versions) 
+________________________________________
+Administration Portal
+	Modern Web Browsers 
+	Desktop and Laptop Devices 
+________________________________________
+Backend
+	Cloud-hosted REST API 
+	Relational Database 
+	Secure Authentication Services 
+	Background Job Processing 
+	Notification Services 
+________________________________________
+2.7 Design Principles
+The platform has been designed according to the following principles.
+Simplicity
+The user interface should be intuitive and require minimal technical knowledge.
+________________________________________
+Security
+All financial operations must be authenticated, authorized, encrypted, and recorded.
+________________________________________
+Privacy
+The application shall never expose company financial information, administrative identities, operational wallets, or confidential infrastructure details to end users.
+________________________________________
+Transparency
+Users shall always have visibility into:
+	Current wallet balance 
+	Transaction history 
+	Referral earnings 
+	Withdrawal status 
+	Investment growth 
+________________________________________
+Reliability
+Financial calculations must remain consistent, accurate, and recoverable.
+________________________________________
+Scalability
+The system architecture shall support future expansion without major redesign.
+________________________________________
+2.8 Constraints
+The platform operates under the following business constraints.
+	Minimum investment amount: USD 100 
+	Daily investment growth: 1% (compounded daily) 
+	Single investment wallet per user 
+	Withdrawal lock period: 60 days 
+	Withdrawal fee: 12% 
+	Daily withdrawal limit: USD 3,000 
+	Referral commission: 6% 
+	Maximum referral depth: 7 levels 
+	Referral earnings are credited on the 5th day of each month 
+	One active login session per user 
+	Live market data is informational only 
+	Investment activities are managed internally by the organization 
+________________________________________
+2.9 Assumptions and Dependencies
+The successful operation of the platform depends on:
+	Availability of internet connectivity 
+	Third-party KYC verification service 
+	Trust Wallet for cryptocurrency transfers 
+	Reliable market data provider 
+	Secure cloud infrastructure 
+	Availability of push notification services 
+	Timely administrative approval of financial operations 
+	Client-provided branding and legal documentation before production deployment
+  
+3. Business Requirements
+3.1 Business Overview
+[Application Name Placeholder] is a managed investment platform that enables users to invest funds through a professionally managed investment model. The platform is designed to simplify investing by removing the complexity of self-directed trading while providing users with transparent visibility into their investment growth.
+Users register on the platform, complete identity verification, deposit investment funds, and participate in a predefined investment program where their wallet balance grows through a daily compounded return mechanism. Investment operations are managed internally by the organization, while users monitor their portfolio through the mobile application.
+The platform also incorporates a structured referral system to encourage user acquisition and organic growth. Referral commissions are calculated based on qualifying investments and are settled monthly according to predefined business rules.
+All financial operations—including deposits, withdrawals, KYC verification, wallet updates, and referral settlements—are controlled through administrative approval workflows and protected by comprehensive security controls and audit logging.
+
+3.2 Business Objectives
+The primary objectives of the platform are:
+BO-01 – Simplify Digital Investment
+Provide investors with an intuitive mobile application that allows them to participate in managed investments without requiring trading knowledge.
+BO-02 – Secure Financial Operations
+Ensure that all financial transactions are processed securely through controlled administrative approval workflows.
+BO-03 – Maintain Accurate Investment Growth
+Automatically calculate and apply the configured daily compounding growth to eligible wallet balances while maintaining complete financial accuracy.
+BO-04 – Encourage User Acquisition
+Increase platform growth through a structured seven-level referral program.
+BO-05 – Ensure Regulatory Compliance
+Verify investor identity using an automated KYC solution with manual administrative review available when automatic verification fails.
+BO-06 – Protect User Privacy
+Ensure that no sensitive operational, administrative, banking, or infrastructure information is exposed to platform users.
+BO-07 – Maintain Operational Transparency
+Allow investors to monitor wallet balances, transaction history, referral progress, investment growth, and withdrawal status in real time.
+BO-08 – Provide Administrative Control
+Enable administrators to efficiently manage users, financial operations, referrals, KYC, notifications, and system configuration through a centralized administration portal.
+
+3.3 Business Stakeholders
+Stakeholder	Responsibilities
+Platform Owner	Owns the business and defines operational policies.
+System Administrators	Manage platform operations, users, investments, KYC, deposits, withdrawals, referrals, and configurations.
+Investors	Register, complete KYC, invest funds, monitor wallet growth, invite referrals, and request withdrawals.
+Compliance Team	Oversees identity verification and regulatory compliance.
+Customer Support	Assists users with account-related issues and operational inquiries.
+Development Team	Implements and maintains the platform.
+
+3.4 Business Workflow
+The high-level business workflow is as follows:
+	User registers an account. 
+	User verifies their email and secures the account. 
+	User completes KYC verification. 
+	Automatic KYC verification is attempted. 
+	If automatic verification fails, an administrator may manually review and approve or reject the application. 
+	After successful KYC approval, the user can submit an investment deposit. 
+	The administrator verifies the submitted payment. 
+	Upon approval, the deposited amount is credited to the user's investment wallet. 
+	Beginning the following eligible calculation cycle, the wallet balance grows by the configured daily compounded return. 
+	Users may invite referrals through their unique referral code. 
+	Referral commissions accumulate throughout the month. 
+	On the 5th day of each month, accumulated referral commissions are credited to the user's wallet. 
+	Credited referral earnings become part of the wallet balance and participate in future daily compounding. 
+	Users may request withdrawals after satisfying the 60-day lock period. 
+	Administrators review and approve withdrawal requests. 
+	Approved withdrawals are processed, deducted from the wallet, and recorded in the transaction ledger. 
+
+3.5 Core Business Rules
+Investment Rules
+	Minimum initial investment is USD 100. 
+	Users may make additional investments at any time after the initial investment. 
+	Additional investments are added to the current wallet balance after administrative approval. 
+	Daily compounding is calculated using the current wallet balance. 
+	Investment growth is always positive according to the configured business policy. 
+	Users do not manually trade assets. 
+
+Wallet Rules
+	Wallet balance remains zero until a deposit is approved. 
+	Only administrator-approved deposits increase the wallet balance. 
+	Approved referral settlements increase the wallet balance. 
+	Approved investment growth updates increase the wallet balance. 
+	Approved withdrawals decrease the wallet balance. 
+	Every wallet modification must be recorded in the transaction ledger. 
+
+Referral Rules
+	The referral system supports seven levels. 
+	Commission is calculated as 6% of the referred user's approved investment amount. 
+	Referral commissions accumulate during the month. 
+	Referral commissions are credited only on the 5th day of each month. 
+	Pending referral earnings cannot be withdrawn or reinvested before settlement. 
+	Once credited, referral earnings become part of the investment wallet and participate in daily compounding. 
+
+Withdrawal Rules
+	Withdrawals are locked for 60 days from each approved investment. 
+	Withdrawal requests submitted before the lock period expires shall not be permitted. 
+	Maximum withdrawal amount per day is USD 3,000. 
+	A 12% withdrawal fee shall be deducted automatically from approved withdrawals. 
+	Withdrawal requests require administrative approval before processing. 
+KYC Rules
+	KYC must be completed before any investment is accepted. 
+	Automatic KYC verification is the primary verification method. 
+	Manual administrator verification is available if automatic verification fails. 
+	Rejected KYC applications may be resubmitted. 
+
+Privacy Rules
+The application shall never expose:
+	Administrative identities. 
+	Company wallet addresses. 
+	Internal banking information. 
+	Internal financial records. 
+	Operational infrastructure. 
+	Sensitive user information belonging to other investors. 
+
+3.6 Success Criteria
+The platform shall be considered operationally successful when:
+	Users can register and complete KYC successfully. 
+	Approved deposits are credited accurately. 
+	Daily compounding calculations are executed correctly. 
+	Referral commissions are calculated and settled accurately. 
+	Withdrawal requests follow all business rules. 
+	Financial balances remain accurate after every transaction. 
+	Audit logs capture all sensitive administrative activities. 
+	User data remains secure and confidential. 
+	Administrative operations can be completed efficiently. 
+
+3.7 Business Constraints
+The platform operates under the following constraints:
+Constraint	Description
+Minimum Investment	USD 100
+Daily Growth	1% compounded daily
+Withdrawal Lock Period	60 days
+Withdrawal Fee	12%
+Daily Withdrawal Limit	USD 3,000
+Referral Levels	7
+Referral Commission	6%
+Referral Settlement	5th day of each month
+KYC Requirement	Mandatory before investing
+Device Login	One active device per user
+Admin Approval	Required for deposits and withdrawals
+
+3.8 Business Risks
+The platform must mitigate the following business risks:
+	Unauthorized access to user accounts. 
+	Fraudulent KYC submissions. 
+	Incorrect wallet balance updates. 
+	Duplicate financial transactions. 
+	Unauthorized administrative actions. 
+	Manipulation of referral earnings. 
+	Financial inconsistencies caused by failed transaction processing. 
+	Exposure of confidential business or user information. 
+	Service interruptions affecting investment calculations or financial operations.
+
+4. Functional Requirements – User Application
+4.1 Authentication Module
+Overview
+The Authentication Module is responsible for secure user onboarding, account access, session management, and credential recovery. It ensures that only authenticated users can access the investment platform while enforcing security controls such as OTP verification, password encryption, and single-device login.
+
+Functional Requirements
+ID	Requirement
+FR-AUTH-001	The system shall allow new users to register using Full Name, Email Address, Mobile Number, Password, and optional Referral Code.
+FR-AUTH-002	The system shall validate all required fields before account creation.
+FR-AUTH-003	The system shall verify email ownership using OTP verification.
+FR-AUTH-004	The system shall reject expired or invalid OTP codes.
+FR-AUTH-005	Users shall be able to resend OTP after the configured timeout period.
+FR-AUTH-006	The system shall encrypt user passwords before storing them.
+FR-AUTH-007	Users shall be able to securely log in using registered credentials.
+FR-AUTH-008	Only one active device session shall be allowed per user account.
+FR-AUTH-009	Logging in from a new device shall terminate the previous active session.
+FR-AUTH-010	Users shall be able to reset forgotten passwords using email verification.
+FR-AUTH-011	Users shall be automatically redirected to the Dashboard after successful login.
+FR-AUTH-012	Failed login attempts shall be recorded in the audit log.
+
+Validation Rules
+	Email must be unique. 
+	Mobile number must be unique. 
+	Password must satisfy minimum security requirements. 
+	OTP expires after configured duration. 
+	Referral code is optional. 
+
+4.2 Dashboard Module
+Overview
+The Dashboard serves as the primary landing page after login and provides users with an overview of their investment portfolio and platform activities.
+
+Functional Requirements
+ID	Requirement
+FR-DASH-001	Display current wallet balance.
+FR-DASH-002	Display today's compounded increase.
+FR-DASH-003	Display total deposited amount.
+FR-DASH-004	Display total referral earnings (credited only).
+FR-DASH-005	Display pending referral earnings separately.
+FR-DASH-006	Display recent transactions.
+FR-DASH-007	Display current investment status.
+FR-DASH-008	Display market charts and live market prices.
+FR-DASH-009	Live market prices shall not affect wallet calculations.
+FR-DASH-010	Dashboard data shall refresh after administrative updates.
+
+4.3 Wallet Module
+Overview
+The Wallet Module maintains the user's investment balance and reflects all approved financial activities.
+
+Functional Requirements
+ID	Requirement
+FR-WALLET-001	Wallet balance shall initially be zero.
+FR-WALLET-002	Approved deposits shall increase wallet balance.
+FR-WALLET-003	Daily compounding shall increase wallet balance.
+FR-WALLET-004	Approved referral settlements shall increase wallet balance.
+FR-WALLET-005	Approved withdrawals shall decrease wallet balance.
+FR-WALLET-006	Wallet balance shall never become negative.
+FR-WALLET-007	Wallet shall display available balance.
+FR-WALLET-008	Wallet updates shall occur only after administrator approval where applicable.
+
+4.4 Investment Module
+Overview
+The Investment Module manages investment lifecycle, wallet growth, and daily compounding.
+
+Functional Requirements
+ID	Requirement
+FR-INV-001	Minimum first investment shall be USD 100.
+FR-INV-002	Users may invest additional funds after the initial investment.
+FR-INV-003	Additional investments require administrator approval.
+FR-INV-004	Approved investments shall be merged with current wallet balance.
+FR-INV-005	Daily wallet growth shall be calculated at 1% compounded daily.
+FR-INV-006	Daily compounding shall use the wallet balance at the start of the calculation cycle.
+FR-INV-007	Growth calculations shall be performed automatically by the system.
+FR-INV-008	Investment history shall remain permanently available.
+
+4.5 Deposit Module
+Overview
+Users submit investment deposits through cryptocurrency transfer using Trust Wallet.
+
+Functional Requirements
+ID	Requirement
+FR-DEP-001	Display supported cryptocurrency network(s).
+FR-DEP-002	Display investment wallet address or QR code.
+FR-DEP-003	Allow upload of payment proof.
+FR-DEP-004	Deposit remains Pending until approved.
+FR-DEP-005	Administrator approval credits the wallet.
+FR-DEP-006	Rejected deposits shall not modify wallet balance.
+FR-DEP-007	Users may view deposit status.
+
+4.6 Withdrawal Module
+Overview
+The Withdrawal Module allows users to withdraw eligible funds after satisfying withdrawal rules.
+
+Functional Requirements
+ID	Requirement
+FR-WITH-001	Withdrawals are locked for 60 days from each approved investment.
+FR-WITH-002	Withdrawal requests before lock expiry shall be rejected.
+FR-WITH-003	Maximum withdrawal per day is USD 3,000.
+FR-WITH-004	System deducts 12% withdrawal fee automatically.
+FR-WITH-005	Withdrawal requests require administrator approval.
+FR-WITH-006	Approved withdrawals reduce wallet balance immediately.
+FR-WITH-007	Withdrawal status shall be visible to users.
+
+4.7 Referral Module
+Overview
+The Referral Module encourages platform growth through a seven-level referral network.
+
+Functional Requirements
+ID	Requirement
+FR-REF-001	Generate unique referral code for every user.
+FR-REF-002	Track all referred users.
+FR-REF-003	Referral commission equals 6% of approved investment.
+FR-REF-004	Pending referral earnings accumulate throughout the month.
+FR-REF-005	Pending earnings are visible separately.
+FR-REF-006	Referral earnings are credited on the 5th day of every month.
+FR-REF-007	Credited referral earnings become part of wallet balance.
+FR-REF-008	Referral earnings participate in future compounding after settlement.
+
+4.8 Rank Module
+Overview
+The Rank Module tracks user qualification based on referral network growth.
+
+Functional Requirements
+ID	Requirement
+FR-RANK-001	System supports seven rank levels.
+FR-RANK-002	Rank qualification shall follow predefined business rules.
+FR-RANK-003	Users shall view current rank.
+FR-RANK-004	Users shall view progress toward next rank.
+FR-RANK-005	Users shall view qualification requirements.
+FR-RANK-006	Rank may be downgraded if qualification is no longer met.
+
+4.9 KYC Module
+Overview
+The KYC Module verifies investor identity before allowing investments.
+
+Functional Requirements
+ID	Requirement
+FR-KYC-001	KYC is mandatory before investing.
+FR-KYC-002	Collect personal information.
+FR-KYC-003	Upload government-issued identity document.
+FR-KYC-004	Upload selfie for verification.
+FR-KYC-005	Automatic verification shall be attempted first.
+FR-KYC-006	Failed automatic verification may be manually reviewed by an administrator.
+FR-KYC-007	Users may resubmit rejected KYC applications.
+FR-KYC-008	KYC status shall always be visible.
+
+4.10 Notification Module
+Overview
+The Notification Module informs users about important account activities.
+
+Functional Requirements
+ID	Requirement
+FR-NOTIF-001	Notify successful registration.
+FR-NOTIF-002	Notify KYC approval/rejection.
+FR-NOTIF-003	Notify deposit approval/rejection.
+FR-NOTIF-004	Notify withdrawal approval/rejection.
+FR-NOTIF-005	Notify monthly referral settlement.
+FR-NOTIF-006	Notify daily wallet update if enabled.
+FR-NOTIF-007	Notify password changes.
+FR-NOTIF-008	Notify login from a new device.
+
+4.11 Profile & Settings Module
+Overview
+Users can manage their personal account settings and security preferences.
+
+Functional Requirements
+ID	Requirement
+FR-PROFILE-001	View profile information.
+FR-PROFILE-002	Update editable profile fields.
+FR-PROFILE-003	Change password.
+FR-PROFILE-004	View KYC status.
+FR-PROFILE-005	View application version.
+FR-PROFILE-006	Log out from current device.
+
+4.12 Transaction History Module
+Overview
+The Transaction History Module provides a permanent ledger of all financial activities.
+
+Functional Requirements
+ID	Requirement
+FR-TXN-001	Display all deposits.
+FR-TXN-002	Display all withdrawals.
+FR-TXN-003	Display referral settlements.
+FR-TXN-004	Display daily compounding entries.
+FR-TXN-005	Display transaction timestamps.
+FR-TXN-006	Display transaction status.
+FR-TXN-007	Users shall not be able to modify transaction history.
+FR-TXN-008	Transaction history shall remain permanently available.
+
+Overall Functional Flow
+Registration
+      │
+     ▼
+Email Verification
+      │
+     ▼
+Login
+      │
+     ▼
+Complete KYC
+      │
+     ▼
+KYC Approved
+      │
+     ▼
+Deposit Funds
+      │
+     ▼
+Admin Approval
+      │
+     ▼
+Wallet Credited
+      │
+     ▼
+Daily 1% Compounding
+      │
+     ▼
+Referral Settlement (5th of Month)
+      
+│
+▼
+Withdrawal Eligible (After 60 Days)
+      │
+     ▼
+Admin Approval
+      │
+     ▼
+Funds Released
+
+
+5. Functional Requirements – Admin Panel
+5.1 Admin Dashboard
+Overview
+The Admin Dashboard provides administrators with a centralized overview of platform operations, financial activities, user statistics, and pending administrative actions.
+
+Functional Requirements
+ID	Requirement
+FR-ADM-001	Display total registered users.
+FR-ADM-002	Display total verified users.
+FR-ADM-003	Display total active investors.
+FR-ADM-004	Display today's total deposits.
+FR-ADM-005	Display today's total withdrawals.
+FR-ADM-006	Display pending KYC requests.
+FR-ADM-007	Display pending deposit approvals.
+FR-ADM-008	Display pending withdrawal approvals.
+FR-ADM-009	Display today's wallet growth summary.
+FR-ADM-010	Display recent administrative activities.
+
+5.2 User Management
+Overview
+The User Management Module enables administrators to manage investor accounts throughout their lifecycle.
+
+Functional Requirements
+ID	Requirement
+FR-USER-001	View all registered users.
+FR-USER-002	Search users by Name, Email, Mobile Number, or User ID.
+FR-USER-003	View complete user profile.
+FR-USER-004	View wallet balance.
+FR-USER-005	View investment history.
+FR-USER-006	View referral network.
+FR-USER-007	View transaction history.
+FR-USER-008	Suspend user account.
+FR-USER-009	Reactivate suspended account.
+FR-USER-010	Reset user password if required.
+FR-USER-011	Force logout from all active devices.
+
+5.3 KYC Management
+Overview
+The KYC Management Module manages identity verification.
+
+Functional Requirements
+ID	Requirement
+FR-KYC-ADM-001	View all KYC submissions.
+FR-KYC-ADM-002	Filter by Pending, Approved, Rejected.
+FR-KYC-ADM-003	View uploaded identity documents.
+FR-KYC-ADM-004	View uploaded selfie.
+FR-KYC-ADM-005	Review automatic verification results.
+FR-KYC-ADM-006	Manually approve failed automatic verification.
+FR-KYC-ADM-007	Reject KYC with reason.
+FR-KYC-ADM-008	Record every KYC decision in the audit log.
+
+5.4 Deposit Management
+Overview
+Administrators verify incoming cryptocurrency deposits before updating user wallets.
+
+Functional Requirements
+ID	Requirement
+FR-DEP-ADM-001	View all deposit requests.
+FR-DEP-ADM-002	View uploaded payment proof.
+FR-DEP-ADM-003	Verify blockchain transaction manually if required.
+FR-DEP-ADM-004	Approve deposit.
+FR-DEP-ADM-005	Reject deposit with reason.
+FR-DEP-ADM-006	Approved deposits increase wallet balance.
+FR-DEP-ADM-007	Rejected deposits do not affect wallet balance.
+FR-DEP-ADM-008	Record approval or rejection in the audit log.
+
+5.5 Withdrawal Management
+Overview
+Administrators process withdrawal requests according to business rules.
+
+Functional Requirements
+ID	Requirement
+FR-WITH-ADM-001	View pending withdrawal requests.
+FR-WITH-ADM-002	Verify lock period eligibility.
+FR-WITH-ADM-003	Verify available wallet balance.
+FR-WITH-ADM-004	Verify daily withdrawal limit.
+FR-WITH-ADM-005	Automatically calculate 12% withdrawal fee.
+FR-WITH-ADM-006	Approve withdrawal request.
+FR-WITH-ADM-007	Reject withdrawal request with reason.
+FR-WITH-ADM-008	Approved withdrawals deduct wallet balance.
+FR-WITH-ADM-009	Record every action in the audit log.
+
+5.6 Investment Management
+Overview
+The Investment Management Module allows administrators to control wallet growth and investment operations.
+
+Functional Requirements
+ID	Requirement
+FR-INV-ADM-001	View all investor wallets.
+FR-INV-ADM-002	Manually adjust wallet balance (authorized users only).
+FR-INV-ADM-003	Update daily growth for an individual user.
+FR-INV-ADM-004	Perform bulk daily wallet updates through Excel upload.
+FR-INV-ADM-005	Validate uploaded Excel before processing.
+FR-INV-ADM-006	Generate processing summary after bulk update.
+FR-INV-ADM-007	Prevent duplicate daily updates.
+FR-INV-ADM-008	Record all wallet modifications in the audit log.
+
+5.7 Referral Management
+Overview
+Administrators manage referral calculations and monthly settlements.
+
+Functional Requirements
+ID	Requirement
+FR-REF-ADM-001	View complete referral hierarchy.
+FR-REF-ADM-002	View pending referral commissions.
+FR-REF-ADM-003	View settled referral commissions.
+FR-REF-ADM-004	Generate monthly referral settlement.
+FR-REF-ADM-005	Credit referral earnings on the 5th day of each month.
+FR-REF-ADM-006	Generate settlement report.
+FR-REF-ADM-007	Record settlement process in audit log.
+
+5.8 Rank Management
+Overview
+Administrators monitor and maintain rank qualification across the referral hierarchy.
+
+Functional Requirements
+ID	Requirement
+FR-RANK-ADM-001	View all user ranks.
+FR-RANK-ADM-002	View qualification progress.
+FR-RANK-ADM-003	Automatically upgrade qualified users.
+FR-RANK-ADM-004	Automatically downgrade users who no longer qualify.
+FR-RANK-ADM-005	View complete rank history.
+
+5.9 Announcement Management
+Overview
+Administrators communicate important information to platform users.
+
+Functional Requirements
+ID	Requirement
+FR-ANN-001	Create announcement.
+FR-ANN-002	Edit announcement.
+FR-ANN-003	Delete announcement.
+FR-ANN-004	Schedule announcements.
+FR-ANN-005	Send push notifications with announcements.
+FR-ANN-006	Target all users or selected users.
+
+5.10 Audit Log Management
+Overview
+Every sensitive administrative activity shall be permanently recorded for accountability and security.
+
+Functional Requirements
+ID	Requirement
+FR-AUDIT-001	Record administrator login events.
+FR-AUDIT-002	Record password changes.
+FR-AUDIT-003	Record KYC approvals and rejections.
+FR-AUDIT-004	Record deposit approvals and rejections.
+FR-AUDIT-005	Record withdrawal approvals and rejections.
+FR-AUDIT-006	Record wallet adjustments.
+FR-AUDIT-007	Record daily wallet updates.
+FR-AUDIT-008	Record referral settlements.
+FR-AUDIT-009	Record user suspension and reactivation.
+FR-AUDIT-010	Audit records shall not be editable or deletable.
+
+5.11 System Settings
+Overview
+The System Settings Module allows authorized administrators to configure global platform parameters.
+
+Functional Requirements
+ID	Requirement
+FR-SET-001	Configure minimum investment amount.
+FR-SET-002	Configure daily compounding rate.
+FR-SET-003	Configure withdrawal fee percentage.
+FR-SET-004	Configure withdrawal lock period.
+FR-SET-005	Configure daily withdrawal limit.
+FR-SET-006	Configure referral commission percentage.
+FR-SET-007	Configure referral settlement schedule.
+FR-SET-008	Configure notification settings.
+FR-SET-009	Configure supported cryptocurrency wallets and networks.
+FR-SET-010	Configure market data provider integration.
+FR-SET-011	Configure maintenance mode.
+FR-SET-012	Restrict system settings access to authorized administrator roles only.
+
+Administrative Workflow
+Admin Login
+      │
+      ▼
+Dashboard
+      │
+      ├──────────────► User Management
+      │
+      ├──────────────► KYC Review
+      │                    │
+      │                   ▼
+      │             Approve / Reject
+      │
+      ├──────────────► Deposit Review
+      │                    │
+      │                   ▼
+      │             Wallet Credited
+      │
+      ├──────────────► Daily Wallet Update
+      │                    │
+      │                   ▼
+      │           Daily 1% compound increment on the wallet amount
+      │
+      ├──────────────► Referral Settlement
+      │                    │
+      │                   ▼
+      │          Credit Wallet (5th of Month)
+      │
+      ├──────────────► Withdrawal Review
+      │                    │
+      │                   ▼
+      │             Approve / Reject
+      │
+      ├──────────────► Announcement
+      │
+      └──────────────► Audit Logs
+
+
+6. Financial & Investment Engine
+6.1 Overview
+The Financial & Investment Engine is responsible for managing all investment-related calculations, wallet growth, compounding logic, investment lifecycle events, and financial validations.
+Unlike traditional trading platforms, this system does not execute trades on behalf of users, expose market risk, or calculate profits based on market performance. Instead, investment growth follows predefined business rules configured by the platform administrator.
+The engine maintains financial integrity by ensuring that every wallet update, referral settlement, deposit approval, withdrawal approval, and investment growth event is accurately recorded and auditable.
+
+6.2 Investment Lifecycle
+Every investment follows the lifecycle below.
+User Registration
+        │
+       ▼
+Complete KYC
+        │
+       ▼
+Deposit Request
+        │
+       ▼
+Admin Approval
+        │
+       ▼
+Wallet Credited
+        │
+       ▼
+Daily Compounding Begins
+        │
+       ▼
+Additional Investments (Optional)
+        │
+       ▼
+Wallet Updated
+        
+         │
+        ▼
+Withdrawal Eligible
+        │
+       ▼
+Withdrawal Request
+        │
+       ▼
+Admin Approval
+        │
+       ▼
+Wallet Updated
+
+6.3 Investment Rules
+Rule	Value
+Minimum Initial Investment	USD 100
+Additional Investments	Allowed
+Maximum Investment	No Limit
+Daily Growth Rate	1%
+Growth Method	Daily Compounded
+Investment Type	Managed Investment
+User Trading	Not Allowed
+Market Loss	Not Applicable
+Manual Trading	Not Available
+
+6.4 Daily Compounding Engine
+The platform follows a daily compounding model.
+Each day, the current wallet balance increases by 1%.
+The updated wallet balance becomes the principal amount for the following day's calculation.
+The process repeats continuously until the wallet balance changes due to an approved deposit, withdrawal, or referral settlement.
+
+Formula
+"New Wallet Balance"="Current Wallet Balance"×(1+0.01)
+
+Where:
+	Daily Rate = 1% 
+	Compounding Frequency = Daily 
+
+Example
+Day	Wallet Balance
+Day 1	$100.00
+Day 2	$101.00
+Day 3	$102.01
+Day 4	$103.03
+Day 5	$104.06
+The previous day's balance always becomes the principal for the next day's calculation.
+
+6.5 Additional Investment Processing
+Users may add additional investments after their first approved investment.
+Example:
+Event	Wallet Balance
+Initial Investment	$100.00
+Balance after 20 days (compounded)	$122.02 (example)
+Additional Approved Investment	+$500.00
+New Wallet Balance	$622.02
+Next Day Compounding	$628.24
+Business Rules:
+	Additional investments require administrator approval. 
+	Additional investments are immediately added to the current wallet balance after approval. 
+	Daily compounding continues using the updated wallet balance. 
+
+6.6 Wallet Balance Components
+The wallet balance consists of:
+	Approved investments 
+	Daily compounded growth 
+	Settled referral commissions 
+	Approved manual wallet adjustments (Administrator only) 
+The wallet balance decreases when:
+	Approved withdrawals are processed. 
+	Administrator corrections are performed (authorized users only). 
+
+6.7 Deposit Processing
+Deposit workflow:
+	User submits deposit. 
+	User uploads payment proof. 
+	Administrator verifies payment. 
+	Deposit is approved or rejected. 
+	Approved deposits are credited to the wallet. 
+	Transaction is permanently recorded. 
+Deposits remain pending until administrator approval.
+
+6.8 Withdrawal Processing
+Withdrawals follow strict business rules.
+Business Rules:
+	Wallet must satisfy the withdrawal lock period. 
+	Lock period is 60 days from the respective approved investment. 
+	Withdrawal before lock expiry is not permitted. 
+	Maximum withdrawal per day is USD 3,000. 
+	A 12% withdrawal fee is deducted automatically. 
+	Administrator approval is mandatory. 
+Example:
+Wallet Balance	          Withdrawal Requested	      Fee (12%)	             User Receives
+$1,000	            $500	       $60	              $440
+
+6.9 Referral Settlement
+Referral earnings are handled separately from the investment wallet until settlement.
+Workflow:
+	Referral invests. 
+	Commission is calculated. 
+	Commission appears as Pending Referral Earnings. 
+	Pending commissions accumulate throughout the month. 
+	On the 5th day of every month, the total pending amount is credited to the wallet. 
+	After settlement, the credited amount becomes part of the wallet and participates in daily compounding. 
+Business Rules:
+	Pending referral earnings cannot be withdrawn. 
+	Pending referral earnings cannot be reinvested. 
+	Only settled referral earnings participate in compounding. 
+
+6.10 Wallet Update Sources
+The following events modify the wallet balance:
+Event	Wallet Updated
+Approved Deposit	Yes
+Daily Compounding	Yes
+Referral Settlement	Yes
+Approved Withdrawal	Yes
+Manual Adjustment (Admin)	Yes
+Deposit Rejection	No
+Withdrawal Rejection	No
+Pending Referral	No
+
+6.11 Financial Validations
+The system shall validate:
+	Minimum investment amount. 
+	Daily withdrawal limit. 
+	Withdrawal lock period. 
+	Wallet balance availability. 
+	Duplicate deposits. 
+	Duplicate withdrawals. 
+	Duplicate daily compounding execution. 
+	Duplicate referral settlement. 
+	Duplicate wallet updates. 
+
+6.12 Financial Integrity Rules
+The platform shall guarantee:
+	Wallet balance never becomes negative. 
+	Every wallet modification is recorded. 
+	Every financial transaction has a unique transaction ID. 
+	Financial records cannot be deleted. 
+	Historical transactions remain immutable. 
+	Failed transactions never modify wallet balances. 
+	Duplicate processing is prevented. 
+	Financial calculations remain deterministic and reproducible. 
+
+6.13 Administrative Controls
+Administrators may:
+	Approve deposits. 
+	Reject deposits. 
+	Approve withdrawals. 
+	Reject withdrawals. 
+	Execute daily wallet updates. 
+	Perform bulk wallet updates via Excel. 
+	Perform authorized manual wallet adjustments. 
+	Generate monthly referral settlements. 
+All administrative financial actions shall be recorded in the audit log.
+
+6.14 Financial Event Flow
+Investment Approved
+        │
+        ▼
+Wallet Credited
+        │
+        ▼
+Daily 1% Compounding
+        │
+        ▼
+Additional Deposit? ──► Yes ──► Wallet Updated
+        │
+        ▼
+Referral Settlement? ─► Yes ──► Wallet Updated
+        │
+        ▼
+Withdrawal Request
+        │
+        ▼
+Lock Period Verified
+        │
+        ▼
+Admin Approval
+        │
+        ▼
+12% Fee Applied
+        │
+        ▼
+Wallet Updated
+        
+         │
+        ▼
+Transaction Recorded
+
+
+7. Referral & Rank System
+7.1 Overview
+The Referral & Rank System is designed to encourage organic platform growth by rewarding users who successfully invite new investors. Each registered user receives a unique referral code that can be shared with prospective users.
+When a referred user completes registration, successfully verifies their identity through KYC, and makes an approved investment, the referring user becomes eligible for a referral commission according to the platform's business rules.
+Referral commissions are accumulated throughout the month and credited to the user's investment wallet on the 5th day of every month. Once credited, the referral earnings become part of the wallet balance and participate in the daily compounding process.
+The platform also supports a seven-level rank structure for user progression and performance tracking. However, the current version of the platform does not provide monetary rewards or bonuses based solely on rank.
+
+7.2 Referral Workflow
+User Registers
+        │
+       ▼
+Referral Code Generated
+        │
+       ▼
+Referral Code Shared
+        │
+       ▼
+New User Registers
+        │
+       ▼
+Completes KYC
+        │
+       ▼
+Makes Investment
+        │ 
+       ▼
+Deposit Approved
+        │
+       ▼
+Referral Commission Calculated
+        │
+       ▼
+Pending Referral Earnings
+        │
+       ▼
+5th Day of Month
+        │
+       ▼
+Referral Earnings Credited
+        │
+       ▼
+Wallet Updated
+        │
+       ▼
+Daily Compounding Continues
+
+7.3 Referral Business Rules
+Rule	Value
+Referral Levels	7
+Commission Rate	6%
+Commission Type	Fixed Percentage
+Commission Basis	Approved Investment Amount
+Settlement Frequency	Monthly
+Settlement Date	5th Day of Every Month
+Pending Earnings Visible	Yes
+Withdraw Pending Earnings	No
+Reinvest Pending Earnings	No
+Compounding Before Settlement	No
+Compounding After Settlement	Yes
+
+7.4 Referral Commission Calculation
+Referral commissions are calculated only after the referred user's investment has been approved by an administrator.
+Formula
+Referral Commission =
+Approved Investment Amount × 6%
+Example 1
+Investment	Commission
+$100	$6
+Example 2
+Investment	Commission
+$500	$30
+Example 3
+Investment	Commission
+$1,000	$60
+The calculated commission shall remain in the Pending Referral Earnings section until the monthly settlement date.
+
+7.5 Referral Settlement Process
+Referral commissions shall not immediately affect the user's investment wallet.
+Instead, the system shall:
+	Calculate referral commissions. 
+	Store them as Pending Referral Earnings. 
+	Display pending earnings inside the Referral page. 
+	Continue accumulating pending commissions during the month. 
+	Automatically credit the total pending amount to the investment wallet on the 5th day of every month. 
+	Reset the pending referral balance to zero after successful settlement. 
+
+7.6 Pending Referral Earnings
+The Referral page shall display:
+	Total Pending Referral Earnings 
+	Number of Successful Referrals 
+	Referral Network Size 
+	Settlement Date 
+	Referral History 
+Pending earnings:
+	cannot be withdrawn, 
+	cannot be invested, 
+	cannot participate in daily compounding, 
+	remain pending until settlement. 
+
+7.7 Credited Referral Earnings
+Once the monthly settlement process is completed:
+	Referral earnings are transferred to the investment wallet. 
+	Wallet balance is updated. 
+	Transaction history records the settlement. 
+	Referral history records the settlement. 
+	Daily compounding begins using the updated wallet balance. 
+
+7.8 Referral Dashboard
+The Referral Dashboard shall display the following information:
+	Personal Referral Code 
+	Referral Link 
+	Total Invited Users 
+	Successfully Verified Users 
+	Active Investors 
+	Pending Referral Earnings 
+	Total Credited Referral Earnings 
+	Next Settlement Date 
+	Referral History 
+
+7.9 Referral History
+Users shall be able to view:
+	Referral Name (subject to privacy policy) 
+	Registration Date 
+	Investment Amount 
+	Commission Earned 
+	Settlement Status 
+	Settlement Date 
+The platform shall not expose confidential information belonging to referred users.
+
+7.10 Rank System
+The platform supports a seven-level rank hierarchy for monitoring user progression.
+Ranks are determined according to administrator-defined qualification rules.
+Version 1.0 includes rank visibility only.
+The following are not included in Version 1.0:
+	Cash Rewards 
+	Monthly Bonuses 
+	Rank Bonuses 
+	Automatic Incentive Payments 
+The system shall allow administrators to configure qualification criteria without requiring application changes.
+
+7.11 Rank Business Rules
+Rule	Description
+Number of Rank Levels	7
+Qualification Rules	Administrator Configurable
+Rank Progress Tracking	Supported
+Rank Downgrade	Supported
+Cash Rewards	Not Supported
+Monthly Bonuses	Not Supported
+Rank Incentives	Not Supported
+
+7.12 Functional Requirements
+ID	Requirement
+FR-REF-001	Generate a unique referral code for every registered user.
+FR-REF-002	Allow users to share their referral code or referral link.
+FR-REF-003	Track users registered through referral codes.
+FR-REF-004	Calculate referral commission after approved investments.
+FR-REF-005	Store referral earnings as Pending Referral Earnings until settlement.
+FR-REF-006	Credit pending referral earnings on the 5th day of every month.
+FR-REF-007	Update wallet balance after referral settlement.
+FR-REF-008	Include settled referral earnings in future daily compounding calculations.
+FR-REF-009	Display complete referral history to the user.
+FR-REF-010	Prevent duplicate referral commission calculations for the same qualifying investment.
+FR-RANK-001	Display the user's current rank.
+FR-RANK-002	Display progress toward the next rank.
+FR-RANK-003	Allow administrators to update rank qualification criteria.
+FR-RANK-004	Automatically downgrade users when qualification criteria are no longer met.
+
+7.13 Referral & Rank Process Flow
+Generate Referral Code
+        │
+       ▼
+Share Referral Code
+        │
+       ▼
+New User Registers
+        │
+       ▼
+KYC Approved
+        │
+       ▼
+Investment Approved
+        │
+       ▼
+6% Referral Commission Calculated
+        │
+       ▼
+Pending Referral Earnings
+        │
+       ▼
+Monthly Settlement (5th)
+        │
+       ▼
+Wallet Credited
+        │
+       ▼
+Daily Compounding
+        │
+       ▼
+Rank Qualification Updated
+
+8. KYC System
+8.1 Overview
+The Know Your Customer (KYC) System is responsible for verifying the identity of every investor before allowing participation in the platform's investment program.
+KYC verification is mandatory and serves as a security and compliance measure to ensure that only verified individuals are permitted to deposit funds, participate in investments, and request withdrawals.
+The platform utilizes an automatic KYC verification service as the primary verification method. If automatic verification fails or returns an inconclusive result, an authorized administrator may manually review the submitted documents and approve or reject the verification request.
+Until KYC verification is successfully completed, the user shall not be permitted to invest or access investment-related features.
+
+8.2 KYC Workflow
+User Registration
+        │
+        ▼
+Login
+        │
+        ▼
+Start KYC Process
+        │
+        ▼
+Enter Personal Information
+        │
+        ▼
+Upload Identity Document
+        │
+        ▼
+Upload Selfie (If Required)
+        │
+        ▼
+Automatic KYC Verification
+        │
+ ┌──────┴─────────┐
+ │                                         │
+ ▼                                     ▼
+Approved          Verification Failed
+ │                                        │
+ ▼                                     ▼
+KYC Complete          Admin Review
+                                              │
+                         ┌───────┴────────┐
+                          │                                        │
+                          ▼                                    ▼
+                       Approved                   Rejected
+                         │                                        │
+                        ▼                                     ▼
+                KYC Complete        User Resubmits
+
+8.3 KYC Business Rules
+Rule	Value
+KYC Required	Yes
+Mandatory Before Investment	Yes
+Automatic Verification	Yes
+Manual Admin Verification	Supported
+KYC Resubmission	Allowed
+Deposit Before KYC	Not Allowed
+Withdrawal Before KYC	Not Allowed
+Investment Before KYC	Not Allowed
+
+8.4 KYC Information Collected
+The platform shall collect the following information during KYC.
+Personal Information
+	Full Name 
+	Date of Birth 
+	Gender (if required) 
+	Nationality 
+	Residential Address 
+	City 
+	State/Province 
+	Postal Code 
+	Country 
+
+Contact Information
+	Email Address 
+	Mobile Number 
+
+Identity Verification
+The user shall upload:
+	Government-issued Identity Document 
+	Passport 
+	National Identity Card 
+	Driving License (if supported) 
+	Selfie or Facial Verification Image (if required by the KYC provider) 
+
+8.5 Automatic Verification
+The platform shall integrate with a third-party KYC verification provider.
+The provider shall:
+	Validate document authenticity. 
+	Verify facial match (if applicable). 
+	Detect duplicate identities. 
+	Verify document validity. 
+	Return the verification status. 
+Possible verification outcomes include:
+	Approved 
+	Pending Review 
+	Failed 
+
+8.6 Manual Administrative Review
+If automatic verification fails or cannot determine the verification result, the request shall be forwarded to an administrator.
+The administrator shall be able to:
+	View submitted information. 
+	Review uploaded documents. 
+	Compare verification results. 
+	Approve the application. 
+	Reject the application. 
+	Provide rejection remarks. 
+Every administrative action shall be recorded in the Audit Log.
+
+8.7 KYC Statuses
+The platform shall support the following KYC statuses.
+Status	Description
+Not Started	User has not initiated KYC.
+In Progress	User is currently completing the process.
+Under Review	Automatic or manual verification is in progress.
+Approved	Identity successfully verified.
+Rejected	Verification failed.
+Resubmitted	User has submitted updated information after rejection.
+
+8.8 User Restrictions Before KYC Approval
+Until KYC approval is completed, the user shall not be permitted to:
+	Make investments. 
+	Submit deposit requests. 
+	Request withdrawals. 
+	Participate in referral-based investment activities. 
+The user shall still be able to:
+	Log in. 
+	Edit profile information. 
+	Complete or resubmit KYC. 
+	View application status. 
+	Contact support. 
+
+8.9 KYC Functional Requirements
+ID	Requirement
+FR-KYC-001	Users shall be required to complete KYC before investing.
+FR-KYC-002	Users shall enter all mandatory personal information.
+FR-KYC-003	Users shall upload supported identity documents.
+FR-KYC-004	Users shall upload a selfie if required by the verification provider.
+FR-KYC-005	The system shall initiate automatic verification.
+FR-KYC-006	The system shall display the current KYC status.
+FR-KYC-007	Failed automatic verification shall be forwarded for manual administrator review.
+FR-KYC-008	Administrators shall approve or reject KYC applications.
+FR-KYC-009	Rejected users shall be allowed to resubmit KYC information.
+FR-KYC-010	Approved users shall immediately gain access to investment features.
+FR-KYC-011	Every KYC decision shall be recorded in the Audit Log.
+FR-KYC-012	Users shall receive notifications when their KYC status changes.
+
+8.10 Validation Rules
+The system shall validate the following before submission:
+	All mandatory fields are completed. 
+	Identity document has been uploaded. 
+	Uploaded files are in supported formats. 
+	Uploaded files are within maximum size limits. 
+	Images are readable and not corrupted. 
+	Duplicate submissions are prevented while a verification request is pending. 
+
+8.11 Security Requirements
+The KYC System shall ensure that:
+	Identity documents are securely encrypted during transmission and storage. 
+	Uploaded documents are accessible only to authorized administrators and the KYC provider. 
+	Users may only access their own KYC records. 
+	KYC documents shall never be publicly accessible. 
+	Every document access or administrative action shall be logged. 
+	Personally identifiable information (PII) shall be handled in accordance with applicable privacy and data protection regulations. 
+
+8.12 KYC Process Flow
+Start KYC
+      │
+     ▼
+Enter Personal Information
+      │
+     ▼
+Upload Documents
+      │
+     ▼
+Automatic Verification
+              │
+ ┌────┴────┐
+ │                        │
+ ▼                     ▼
+Pass               Fail
+ │                         │
+▼                      ▼
+Approved      Admin Review
+                       │
+     ┌──────┴_───┐
+     │                             │
+     ▼                         ▼
+ Approved      Rejected
+     │                           │
+    ▼                        ▼
+Investment      Resubmit
+Enabled            Documents
+
+
+9. Wallet, Deposit & Withdrawal
+9.1 Overview
+The Wallet, Deposit & Withdrawal module is responsible for managing the user's investment balance and all related financial transactions within the platform.
+The wallet serves as the user's investment account, reflecting approved deposits, daily compounded growth, settled referral commissions, and approved withdrawals. Every financial transaction is processed according to predefined business rules and requires appropriate validation and administrative approval where applicable.
+Users do not directly interact with external financial systems through the application. All financial operations are processed through the platform's managed workflow while maintaining security, transparency, and complete transaction traceability.
+
+9.2 Wallet Overview
+The wallet represents the user's current investment value within the platform.
+The wallet balance is automatically updated based on approved financial activities and the daily compounding engine.
+The wallet shall display:
+	Current Wallet Balance 
+	Total Deposited Amount 
+	Today's Growth 
+	Total Compounded Growth 
+	Pending Referral Earnings 
+	Total Credited Referral Earnings 
+	Available Withdrawal Balance 
+	Recent Financial Transactions 
+
+9.3 Wallet Business Rules
+Rule	Value
+Initial Wallet Balance	USD 0.00
+Minimum Investment	USD 100
+Daily Growth	1% Compounded
+Wallet Currency	USD (Display Currency)
+Negative Balance	Not Allowed
+Manual User Editing	Not Allowed
+Admin Wallet Adjustment	Authorized Users Only
+Transaction History	Permanent
+
+9.4 Wallet Balance Sources
+The wallet balance shall increase through:
+	Approved Investment Deposits 
+	Daily Compounded Growth 
+	Monthly Referral Settlement 
+	Authorized Administrative Wallet Adjustments 
+The wallet balance shall decrease through:
+	Approved Withdrawals 
+	Authorized Administrative Corrections 
+
+9.5 Deposit Workflow
+User Opens Deposit Screen
+        │
+        ▼
+View Trust Wallet Deposit Details
+        │
+        ▼
+Transfer Cryptocurrency
+        │
+        ▼
+Upload Payment Proof
+        │
+        ▼
+Submit Deposit Request
+        │
+        ▼
+Admin Verification
+        │
+ ┌──────┴──────┐
+ │                                  │
+ ▼                               ▼
+Approved               Rejected
+ │                                 │
+ ▼                               ▼
+Wallet                  No Wallet
+Updated            Change
+
+9.6 Deposit Process
+The investment deposit process consists of the following steps:
+	User opens the Deposit screen. 
+	The application displays the company-designated Trust Wallet deposit information. 
+	User transfers the desired investment amount. 
+	User uploads proof of payment. 
+	Deposit request is submitted. 
+	Administrator verifies the payment. 
+	Deposit is approved or rejected. 
+	Approved deposits increase the user's wallet balance. 
+	Transaction is recorded in the ledger. 
+	User receives a notification regarding the deposit status. 
+
+9.7 Deposit Business Rules
+Rule	Value
+Minimum Deposit	USD 100
+Deposit Wallet	Company Trust Wallet
+Deposit Verification	Administrator Approval
+Proof of Payment	Required
+Wallet Update	After Approval Only
+Duplicate Deposits	Prevented
+
+9.8 Deposit Functional Requirements
+ID	Requirement
+FR-DEP-001	Users shall be able to initiate an investment deposit.
+FR-DEP-002	The system shall display the company's Trust Wallet deposit information.
+FR-DEP-003	Users shall upload proof of payment before submitting the deposit request.
+FR-DEP-004	Submitted deposits shall remain in Pending status until reviewed.
+FR-DEP-005	Only approved deposits shall increase the wallet balance.
+FR-DEP-006	Rejected deposits shall not affect the wallet balance.
+FR-DEP-007	Every deposit shall receive a unique transaction identifier.
+FR-DEP-008	Deposit history shall remain permanently available.
+
+9.9 Withdrawal Workflow
+User Opens Withdrawal Screen
+         │
+         ▼
+Enter Withdrawal Amount
+         │
+         ▼
+System Validation
+         │
+ ┌───────┼───────────────┐
+ │                  │                                      │
+ ▼                ▼                                   ▼
+Lock         Balance                  Daily Limit
+Check      Check                    Check
+ │
+ ▼
+All Conditions Satisfied
+ │
+ ▼
+Submit Withdrawal
+ │
+ ▼
+Admin Review
+ │
+ ┌──────┴──────┐
+ │                                │
+ ▼                            ▼
+Approved             Rejected
+ │                                │
+ ▼                            ▼
+Wallet                     No Wallet
+Updated                  Change
+
+9.10 Withdrawal Business Rules
+Rule	Value
+Lock Period	60 Days
+Early Withdrawal	Not Allowed
+Daily Withdrawal Limit	USD 3,000
+Withdrawal Fee	12%
+Administrator Approval	Required
+Wallet Update	After Approval
+
+9.11 Withdrawal Validation
+Before allowing a withdrawal request, the system shall verify:
+	User has completed KYC. 
+	The investment has completed the 60-day lock period. 
+	Requested amount does not exceed the available wallet balance. 
+	Daily withdrawal limit has not been exceeded. 
+	User account is active. 
+	No duplicate withdrawal request is pending. 
+If any validation fails, the withdrawal request shall not be submitted.
+
+9.12 Withdrawal Functional Requirements
+ID	Requirement
+FR-WITH-001	Users shall be able to submit withdrawal requests after the lock period.
+FR-WITH-002	The system shall automatically enforce the 60-day withdrawal lock period.
+FR-WITH-003	The system shall prevent withdrawals before the lock period expires.
+FR-WITH-004	The system shall enforce the USD 3,000 daily withdrawal limit.
+FR-WITH-005	The system shall automatically calculate the 12% withdrawal fee.
+FR-WITH-006	Withdrawal requests shall require administrator approval.
+FR-WITH-007	Approved withdrawals shall immediately update the wallet balance.
+FR-WITH-008	Rejected withdrawals shall not affect the wallet balance.
+FR-WITH-009	Users shall be able to monitor withdrawal status.
+
+9.13 Transaction History
+Every financial activity shall be permanently recorded in the transaction ledger.
+The transaction history shall include:
+	Deposits 
+	Withdrawals 
+	Daily Compounding Entries 
+	Referral Settlements 
+	Manual Administrative Adjustments 
+Each transaction shall contain:
+	Transaction ID 
+	Transaction Type 
+	Date & Time 
+	Amount 
+	Status 
+	Description 
+	Reference Number (if applicable) 
+Transaction history shall be immutable and available for review at any time.
+
+9.14 Wallet Security
+The Wallet Module shall ensure:
+	Wallet balances cannot be edited by users. 
+	All financial calculations are performed server-side. 
+	Every wallet update is atomic and transactional. 
+	Duplicate financial transactions are prevented. 
+	Failed financial operations are rolled back. 
+	Every wallet modification is recorded in the Audit Log. 
+	Sensitive financial data is transmitted using encrypted communication channels. 
+
+9.15 Wallet, Deposit & Withdrawal Process Flow
+User Login
+      │
+      ▼
+KYC Approved
+      │
+      ▼
+Deposit Request
+      │
+      ▼
+Admin Approval
+      │
+      ▼
+Wallet Credited
+      │
+      ▼
+Daily Compounding
+      │
+      ▼
+Monthly Referral Settlement
+      │
+      ▼
+Wallet Updated
+      │
+      ▼
+Withdrawal Eligibility Check
+      │
+      ▼
+60-Day Lock Completed?
+      │
+ ┌────┴────┐
+ │                       │
+ ▼                    ▼
+ No                Yes
+ │                     │
+ ▼                  ▼
+Blocked      Submit Request
+                          │
+                         ▼
+                       Admin Approval
+                           │
+                          ▼
+                   Wallet Updated
+                             │
+                             ▼
+                 Transaction Recorded
+ 
+10. Notifications
+10.1 Overview
+The Notification System is responsible for informing users and administrators about important account activities, financial transactions, security events, and platform announcements.
+The platform shall support two primary notification channels:
+	Push Notifications (Mobile Application) 
+	Email Notifications 
+Notifications shall be generated automatically based on predefined business events and delivered in a timely manner. The notification system enhances user awareness, improves transparency, and ensures that critical account activities are communicated promptly.
+________________________________________
+10.2 Notification Channels
+The platform shall support the following notification channels.
+Channel	Description
+Push Notification	Real-time notifications delivered to the user's mobile device.
+Email Notification	Notifications delivered to the user's registered email address.
+Both channels may be used simultaneously depending on the event.
+________________________________________
+10.3 Notification Categories
+The platform shall generate notifications for the following categories:
+	Account Notifications 
+	KYC Notifications 
+	Investment Notifications 
+	Deposit Notifications 
+	Withdrawal Notifications 
+	Referral Notifications 
+	Security Notifications 
+	Announcement Notifications 
+	System Notifications 
+________________________________________
+10.4 Account Notifications
+The system shall notify users when:
+	Registration is successful. 
+	Email verification is completed. 
+	Password is changed. 
+	Password reset is completed. 
+	Profile information is updated. 
+	Account is suspended. 
+	Account is reactivated. 
+________________________________________
+10.5 KYC Notifications
+The system shall notify users when:
+	KYC submission is received. 
+	KYC verification is in progress. 
+	KYC is approved. 
+	KYC is rejected. 
+	KYC requires resubmission. 
+________________________________________
+10.6 Investment Notifications
+The system shall notify users when:
+	Investment deposit is approved. 
+	Daily wallet growth has been processed (if enabled by platform settings). 
+	Additional investment has been approved. 
+	Wallet balance has been updated. 
+________________________________________
+10.7 Deposit Notifications
+The system shall notify users when:
+	Deposit request has been submitted. 
+	Deposit is under review. 
+	Deposit has been approved. 
+	Deposit has been rejected. 
+________________________________________
+10.8 Withdrawal Notifications
+The system shall notify users when:
+	Withdrawal request is submitted. 
+	Withdrawal request is approved. 
+	Withdrawal request is rejected. 
+	Withdrawal has been successfully processed. 
+________________________________________
+10.9 Referral Notifications
+The system shall notify users when:
+	A new user registers using their referral code. 
+	A referred user's investment has been approved. 
+	Referral commission has been generated. 
+	Monthly referral settlement has been completed. 
+	Referral earnings have been credited to the wallet. 
+________________________________________
+10.10 Security Notifications
+The platform shall notify users when:
+	Login occurs from a new device. 
+	User password is changed. 
+	Multiple failed login attempts are detected. 
+	Account security settings are updated. 
+	User session is terminated due to login from another device. 
+________________________________________
+10.11 Announcement Notifications
+Administrators shall be able to send announcements to:
+	All users 
+	Selected users 
+	Users belonging to specific categories 
+Announcements may include:
+	Platform maintenance 
+	New features 
+	Investment policy updates 
+	Scheduled downtime 
+	General information 
+Announcements shall be delivered through:
+	Push Notifications 
+	Email Notifications 
+	In-App Announcement Center (optional) 
+________________________________________
+10.12 Notification Functional Requirements
+ID	Requirement
+FR-NOT-001	The system shall support Push Notifications.
+FR-NOT-002	The system shall support Email Notifications.
+FR-NOT-003	Users shall receive registration confirmation notifications.
+FR-NOT-004	Users shall receive KYC status notifications.
+FR-NOT-005	Users shall receive deposit status notifications.
+FR-NOT-006	Users shall receive withdrawal status notifications.
+FR-NOT-007	Users shall receive referral settlement notifications.
+FR-NOT-008	Users shall receive security-related notifications.
+FR-NOT-009	Administrators shall be able to broadcast announcements.
+FR-NOT-010	Notification delivery failures shall be logged for monitoring.
+FR-NOT-011	The system shall timestamp all generated notifications.
+FR-NOT-012	Users shall be able to view notification history within the mobile application.
+________________________________________
+10.13 Notification Delivery Rules
+Notification Event	Push	Email
+Registration Successful	✓	✓
+Email Verification	✓	✓
+KYC Submitted	✓	✓
+KYC Approved	✓	✓
+KYC Rejected	✓	✓
+Deposit Submitted	✓	✓
+Deposit Approved	✓	✓
+Deposit Rejected	✓	✓
+Withdrawal Submitted	✓	✓
+Withdrawal Approved	✓	✓
+Withdrawal Rejected	✓	✓
+Referral Commission Generated	✓	✓
+Monthly Referral Settlement	✓	✓
+Wallet Balance Updated	✓	✓
+Password Changed	✓	✓
+Login from New Device	✓	✓
+System Announcement	✓	✓
+Scheduled Maintenance	✓	✓
+________________________________________
+10.14 Notification History
+The application shall maintain a notification history for each user.
+Each notification shall include:
+	Notification ID 
+	Notification Type 
+	Title 
+	Message 
+	Date & Time 
+	Delivery Channel 
+	Read/Unread Status 
+Users shall be able to:
+	View all notifications. 
+	Mark notifications as read. 
+	View notification details. 
+	Receive newly generated notifications in real time. 
+________________________________________
+10.15 Notification Workflow
+Business Event Occurs
+         │
+         ▼
+Notification Generated
+         │
+         ▼
+Determine Notification Type
+         │
+         ▼
+Push Notification
+         │
+         ├──────────────► Mobile Device
+         │
+         ▼
+Email Notification
+         │
+         ├──────────────► Registered Email Address
+         │
+         ▼
+Notification Stored
+         │
+         ▼
+Visible in Notification History
+
+
+11. Security & Audit Log
+11.1 Overview
+The Security & Audit Log module ensures the confidentiality, integrity, availability, and traceability of all platform operations. It protects user accounts, financial transactions, administrative actions, and sensitive data through layered security controls and comprehensive activity logging.
+The platform shall implement security mechanisms to prevent unauthorized access, financial fraud, duplicate transactions, account compromise, and unauthorized modification of investment records.
+Every critical business operation shall be recorded in an immutable audit log to support operational monitoring, troubleshooting, compliance, and dispute resolution.
+________________________________________
+11.2 Security Objectives
+The platform shall achieve the following security objectives:
+	Protect user accounts against unauthorized access. 
+	Protect financial transactions from tampering. 
+	Ensure wallet balances cannot be manipulated by users. 
+	Prevent duplicate deposits and withdrawals. 
+	Protect sensitive user information. 
+	Prevent unauthorized administrative actions. 
+	Maintain complete traceability of critical system events. 
+	Ensure confidentiality of platform operational information. 
+________________________________________
+11.3 Authentication Security
+The platform shall implement the following authentication controls:
+	Secure password hashing using industry-standard algorithms. 
+	Session-based authentication using secure access tokens. 
+	Automatic session expiration after inactivity. 
+	One active login session per user account. 
+	Automatic logout of previous devices upon successful login from a new device. 
+	Password reset through verified email. 
+	Secure logout functionality. 
+________________________________________
+11.4 User Account Security
+The system shall:
+	Prevent duplicate account creation using the same email or mobile number. 
+	Lock accounts after excessive failed login attempts (configurable). 
+	Notify users of logins from new devices. 
+	Allow administrators to suspend compromised accounts. 
+	Allow administrators to force logout active sessions. 
+	Prevent unauthorized access to another user's information. 
+________________________________________
+11.5 Financial Security
+The financial system shall ensure that:
+	Wallet balances cannot be modified by users. 
+	All financial calculations are performed server-side. 
+	Every financial transaction has a unique transaction identifier. 
+	Duplicate deposits are prevented. 
+	Duplicate withdrawals are prevented. 
+	Duplicate daily compounding calculations are prevented. 
+	Duplicate referral settlements are prevented. 
+	Wallet balances cannot become negative. 
+	Failed financial operations are rolled back without affecting stored balances. 
+	Every wallet modification is recorded in both the transaction ledger and audit log. 
+________________________________________
+11.6 Data Protection
+The platform shall protect sensitive information by implementing:
+	Encryption of data in transit using HTTPS/TLS. 
+	Encryption of sensitive data at rest where applicable. 
+	Secure storage of passwords using strong one-way hashing. 
+	Restricted access to personally identifiable information (PII). 
+	Secure handling of KYC documents. 
+	Protection against unauthorized data disclosure. 
+________________________________________
+11.7 Privacy Requirements
+In accordance with the client's business requirements, the application shall not expose confidential operational information.
+The following information shall never be visible to end users:
+	Administrative identities. 
+	Internal employee information. 
+	Platform operational wallet ownership. 
+	Internal banking details. 
+	Infrastructure information. 
+	Other users' confidential information. 
+	Administrative notes. 
+	Internal financial calculations. 
+Only the minimum information required to complete a user operation shall be displayed.
+________________________________________
+11.8 Audit Log Overview
+The Audit Log provides a permanent, chronological record of sensitive system events and administrative activities.
+Audit logs are intended to:
+	Support operational monitoring. 
+	Detect unauthorized activities. 
+	Investigate disputes. 
+	Assist troubleshooting. 
+	Maintain accountability. 
+	Support compliance requirements. 
+Audit log records shall be immutable and accessible only to authorized administrative users.
+________________________________________
+11.9 Audit Log Events
+The system shall record, at a minimum, the following events:
+Authentication Events
+	Administrator login 
+	User login 
+	User logout 
+	Password change 
+	Password reset 
+	Failed login attempts 
+	Session termination 
+________________________________________
+KYC Events
+	KYC submission 
+	Automatic verification result 
+	Manual approval 
+	Manual rejection 
+	KYC resubmission 
+________________________________________
+Financial Events
+	Deposit submission 
+	Deposit approval 
+	Deposit rejection 
+	Withdrawal request 
+	Withdrawal approval 
+	Withdrawal rejection 
+	Daily compounding execution 
+	Referral commission calculation 
+	Monthly referral settlement 
+	Manual wallet adjustment 
+________________________________________
+User Management Events
+	User account creation 
+	User suspension 
+	User reactivation 
+	Profile updates 
+________________________________________
+Administrative Events
+	Announcement creation 
+	Announcement modification 
+	Announcement deletion 
+	System configuration changes 
+	Role or permission changes 
+________________________________________
+11.10 Audit Log Record Structure
+Each audit log entry shall include:
+Field	Description
+Audit ID	Unique audit record identifier
+Event Type	Type of system event
+User ID	Associated user (if applicable)
+Administrator ID	Administrator performing the action (if applicable)
+Action Description	Description of the performed action
+Date & Time	Timestamp of the event
+IP Address	Source IP address (if available)
+Device Information	Device or browser information (if available)
+Result	Success or Failure
+Remarks	Optional administrative notes
+________________________________________
+11.11 Functional Requirements
+ID	Requirement
+FR-SEC-001	The system shall enforce secure user authentication.
+FR-SEC-002	The system shall allow only one active device session per user.
+FR-SEC-003	User passwords shall be securely hashed before storage.
+FR-SEC-004	All API communication shall use encrypted HTTPS connections.
+FR-SEC-005	The system shall protect financial calculations from client-side manipulation.
+FR-SEC-006	Every financial transaction shall have a unique transaction identifier.
+FR-SEC-007	Every wallet modification shall generate an audit log entry.
+FR-SEC-008	Every administrative action shall be recorded in the audit log.
+FR-SEC-009	Audit log records shall not be editable or deletable.
+FR-SEC-010	Users shall never have direct access to audit logs.
+FR-SEC-011	The system shall prevent unauthorized access to user data.
+FR-SEC-012	Administrators shall only access functions permitted by their assigned role.
+________________________________________
+11.12 Security Process Flow
+User Login
+      │
+      ▼
+Authentication
+      │
+      ▼
+Session Validation
+      │
+      ▼
+Authorized Access
+      │
+      ▼
+User Action
+      │
+      ▼
+Business Validation
+      │
+      ▼
+Execute Operation
+      │
+      ▼
+Update Database
+      │
+      ▼
+Generate Audit Log
+      │
+      ▼
+Send Notification (If Applicable)
+________________________________________
+11.13 Security Best Practices
+The platform shall follow the following security principles:
+	Principle of Least Privilege (PoLP) for administrative access. 
+	Server-side validation of all financial operations. 
+	Immutable transaction and audit records. 
+	Secure session management. 
+	Strong password storage practices. 
+	Protection against duplicate transaction processing. 
+	Comprehensive monitoring of critical administrative actions. 
+	Regular security reviews and vulnerability assessments.
+
+12. Database Design
+12.1 Overview
+The platform shall use a relational database management system (RDBMS) to store and manage application data. The database shall maintain data consistency, integrity, security, and scalability while supporting financial transactions, user management, KYC verification, referrals, notifications, and administrative operations.
+All financial operations shall be executed using database transactions to ensure atomicity and prevent inconsistent wallet balances.
+________________________________________
+12.2 Database Architecture
+                    +------------------+
+                    |      Users       |
+                    +---------+--------+
+                              |
+        +---------------------+----------------------+
+        |                     |                      |
+        ▼                     ▼                      ▼
++---------------+     +---------------+     +----------------+
+| User Profile  |     |     KYC       |     | Authentication |
+
+        |
+        ▼
++----------------+
+| Wallet Account |
++--------+-------+
+                |
+         +-------------------------------+
+         |                           |                            |
+         ▼                      ▼                         ▼
++---------------+ +---------------+ +------------------+
+| Deposits      | | Withdrawals   | | Transactions      |
++---------------+ +---------------+ +------------------+
+         |
+         ▼
++----------------------+
+| Daily Compounding    |
++----------------------+
+
+Users
+   |
+   ▼
++----------------+
+| Referrals      |
++----------------+
+   |
+   ▼
++----------------+
+| Referral Ledger|
++----------------+
+
+Administrators
+        |
+        ▼
++----------------+
+| Audit Logs     |
++----------------+
+
+Administrators
+        |
+        ▼
++----------------+
+| Notifications  |
++----------------+
+________________________________________
+12.3 Core Database Entities
+The system shall include the following primary entities:
+Entity	Purpose
+Users	Stores user authentication and account information.
+User Profile	Stores personal profile information.
+KYC	Stores identity verification records.
+Wallet	Stores current wallet balances.
+Deposits	Stores all investment deposit requests.
+Withdrawals	Stores withdrawal requests.
+Transactions	Stores the complete financial ledger.
+Daily Compounding	Stores daily interest calculations.
+Referrals	Stores referral relationships.
+Referral Settlement	Stores monthly referral payouts.
+Notifications	Stores user notifications.
+Admin Users	Stores administrator accounts.
+Audit Logs	Stores security and activity logs.
+System Settings	Stores configurable platform settings.
+________________________________________
+12.4 Users Table
+Purpose
+Stores account authentication information.
+Key Fields
+Field	Type
+User ID	UUID
+Full Name	String
+Email	String
+Mobile Number	String
+Password Hash	String
+Referral Code	String
+Referred By	UUID (Nullable)
+Account Status	Enum
+Current Rank	Integer
+Created At	DateTime
+Updated At	DateTime
+________________________________________
+12.5 User Profile Table
+Stores personal information.
+Fields include:
+	Date of Birth 
+	Gender 
+	Nationality 
+	Address 
+	City 
+	State 
+	Country 
+	Postal Code 
+________________________________________
+12.6 KYC Table
+Stores KYC verification information.
+Fields
+	KYC ID 
+	User ID 
+	Verification Status 
+	Verification Provider 
+	Document Type 
+	Document Reference 
+	Verification Date 
+	Reviewer ID 
+	Remarks 
+________________________________________
+12.7 Wallet Table
+Stores each user's investment wallet.
+Fields
+Field	Description
+Wallet ID	Unique identifier
+User ID	Wallet owner
+Current Balance	Current investment balance
+Total Deposited	Lifetime approved deposits
+Total Withdrawn	Lifetime withdrawals
+Total Referral Earned	Lifetime referral earnings
+Pending Referral	Pending monthly referral earnings
+Last Compound Date	Last compounding execution
+________________________________________
+12.8 Deposits Table
+Stores investment deposit requests.
+Fields include:
+	Deposit ID 
+	User ID 
+	Amount 
+	Transaction Reference 
+	Payment Proof 
+	Status 
+	Approved By 
+	Approval Date 
+	Created At 
+________________________________________
+12.9 Withdrawals Table
+Stores withdrawal requests.
+Fields include:
+	Withdrawal ID 
+	User ID 
+	Requested Amount 
+	Processing Fee 
+	Net Amount 
+	Status 
+	Approved By 
+	Approval Date 
+	Created At 
+________________________________________
+12.10 Transactions Table
+Stores the complete financial ledger.
+Transaction Types include:
+	Deposit 
+	Withdrawal 
+	Daily Compounding 
+	Referral Settlement 
+	Manual Adjustment 
+Each record shall include:
+	Transaction ID 
+	User ID 
+	Transaction Type 
+	Amount 
+	Balance Before 
+	Balance After 
+	Reference Number 
+	Status 
+	Timestamp 
+________________________________________
+12.11 Daily Compounding Table
+Stores daily growth execution records.
+Fields include:
+	Record ID 
+	User ID 
+	Previous Balance 
+	Growth Rate 
+	Interest Amount 
+	New Balance 
+	Execution Date 
+________________________________________
+12.12 Referrals Table
+Stores referral relationships.
+Fields include:
+	Referral ID 
+	Referrer User ID 
+	Referred User ID 
+	Investment Amount 
+	Commission Amount 
+	Status 
+	Settlement Date 
+________________________________________
+12.13 Notification Table
+Stores user notifications.
+Fields include:
+	Notification ID 
+	User ID 
+	Notification Type 
+	Title 
+	Message 
+	Delivery Channel 
+	Read Status 
+	Created At 
+________________________________________
+12.14 Admin Users Table
+Stores administrator accounts.
+Fields include:
+	Admin ID 
+	Name 
+	Email 
+	Password Hash 
+	Role 
+	Status 
+	Last Login 
+________________________________________
+12.15 Audit Logs Table
+Stores immutable security logs.
+Fields include:
+	Audit ID 
+	Event Type 
+	User ID 
+	Admin ID 
+	Description 
+	IP Address 
+	Device 
+	Timestamp 
+________________________________________
+12.16 System Settings Table
+Stores configurable business parameters.
+Examples include:
+	Daily Compounding Rate 
+	Withdrawal Fee Percentage 
+	Withdrawal Lock Period 
+	Referral Commission Rate 
+	Referral Settlement Day 
+	Daily Withdrawal Limit 
+	Maintenance Mode 
+	Notification Configuration 
+________________________________________
+12.17 Entity Relationship Summary
+Parent Entity	Child Entity
+User	Profile
+User	KYC
+User	Wallet
+User	Deposits
+User	Withdrawals
+User	Transactions
+User	Referrals
+User	Notifications
+Wallet	Daily Compounding
+Admin	Audit Logs
+________________________________________
+12.18 Database Constraints
+The database shall enforce the following constraints:
+	Every user shall have exactly one wallet. 
+	Every wallet shall belong to exactly one user. 
+	Financial transactions shall never be deleted. 
+	Audit logs shall be immutable. 
+	Email addresses shall be unique. 
+	Referral codes shall be unique. 
+	Wallet balances shall never become negative. 
+	Foreign key relationships shall maintain referential integrity. 
+	Financial updates shall execute within database transactions. 
+________________________________________
+12.19 Database Scalability
+The database shall support:
+	Horizontal application scaling. 
+	Efficient indexing on frequently queried fields. 
+	Transaction-safe financial processing. 
+	Historical financial data retention. 
+	Backup and disaster recovery procedures. 
+	Future support for additional investment products and currencies.
+
+13. API Specifications
+13.1 Overview
+The platform shall expose secure RESTful APIs to facilitate communication between the mobile application, the administrative web portal, and the backend services.
+All APIs shall be served over HTTPS and shall require authentication where applicable. API responses shall use JSON format and follow a standardized response structure.
+The backend shall implement proper authentication, authorization, validation, rate limiting, and error handling to ensure secure and reliable communication.
+________________________________________
+13.2 API Architecture
+                    Mobile App
+                         │
+                         │ HTTPS / REST API
+                         ▼
+                 API Gateway / Backend
+                         │
+      ┌──────────────────┼──────────────────┐
+      │                  │                        │
+      ▼                  ▼                  ▼
+ Authentication       Business Logic                  Admin APIs
+      │                  │                         │
+      └──────────────────┼──────────────────┘
+                                                     ▼
+                                            Database
+________________________________________
+13.3 Authentication
+All protected APIs shall require a valid authentication token.
+Authentication mechanism:
+	JWT (JSON Web Token) 
+	HTTPS only 
+	Token expiration 
+	Secure refresh token support 
+	One active device session per user 
+________________________________________
+13.4 Standard API Response Format
+Success Response
+{
+  "success": true,
+  "message": "Operation completed successfully.",
+  "data": {}
+}
+________________________________________
+Error Response
+{
+  "success": false,
+  "message": "Invalid request.",
+  "errorCode": "ERR_001"
+}
+________________________________________
+13.5 Authentication APIs
+Method	Endpoint	Description
+POST	/api/auth/register	Register new user
+POST	/api/auth/login	User login
+POST	/api/auth/logout	Logout current session
+POST	/api/auth/forgot-password	Request password reset
+POST	/api/auth/reset-password	Reset password
+POST	/api/auth/refresh-token	Refresh JWT token
+GET	/api/auth/profile	Get logged-in user profile
+________________________________________
+13.6 User APIs
+Method	Endpoint	Description
+GET	/api/user/profile	View profile
+PUT	/api/user/profile	Update profile
+PUT	/api/user/password	Change password
+GET	/api/user/dashboard	Dashboard summary
+GET	/api/user/settings	Retrieve user settings
+________________________________________
+13.7 KYC APIs
+Method	Endpoint	Description
+POST	/api/kyc/start	Start KYC
+POST	/api/kyc/upload	Upload KYC documents
+GET	/api/kyc/status	View KYC status
+POST	/api/kyc/resubmit	Resubmit KYC
+________________________________________
+13.8 Wallet APIs
+Method	Endpoint	Description
+GET	/api/wallet	Wallet summary
+GET	/api/wallet/history	Wallet history
+GET	/api/wallet/balance	Current balance
+________________________________________
+13.9 Deposit APIs
+Method	Endpoint	Description
+GET	/api/deposit/address	Retrieve platform deposit wallet details
+POST	/api/deposit/request	Submit deposit request
+POST	/api/deposit/upload-proof	Upload payment proof
+GET	/api/deposit/history	Deposit history
+________________________________________
+13.10 Withdrawal APIs
+Method	Endpoint	Description
+POST	/api/withdraw/request	Create withdrawal request
+GET	/api/withdraw/history	Withdrawal history
+GET	/api/withdraw/eligibility	Check withdrawal eligibility
+________________________________________
+13.11 Investment APIs
+Method	Endpoint	Description
+GET	/api/investment/summary	Investment overview
+GET	/api/investment/history	Investment history
+GET	/api/investment/growth	Daily compounding history
+________________________________________
+13.12 Referral APIs
+Method	Endpoint	Description
+GET	/api/referral	Referral dashboard
+GET	/api/referral/history	Referral history
+GET	/api/referral/pending	Pending referral earnings
+GET	/api/referral/rank	Current rank information
+________________________________________
+13.13 Market Data APIs
+Method	Endpoint	Description
+GET	/api/market/gold	Gold market prices
+GET	/api/market/forex	Forex market prices
+GET	/api/market/stocks	Stock market prices
+GET	/api/market/indices	Market indices
+________________________________________
+13.14 Notification APIs
+Method	Endpoint	Description
+GET	/api/notifications	Retrieve notifications
+PUT	/api/notifications/read	Mark notification as read
+PUT	/api/notifications/read-all	Mark all notifications as read
+________________________________________
+13.15 Transaction APIs
+Method	Endpoint	Description
+GET	/api/transactions	Transaction history
+GET	/api/transactions/{id}	Transaction details
+________________________________________
+13.16 Admin APIs
+User Management
+Method	Endpoint
+GET	/api/admin/users
+GET	/api/admin/users/{id}
+PUT	/api/admin/users/{id}
+PUT	/api/admin/users/suspend
+PUT	/api/admin/users/activate
+________________________________________
+KYC Management
+Method	Endpoint
+GET	/api/admin/kyc
+PUT	/api/admin/kyc/approve
+PUT	/api/admin/kyc/reject
+________________________________________
+Deposit Management
+Method	Endpoint
+GET	/api/admin/deposits
+PUT	/api/admin/deposits/approve
+PUT	/api/admin/deposits/reject
+________________________________________
+Withdrawal Management
+Method	Endpoint
+GET	/api/admin/withdrawals
+PUT	/api/admin/withdrawals/approve
+PUT	/api/admin/withdrawals/reject
+________________________________________
+Investment Management
+Method	Endpoint
+PUT	/api/admin/investments/update
+POST	/api/admin/investments/bulk-upload
+________________________________________
+Referral Management
+Method	Endpoint
+GET	/api/admin/referrals
+POST	/api/admin/referrals/settlement
+________________________________________
+Notification Management
+Method	Endpoint
+POST	/api/admin/announcements
+PUT	/api/admin/announcements
+DELETE	/api/admin/announcements
+________________________________________
+Audit Log APIs
+Method	Endpoint
+GET	/api/admin/audit
+GET	/api/admin/audit/{id}
+________________________________________
+System Settings APIs
+Method	Endpoint
+GET	/api/admin/settings
+PUT	/api/admin/settings
+________________________________________
+13.17 HTTP Status Codes
+Status Code	Description
+200	Success
+201	Resource Created
+400	Bad Request
+401	Unauthorized
+403	Forbidden
+404	Resource Not Found
+409	Conflict
+422	Validation Failed
+429	Too Many Requests
+500	Internal Server Error
+________________________________________
+13.18 API Security Requirements
+The backend shall implement the following security measures:
+	HTTPS for all API communications. 
+	JWT-based authentication. 
+	Role-Based Access Control (RBAC). 
+	Input validation and sanitization. 
+	Rate limiting to prevent abuse. 
+	Protection against SQL Injection, XSS, and CSRF (where applicable). 
+	Server-side validation of all financial operations. 
+	Comprehensive audit logging for administrative actions. 
+	Secure handling of file uploads and KYC documents. 
+________________________________________
+13.19 API Performance Requirements
+The API shall meet the following performance targets:
+Metric	Target
+Average API Response Time	≤ 500 ms
+Authentication Response	≤ 300 ms
+Dashboard Load	≤ 2 seconds
+Notification Delivery Trigger	≤ 5 seconds
+Concurrent Users	Minimum 10,000
+API Availability	99.9% uptime
+________________________________________
+13.20 Future API Enhancements
+The API architecture shall support future integration with:
+	Trust Wallet integration enhancements. 
+	Automated KYC verification providers. 
+	Third-party market data providers. 
+	Payment gateway integrations. 
+	Multi-language support. 
+	Multi-currency support. 
+	WebSocket APIs for real-time market updates. 
+	External analytics and reporting services.
+
+
+14. Non-Functional Requirements
+14.1 Overview
+The Non-Functional Requirements define the quality standards, performance expectations, reliability, security, scalability, usability, and maintainability requirements for the Investment Management Platform.
+These requirements ensure that the platform delivers a secure, reliable, and high-performance user experience while supporting future business growth.
+________________________________________
+14.2 Performance Requirements
+The system shall provide fast and responsive interactions under normal operating conditions.
+Requirement	Target
+User Login	≤ 2 seconds
+Dashboard Loading	≤ 3 seconds
+Wallet Loading	≤ 2 seconds
+Transaction History Loading	≤ 3 seconds
+Notification Loading	≤ 2 seconds
+KYC Submission	≤ 10 seconds (excluding third-party verification time)
+Deposit Request Submission	≤ 3 seconds
+Withdrawal Request Submission	≤ 3 seconds
+API Average Response Time	≤ 500 milliseconds
+________________________________________
+14.3 Availability & Reliability
+The platform shall be designed for high availability and reliable financial processing.
+Requirements
+	System availability shall be at least 99.9%. 
+	Scheduled maintenance shall be communicated in advance. 
+	Financial transactions shall not be lost during unexpected failures. 
+	Database backups shall be performed regularly. 
+	Failed operations shall not corrupt system data. 
+	Critical services shall recover gracefully after failures. 
+________________________________________
+14.4 Scalability
+The architecture shall support future growth without requiring major redesign.
+The system shall support:
+	Growth in registered users. 
+	Increasing daily transactions. 
+	Additional investment products. 
+	Multiple administrators. 
+	Multiple market data providers. 
+	Additional notification channels. 
+	Future web application support. 
+	Future iOS and Android feature expansion. 
+________________________________________
+14.5 Security Requirements
+The platform shall implement enterprise-grade security controls.
+Requirements
+	HTTPS encryption for all communications. 
+	Secure password hashing. 
+	JWT-based authentication. 
+	One active session per user. 
+	Server-side financial calculations. 
+	Role-Based Access Control (RBAC). 
+	Audit logging of critical operations. 
+	Protection against SQL Injection, XSS, CSRF (where applicable), and brute-force attacks. 
+	Secure storage of sensitive data. 
+	Encryption of KYC documents during transmission and storage. 
+________________________________________
+14.6 Usability Requirements
+The application shall provide a simple, intuitive, and consistent user experience.
+Requirements
+	Modern mobile-first interface. 
+	Consistent navigation throughout the application. 
+	Clear error and validation messages. 
+	Minimal steps for completing common tasks. 
+	Responsive layouts across supported mobile screen sizes. 
+	Consistent typography, spacing, and visual hierarchy. 
+	Accessible touch targets and readable text. 
+________________________________________
+14.7 Compatibility Requirements
+The platform shall support the following environments.
+Mobile Platforms
+	Android 
+	iOS 
+Minimum Supported Versions
+The exact minimum OS versions shall be finalized during development based on the selected React Native and Expo SDK versions.
+________________________________________
+14.8 Maintainability
+The software shall be designed to facilitate future maintenance and enhancements.
+Requirements
+	Modular architecture. 
+	Reusable UI components. 
+	Layered backend architecture. 
+	Centralized configuration management. 
+	Version-controlled source code. 
+	Comprehensive logging. 
+	Clear API documentation. 
+	Standard coding conventions. 
+________________________________________
+14.9 Auditability
+Every significant system operation shall be traceable.
+The platform shall log:
+	Authentication events. 
+	Financial transactions. 
+	Administrative actions. 
+	KYC decisions. 
+	Referral settlements. 
+	Wallet adjustments. 
+	Configuration changes. 
+Audit records shall be immutable.
+________________________________________
+14.10 Data Integrity
+The system shall ensure:
+	No duplicate financial transactions. 
+	No duplicate wallet updates. 
+	No duplicate daily compounding execution. 
+	Referential integrity across database tables. 
+	Atomic financial transactions. 
+	Consistent wallet balances. 
+	Immutable financial history. 
+________________________________________
+14.11 Privacy Requirements
+The platform shall protect user and organizational privacy.
+Requirements
+	Only authorized users may access their own data. 
+	Administrative information shall never be exposed. 
+	Platform wallet ownership shall remain confidential. 
+	Personally identifiable information shall be protected. 
+	KYC documents shall only be accessible by authorized personnel. 
+	Sensitive data shall never be exposed through APIs or logs. 
+________________________________________
+14.12 Notification Performance
+The notification service shall meet the following performance targets.
+Notification Type	Delivery Target
+Push Notification	≤ 10 seconds
+Email Notification	≤ 2 minutes
+System Announcement	≤ 5 minutes
+________________________________________
+14.13 Backup & Disaster Recovery
+The platform shall implement mechanisms to protect against data loss.
+Requirements
+	Automated database backups. 
+	Secure backup storage. 
+	Disaster recovery procedures. 
+	Recovery testing at regular intervals. 
+	Restoration of critical financial data after failures. 
+________________________________________
+14.14 Logging & Monitoring
+The platform shall provide monitoring for operational visibility.
+The system shall monitor:
+	Application errors. 
+	API failures. 
+	Authentication failures. 
+	Server performance. 
+	Database performance. 
+	Daily compounding jobs. 
+	Monthly referral settlement jobs. 
+	Notification delivery failures. 
+________________________________________
+14.15 Localization
+The platform shall be designed to support future localization.
+Future support may include:
+	Multiple languages. 
+	Multiple currencies. 
+	Regional date and time formats. 
+	Time zone configuration. 
+________________________________________
+14.16 Accessibility
+The application shall comply with standard mobile accessibility practices.
+The platform shall provide:
+	Readable typography. 
+	Sufficient color contrast. 
+	Screen reader compatibility where applicable. 
+	Accessible form labels. 
+	Accessible navigation controls. 
+	Scalable text support. 
+________________________________________
+14.17 Code Quality
+The software shall follow recognized engineering standards.
+Requirements
+	TypeScript for type safety. 
+	ESLint for static code analysis. 
+	Prettier for formatting. 
+	Git-based version control. 
+	Modular project structure. 
+	Comprehensive error handling. 
+	Consistent naming conventions. 
+	Code reviews before production deployment. 
+________________________________________
+14.18 Operational Requirements
+The platform shall support:
+	Continuous deployment workflows. 
+	Environment-based configuration (Development, Staging, Production). 
+	Secure environment variable management. 
+	Centralized application configuration. 
+	Production monitoring and alerting. 
+________________________________________
+14.19 Non-Functional Requirement Summary
+Category	Requirement
+Availability	≥ 99.9% uptime
+API Response Time	≤ 500 ms
+Login Time	≤ 2 s
+Dashboard Load	≤ 3 s
+Authentication	JWT + Single Device Login
+Data Protection	HTTPS + Encryption
+Audit Logs	Immutable
+Database Transactions	ACID Compliant
+Backup	Automated
+Platforms	Android & iOS
+Architecture	Modular & Scalable
+Notification Delivery	Push & Email
+Scalability	Future-ready for additional modules
+
+14.20 Deployment Environment
+Document the expected production infrastructure at a high level, for example:
+	Mobile App: React Native (Expo) 
+	Backend: Node.js (NestJS or Express) 
+	Database: PostgreSQL 
+	Cache: Redis 
+	File Storage: AWS S3 or equivalent 
+	Push Notifications: Firebase Cloud Messaging (FCM) / Apple Push Notification service (APNs) 
+	Email Service: SendGrid, Amazon SES, or equivalent 
+	Hosting: AWS, Google Cloud, Azure, or DigitalOcean 
+	Reverse Proxy: Nginx 
+	SSL: TLS 1.2 or higher
+
+
+
+15. Diagrams
+15.1 Overview
+This chapter presents the high-level architectural, functional, and workflow diagrams for the Investment Management Platform. These diagrams illustrate the interaction between system components, user workflows, administrative operations, and financial processes.
+________________________________________
+15.2 System Context Diagram
+Shows all external actors interacting with the platform.
+                    +----------------------+
+                    |  Market Data API     |
+                    +----------+-----------+
+                               |
+                               |
++------------+          +-------▼--------+          +--------------+
+|   Investor |<-------->| Investment App |<-------->| Admin Portal |
++------------+          +-------+--------+          +--------------+
+                               |
+                               |
+                     +---▼----------+
+                     |    Backend API     |
+                     +---------+----------+
+                               |
+          +--------------------+--------------------+
+          |                                   |                                  |
+          ▼                              ▼                              ▼
+     PostgreSQL DB         KYC Provider         Email/Push Service
+________________________________________
+15.3 High-Level System Architecture
+                Mobile Application
+          (Android / iOS - React Native)
+                       │
+                       │ HTTPS
+                       ▼
+               REST API Backend
+                       │
+      ┌────────────────┼─────────────────┐
+      │                                        │                                   │
+      ▼                                     ▼                                 ▼
+ Authentication   Business Logic    Admin Services
+      │                                      │
+      └────────────────┼─────────────────┘
+                                               ▼
+                         PostgreSQL Database
+________________________________________
+15.4 User Journey Diagram
+Register
+    │
+    ▼
+Login
+    │
+    ▼
+Complete KYC
+    │
+    ▼
+Deposit Investment
+    │
+    ▼
+Admin Approval
+    │
+    ▼
+Wallet Activated
+    │
+    ▼
+Daily Compounding
+    │
+    ▼
+Referral Earnings
+    │
+    ▼
+Withdrawal Request
+    │
+    ▼
+Admin Approval
+________________________________________
+15.5 Deposit Workflow
+User
+ │
+ ▼
+Transfer Funds
+ │
+ ▼
+Upload Payment Proof
+ │
+ ▼
+Deposit Request
+ │
+ ▼
+Admin Verification
+ │
+ ├───────────────┐
+ │                                       │
+ ▼                                   ▼
+Approve                Reject
+ │                                   │
+ ▼                                ▼
+Wallet                Request Closed
+Updated
+________________________________________
+15.6 Daily Compounding Workflow
+Daily Scheduler
+       │
+       ▼
+Read Wallet Balance
+       │
+       ▼
+Calculate 1% Growth
+       │
+       ▼
+Update Wallet
+       │
+       ▼
+Create Transaction
+       │
+       ▼
+Create Audit Log
+________________________________________
+15.7 Referral Settlement Workflow
+Referral Investment
+        │
+        ▼
+Calculate 6%
+        │
+        ▼
+Pending Referral Balance
+        │
+        ▼
+5th of Month Scheduler
+        │
+        ▼
+Credit Wallet
+        │
+        ▼
+Transaction Created
+        │
+        ▼
+Compounding Continues
+________________________________________
+15.8 Withdrawal Workflow
+Withdrawal Request
+        │
+        ▼
+Validate KYC
+        │
+        ▼
+Check 60-Day Lock
+        │
+        ▼
+Check Wallet Balance
+        │
+        ▼
+Apply 12% Fee
+        │
+        ▼
+Admin Approval
+        │
+ ┌──────┴──────┐
+ ▼                               ▼
+Approved    Rejected
+ │                                │
+ ▼                            ▼
+Wallet               No Change
+Updated
+________________________________________
+15.9 Entity Relationship Diagram (Simplified)
+User
+ │
+ ├──────────► Profile
+ │
+ ├──────────► KYC
+ │
+ ├──────────► Wallet
+ │                 │
+ │                 ├────► Deposits
+ │                 ├────► Withdrawals
+ │                 ├────► Transactions
+ │                 └────► Daily Compounding
+ │
+ ├──────────► Referrals
+ │
+ └──────────► Notifications
+
+Admin
+ │
+ ├──────────► Audit Logs
+ └──────────► System Settings
+________________________________________
+15.10 Admin Workflow
+Admin Login
+      │
+      ▼
+Dashboard
+      │
+      ├────────► Review KYC
+      │
+      ├────────► Approve Deposits
+      │
+      ├────────► Execute Daily Compounding
+      │
+      ├────────► Monthly Referral Settlement
+      │
+      ├────────► Approve Withdrawals
+      │
+      └────────► Audit Logs
+________________________________________
+15.11 Notification Flow
+Business Event
+      │
+      ▼
+Generate Notification
+      │
+      ▼
+Notification Service
+      │
+ ┌────┴────┐
+ ▼                     ▼
+Push            Email
+ │                       │
+ ▼                   ▼
+User            User
+________________________________________
+15.12 Data Flow Diagram (Level 0)
+Investor
+    │
+    ▼
+Mobile App
+    │
+    ▼
+Backend API
+    │
+ ┌──┼───────────────┐
+ │                                             │
+ ▼                                          ▼
+Database              KYC Provider
+ │
+ ▼
+Admin Portal
+________________________________________
+Diagram Summary
+Diagram	Purpose
+System Context Diagram	External actors and integrations
+High-Level System Architecture	Overall technical architecture
+User Journey Diagram	Complete user lifecycle
+Deposit Workflow	Deposit approval process
+Daily Compounding Workflow	Automated financial growth process
+Referral Settlement Workflow	Monthly referral credit process
+Withdrawal Workflow	Withdrawal validation and approval
+Entity Relationship Diagram	Database relationships
+Admin Workflow	Administrative operations
+Notification Flow	Push and email notification process
+Data Flow Diagram (DFD Level 0)	High-level data movement
+
+16. Acceptance Criteria
+16.1 Overview
+The Investment Management Platform shall be considered complete and acceptable when all functional, non-functional, security, and business requirements defined in this Software Requirements Specification (SRS) have been successfully implemented, tested, and approved by the client.
+The acceptance criteria outlined below establish the minimum conditions required for successful project delivery.
+________________________________________
+16.2 Functional Acceptance Criteria
+The system shall satisfy the following functional requirements before project acceptance.
+ID	Acceptance Criteria	Status
+AC-001	Users can successfully register and log in using the configured authentication method.	□
+AC-002	Password reset and account recovery functions operate correctly.	□
+AC-003	KYC verification workflow functions correctly with automatic verification and manual admin approval fallback.	□
+AC-004	Users cannot invest until KYC approval is completed.	□
+AC-005	Deposits require administrator approval before updating the wallet balance.	□
+AC-006	Wallet balances are updated only after successful approval of financial transactions.	□
+AC-007	Daily 1% compounding is correctly applied to eligible wallet balances.	□
+AC-008	Additional investments correctly update the wallet and continue compounding.	□
+AC-009	Referral commissions are calculated according to configured business rules.	□
+AC-010	Pending referral earnings are credited on the configured monthly settlement date.	□
+AC-011	Withdrawal requests are restricted until the 60-day lock period expires.	□
+AC-012	The system automatically deducts the configured withdrawal fee.	□
+AC-013	All financial transactions appear correctly in the transaction history.	□
+AC-014	Users receive push and email notifications for supported events.	□
+AC-015	Administrators can manage users, KYC, deposits, withdrawals, referrals, and announcements.	□
+________________________________________
+16.3 Financial Acceptance Criteria
+The financial engine shall satisfy the following conditions.
+ID	Acceptance Criteria	Status
+AC-FIN-001	Wallet balances are calculated accurately.	□
+AC-FIN-002	Daily compounding executes only once per eligible wallet per day.	□
+AC-FIN-003	Duplicate deposits are prevented.	□
+AC-FIN-004	Duplicate withdrawals are prevented.	□
+AC-FIN-005	Wallet balances never become negative.	□
+AC-FIN-006	Financial transactions are processed atomically.	□
+AC-FIN-007	Failed transactions do not modify wallet balances.	□
+AC-FIN-008	Monthly referral settlements are processed accurately.	□
+________________________________________
+16.4 Security Acceptance Criteria
+The platform shall satisfy the following security requirements.
+ID	Acceptance Criteria	Status
+AC-SEC-001	User passwords are securely hashed.	□
+AC-SEC-002	HTTPS is enforced for all API communication.	□
+AC-SEC-003	JWT authentication functions correctly.	□
+AC-SEC-004	Only one active login session is allowed per user account.	□
+AC-SEC-005	Users cannot access another user's information.	□
+AC-SEC-006	Administrative operations are restricted by role.	□
+AC-SEC-007	Sensitive financial operations are validated server-side.	□
+AC-SEC-008	Audit logs record all critical administrative actions.	□
+AC-SEC-009	Audit logs cannot be modified or deleted.	□
+AC-SEC-010	Internal platform details, wallet ownership, and administrator information are not exposed to users.	□
+________________________________________
+16.5 Performance Acceptance Criteria
+The system shall satisfy the following performance requirements.
+ID	Acceptance Criteria	Status
+AC-PER-001	Login completes within the specified response time under normal operating conditions.	□
+AC-PER-002	Dashboard loads within the specified response time.	□
+AC-PER-003	API response times meet the defined performance targets.	□
+AC-PER-004	Push and email notifications are delivered within the specified time limits.	□
+AC-PER-005	The platform remains stable under expected concurrent user load.	□
+________________________________________
+16.6 User Interface Acceptance Criteria
+The mobile application shall satisfy the following UI requirements.
+ID	Acceptance Criteria	Status
+AC-UI-001	The application matches the approved UI/UX design.	□
+AC-UI-002	All screens are responsive across supported Android and iOS devices.	□
+AC-UI-003	Navigation between screens functions correctly.	□
+AC-UI-004	Forms validate user input correctly.	□
+AC-UI-005	Error and success messages are displayed appropriately.	□
+________________________________________
+16.7 Administrative Acceptance Criteria
+The Admin Panel shall satisfy the following conditions.
+ID	Acceptance Criteria	Status
+AC-ADM-001	Administrators can approve and reject KYC requests.	□
+AC-ADM-002	Administrators can approve and reject deposits.	□
+AC-ADM-003	Administrators can approve and reject withdrawals.	□
+AC-ADM-004	Administrators can perform individual wallet updates.	□
+AC-ADM-005	Administrators can perform bulk wallet updates through Excel upload.	□
+AC-ADM-006	Administrators can execute monthly referral settlements.	□
+AC-ADM-007	Audit logs correctly record administrative actions.	□
+________________________________________
+16.8 Data Integrity Acceptance Criteria
+The platform shall satisfy the following data integrity requirements.
+	Every financial transaction has a unique transaction identifier. 
+	Wallet balances remain consistent across all modules. 
+	Historical transaction records are immutable. 
+	Audit logs remain immutable. 
+	Duplicate financial processing is prevented. 
+	Referential integrity is maintained across all related entities. 
+________________________________________
+16.9 Client Acceptance Process
+The system shall be considered accepted after the following steps have been completed:
+	All functional requirements defined in this SRS have been implemented. 
+	System integration testing has been successfully completed. 
+	User Acceptance Testing (UAT) has been completed with client participation. 
+	Critical and high-severity defects have been resolved. 
+	Required documentation has been delivered. 
+	Source code, deployment assets, and configuration files have been handed over as agreed. 
+	The client provides written confirmation of acceptance. 
+________________________________________
+16.10 Deliverables Checklist
+The following deliverables shall be provided upon successful project completion.
+Deliverable	Status
+Mobile Application (Android)	□
+Mobile Application (iOS)	□
+Administrative Web Panel	□
+Backend API	□
+Database Schema	□
+Source Code Repository	□
+Deployment Configuration	□
+Software Requirements Specification (SRS)	□
+API Documentation	□
+Installation & Deployment Guide	□
+User Manual (Optional)	□
+Administrator Manual (Optional)	□
+________________________________________
+16.11 Final Acceptance Statement
+The Investment Management Platform shall be considered successfully delivered when all acceptance criteria defined in this chapter have been verified and approved by the Client. Any enhancement requests, feature additions, or modifications outside the scope of this Software Requirements Specification shall be treated as change requests and managed through a separate change management process.
+
+17. Appendix
+17.1 Overview
+This appendix provides supplementary information, definitions, assumptions, abbreviations, references, and supporting material related to the Investment Management Platform.
+The information contained in this section is intended to improve the understanding of the functional and technical requirements described throughout this Software Requirements Specification.
+________________________________________
+17.2 Glossary
+Term	Definition
+Administrator	Authorized personnel responsible for managing the platform.
+API	Application Programming Interface used for communication between systems.
+Audit Log	Immutable record of system and administrative activities.
+Compounding	Daily calculation where investment growth is added to the wallet balance and becomes part of the principal for future calculations.
+Dashboard	Main application screen displaying wallet, investments, market data, and summaries.
+Deposit	Investment funds submitted by a user for administrator approval.
+Investment Wallet	Internal wallet maintaining the user's investment balance.
+KYC	Know Your Customer identity verification process.
+Notification	Push or email message generated by the platform.
+Referral Commission	Earnings received when referred users make approved investments.
+Settlement	Monthly process of crediting pending referral commissions to the investment wallet.
+Transaction	Any financial operation recorded by the platform.
+Withdrawal	User request to transfer funds from the investment wallet after satisfying business rules.
+________________________________________
+17.3 Abbreviations
+Abbreviation	Meaning
+API	Application Programming Interface
+DB	Database
+HTTPS	Hypertext Transfer Protocol Secure
+JWT	JSON Web Token
+KYC	Know Your Customer
+OTP	One-Time Password
+REST	Representational State Transfer
+RBAC	Role-Based Access Control
+RDBMS	Relational Database Management System
+UI	User Interface
+UX	User Experience
+UUID	Universally Unique Identifier
+UAT	User Acceptance Testing
+TLS	Transport Layer Security
+PII	Personally Identifiable Information
+________________________________________
+17.4 Business Assumptions
+The following assumptions have been made while preparing this Software Requirements Specification:
+	The platform operates as a managed investment platform. 
+	Users do not perform direct trading. 
+	Daily wallet growth follows business rules defined by the platform. 
+	Investment deposits require administrator approval. 
+	Withdrawal requests require administrator approval. 
+	KYC verification is mandatory before investing. 
+	Automatic KYC verification is available with manual administrative fallback. 
+	Market data is displayed for informational purposes only. 
+	Daily wallet growth is administered according to configured business rules. 
+	Referral commissions are settled monthly. 
+	Internet connectivity is required for application functionality. 
+________________________________________
+17.5 Constraints
+The platform shall operate under the following constraints:
+	Mobile application only (Android and iOS). 
+	Internet connection required. 
+	Supported cryptocurrency wallet integration as defined by the platform. 
+	Single active login session per user. 
+	Withdrawal restrictions according to configured lock periods. 
+	Financial operations require administrative approval where applicable. 
+	Platform configuration is controlled exclusively by authorized administrators. 
+________________________________________
+17.6 External Integrations
+The platform may integrate with the following third-party services.
+Integration	Purpose	Status
+Trust Wallet	Investment deposit destination	Confirmed
+KYC Verification Provider	Automatic identity verification	To Be Selected
+Market Data Provider	Live market prices and charts	To Be Selected
+Email Service	Transactional emails	To Be Selected
+Push Notification Service	Mobile notifications	To Be Selected
+________________________________________
+17.7 References
+The following documents and resources were used during the preparation of this Software Requirements Specification.
+	Client Requirement Discussions 
+	Approved UI/UX Design Mockups 
+	Business Workflow Documentation 
+	IEEE 29148 Software Requirements Engineering Guidelines 
+	React Native & Expo Documentation (Implementation Reference) 
+	REST API Design Best Practices 
+________________________________________
+17.8 Future Enhancements (Out of Scope)
+The following features are outside the scope of Version 1.0 but may be considered in future releases:
+	Live trading by users. 
+	Automated investment engine. 
+	AI-powered investment recommendations. 
+	Multi-currency wallet support. 
+	Cryptocurrency exchange functionality. 
+	Web application for investors. 
+	Multi-language interface. 
+	Dark mode. 
+	Advanced portfolio analytics. 
+	Multi-factor authentication (MFA). 
+	Biometric authentication. 
+	Automated deposit verification through blockchain APIs. 
+	Real-time WebSocket synchronization. 
+	Advanced reporting and analytics. 
+________________________________________
+17.9 Supporting Documents
+The following documents shall accompany this SRS where applicable:
+	Business Proposal 
+	UI/UX Design Files 
+	Brand Guidelines (Pending from Client) 
+	Logo & Brand Assets (Pending from Client) 
+	Terms & Conditions (Pending from Client) 
+	Privacy Policy (Pending from Client) 
+	API Documentation (To be prepared during development) 
+	Database Schema (To be prepared during development) 
+	Deployment Guide (To be prepared before production deployment) 
+	User Manual (Optional) 
+	Administrator Manual (Optional) 
+________________________________________
+17.10 Document Approval
+Role	Name	Signature	Date
+Client Representative	__________________	__________	__________
+Business Analyst	__________________	__________	__________
+Project Manager	__________________	__________	__________
+Technical Lead	__________________	__________	__________
+________________________________________
+17.11 End of Document
+________________________________________
+Software Requirements Specification (SRS)
+Project: [Application Name – To Be Provided by Client]
+Version: 1.0
+Document Status: Final
+Prepared By: Subash Bhatta
+Prepared For: [Client Name]
+

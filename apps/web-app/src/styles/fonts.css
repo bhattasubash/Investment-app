@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'AeonikPro';
+  font-weight: 700;
+  font-style: normal;
+  src: url('/assets/fonts/AeonikProTRIAL-Bold.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'AeonikPro';
+  font-weight: 300;
+  font-style: italic;
+  src: url('/assets/fonts/AeonikProTRIAL-LightItalic.otf') format('opentype');
+  font-display: swap;
+}

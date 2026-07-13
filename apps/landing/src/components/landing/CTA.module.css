@@ -1,0 +1,66 @@
+.section {
+  padding-top: 8rem; /* py-32 */
+  padding-bottom: 8rem;
+  background-color: var(--color-background-primary);
+  text-align: center;
+}
+
+.container {
+  max-width: 56rem; /* max-w-4xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem; /* px-6 */
+  padding-right: 1.5rem;
+}
+
+.title {
+  font-size: 3rem; /* text-5xl */
+  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+  margin-bottom: 3rem; /* mb-12 */
+  letter-spacing: -0.04em;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: 4.5rem; /* lg:text-7xl */
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem; /* gap-4 */
+}
+
+@media (min-width: 640px) {
+  .actions {
+    flex-direction: row;
+  }
+}
+
+.downloadBtn {
+  width: 100%;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 640px) {
+  .downloadBtn {
+    width: auto;
+  }
+}
+
+.launchBtn {
+  width: 100%;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 640px) {
+  .launchBtn {
+    width: auto;
+  }
+}

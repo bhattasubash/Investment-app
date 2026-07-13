@@ -1,0 +1,316 @@
+.container {
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px; /* gap-gutter */
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
+}
+
+/* Wallet Card Styles */
+.walletCard {
+  background: linear-gradient(135deg, #A7B8FF 0%, #6F7EFF 25%, #5357FB 55%, #4245F8 100%); /* gradient-brand */
+  border-radius: 28px;
+  padding: 32px; /* p-lg */
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); /* shadow-2xl */
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 280px;
+  width: 100%;
+}
+
+.textureOverlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 4px);
+  pointer-events: none;
+}
+
+.cardContent {
+  position: relative;
+  z-index: 10;
+}
+
+.balanceHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px; /* mb-xxl */
+}
+
+.balanceLabel {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-label-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* gap-2 */
+}
+
+.balanceText {
+  color: #ffffff;
+  font-size: 40px; /* text-[48px] approximated nicely */
+  font-weight: 700; /* Aeonik Pro Bold */
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  .balanceText {
+    font-size: 48px;
+  }
+}
+
+.visibilityBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s ease;
+}
+
+.visibilityBtn:hover {
+  color: #ffffff;
+}
+
+.referralSection {
+  margin-top: 24px; /* mt-md */
+}
+
+.referralLabel {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-label-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.referralText {
+  color: #ffffff;
+  font-size: 28px; /* text-[32px] approximated */
+  font-weight: 700; /* Aeonik Pro Bold */
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  .referralText {
+    font-size: 32px;
+  }
+}
+
+.cardActions {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px; /* gap-sm */
+  margin-top: 32px; /* mt-xxl */
+}
+
+.btnDeposit {
+  background-color: #303234;
+  color: #ffffff;
+  padding: 14px 28px; /* reduced from 48px to prevent wrapping on laptop */
+  border-radius: 9999px; /* rounded-full */
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); /* shadow-premium */
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+@media (min-width: 1280px) {
+  .btnDeposit {
+    padding: 14px 40px;
+  }
+}
+
+.btnDeposit:hover {
+  transform: scale(1.02);
+}
+
+.btnDeposit:active {
+  transform: scale(0.95);
+}
+
+.btnWithdraw {
+  background-color: #ffffff;
+  color: var(--color-primary);
+  padding: 14px 28px; /* reduced from 48px to prevent wrapping on laptop */
+  border-radius: 9999px; /* rounded-full */
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); /* shadow-premium */
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+@media (min-width: 1280px) {
+  .btnWithdraw {
+    padding: 14px 40px;
+  }
+}
+
+.btnWithdraw:hover {
+  transform: scale(1.02);
+}
+
+.btnWithdraw:active {
+  transform: scale(0.95);
+}
+
+/* Market Watch Styles */
+.marketCard {
+  background-color: var(--color-background-primary);
+  border-radius: 28px;
+  padding: 32px; /* p-lg */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); /* shadow-premium */
+  border: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+}
+
+.marketHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px; /* mb-lg */
+}
+
+.marketTitle {
+  font-size: var(--font-size-title-md);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.marketLink {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+  text-decoration: none;
+}
+
+.marketLink:hover {
+  text-decoration: underline;
+}
+
+.marketList {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-2 */
+}
+
+.marketRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px; /* py-3 px-2 */
+  border-bottom: 1px solid var(--color-divider);
+  transition: background-color 0.2s ease;
+  border-radius: 12px; /* rounded-xl */
+}
+
+.marketRow:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.assetNameCol {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* gap-4 */
+  width: 33.333333%;
+}
+
+.assetLogo {
+  width: 40px; /* w-10 */
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoImg {
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.assetSymbol {
+  font-weight: 500;
+  color: var(--color-on-surface);
+}
+
+.assetPair {
+  font-size: var(--font-size-label-sm);
+  color: var(--color-text-muted);
+  font-weight: 300;
+}
+
+.priceCol {
+  flex: 1;
+  text-align: right;
+  padding-right: 32px; /* pr-8 */
+}
+
+.assetPrice {
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.changeCol {
+  width: 96px; /* w-24 */
+  text-align: right;
+}
+
+.changeNegative {
+  color: var(--color-danger);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+}
+
+.changePositive {
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: var(--font-size-label-sm);
+}
+
+.visibilityIcon {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tokenIcon {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 40px !important;
+}
+

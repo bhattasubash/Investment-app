@@ -1,0 +1,13 @@
+export const ACCOUNT_STATUSES = ['ACTIVE', 'SUSPENDED', 'DELETED'] as const;
+export const KYC_STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RESUBMITTED'] as const;
+export const TRANSACTION_TYPES = ['DEPOSIT', 'WITHDRAWAL', 'COMPOUNDING', 'REFERRAL_SETTLEMENT', 'MANUAL_ADJUSTMENT'] as const;
+export const TRANSACTION_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'COMPLETED', 'FAILED'] as const;
+export const DEPOSIT_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export const WITHDRAWAL_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export const REFERRAL_STATUSES = ['PENDING', 'SETTLED'] as const;
+export const USER_ROLES = ['USER', 'ADMIN'] as const;
+export const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR'] as const;
+export const KYC_DOCUMENT_TYPES = ['PASSPORT', 'NATIONAL_ID', 'DRIVING_LICENSE'] as const;
+export const NOTIFICATION_TYPES = ['ACCOUNT', 'KYC', 'DEPOSIT', 'WITHDRAWAL', 'REFERRAL', 'INVESTMENT', 'SECURITY', 'ANNOUNCEMENT', 'SYSTEM'] as const;
+export const DELIVERY_CHANNELS = ['PUSH', 'EMAIL', 'BOTH'] as const;
+export const RANK_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const;

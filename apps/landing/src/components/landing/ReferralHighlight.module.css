@@ -1,0 +1,135 @@
+.section {
+  padding-top: 6rem; /* py-24 */
+  padding-bottom: 6rem;
+  background-color: var(--color-background-primary);
+}
+
+.container {
+  max-width: 80rem; /* max-w-7xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem; /* px-6 */
+  padding-right: 1.5rem;
+}
+
+.banner {
+  background-color: rgb(17, 17, 17);
+  border-radius: 2.5rem;
+  padding: 3rem; /* p-12 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem; /* gap-16 */
+  border: 1px solid rgba(75, 76, 248, 0.2);
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .banner {
+    padding: 6rem; /* lg:p-24 */
+    flex-direction: row;
+  }
+}
+
+.content {
+  flex: 1;
+}
+
+.iconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem; /* w-14 */
+  height: 3.5rem; /* h-14 */
+  border-radius: 1rem; /* rounded-2xl */
+  margin-bottom: 2rem; /* mb-8 */
+  color: var(--color-primary);
+  background-color: rgba(75, 76, 248, 0.1);
+  box-shadow: 0 20px 50px -12px rgba(75, 76, 248, 0.12);
+}
+
+.title {
+  font-size: 2.25rem; /* text-4xl */
+  line-height: 1.25;
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: #ffffff;
+  margin-bottom: 1.5rem; /* mb-6 */
+  letter-spacing: -0.04em;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: 3rem; /* lg:text-5xl */
+  }
+}
+
+.desc {
+  font-size: 1.125rem; /* text-lg */
+  line-height: 1.625; /* leading-relaxed */
+  max-width: 36rem; /* max-w-xl */
+  color: #ffffff;
+  opacity: 0.9;
+  font-weight: 300; /* Aeonik Pro LightItalic or normal */
+}
+
+.btnWrapper {
+  margin-top: 2rem; /* mt-8 */
+}
+
+.visualWrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .visualWrapper {
+    width: 33.333333%; /* lg:w-1/3 */
+  }
+}
+
+.phoneMockup {
+  position: relative;
+  z-index: 10;
+  width: 280px;
+  aspect-ratio: 1/2;
+  border-radius: 3rem;
+  padding: 0.625rem; /* p-2.5 */
+  background-color: #0a0a0a;
+  box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transform: scale(1);
+}
+
+@media (min-width: 1024px) {
+  .phoneMockup {
+    margin-top: -8rem; /* -mt-32 */
+    transform: scale(1.25);
+  }
+}
+
+.phoneScreen {
+  width: 100%;
+  height: 100%;
+  border-radius: 2.5rem;
+  overflow: hidden;
+  background-color: #ffffff;
+  position: relative;
+}
+
+.phoneImage {
+  object-fit: cover;
+}
+
+.phoneNotch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 33.333333%;
+  height: 1.5rem; /* h-6 */
+  background-color: #0a0a0a;
+  border-bottom-left-radius: 0.75rem; /* rounded-b-xl */
+  border-bottom-right-radius: 0.75rem;
+}

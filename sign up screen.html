@@ -1,0 +1,308 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Register | Fortress Wealth</title>
+<!-- Tailwind CSS with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#fffbff",
+                        "on-secondary-fixed": "#01006e",
+                        "background-secondary": "#F5F6FF",
+                        "surface-bright": "#fcf9f8",
+                        "secondary-container": "#5a63f5",
+                        "warning": "#FFA72B",
+                        "surface-container-highest": "#e5e2e1",
+                        "secondary": "#3f47db",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f3f0ef",
+                        "on-primary-fixed-variant": "#241cd9",
+                        "text-secondary": "#707070",
+                        "background-primary": "#FFFFFF",
+                        "primary-container": "#4b4cf8",
+                        "on-error-container": "#93000a",
+                        "card-surface": "#F3F4FF",
+                        "divider": "#ECECF5",
+                        "on-tertiary-container": "#e2e4ff",
+                        "on-primary": "#ffffff",
+                        "outline-variant": "#c6c4d9",
+                        "outline": "#767588",
+                        "tertiary-container": "#5462a8",
+                        "danger": "#E14B4B",
+                        "primary": "#2f2be0",
+                        "on-surface-variant": "#454556",
+                        "on-tertiary-fixed": "#001258",
+                        "on-primary-container": "#e5e3ff",
+                        "on-error": "#ffffff",
+                        "text-muted": "#9C9C9C",
+                        "secondary-fixed": "#e0e0ff",
+                        "on-tertiary-fixed-variant": "#334186",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-container-high": "#ebe7e7",
+                        "surface-container": "#f0edec",
+                        "tertiary-fixed-dim": "#b9c3ff",
+                        "background": "#fcf9f8",
+                        "tertiary": "#3b4a8e",
+                        "surface-dim": "#dcd9d9",
+                        "on-secondary-fixed-variant": "#252cc6",
+                        "on-surface": "#1c1b1b",
+                        "on-secondary": "#ffffff",
+                        "surface": "#fcf9f8",
+                        "surface-variant": "#e5e2e1",
+                        "on-primary-fixed": "#06006c",
+                        "tertiary-fixed": "#dee1ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-background": "#1c1b1b",
+                        "surface-tint": "#4242f0",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "success": "#33C95D",
+                        "primary-fixed": "#e1e0ff",
+                        "inverse-surface": "#313030",
+                        "secondary-fixed-dim": "#bfc2ff",
+                        "inverse-primary": "#c0c1ff",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "card": "32px",
+                        "input": "18px"
+                    },
+                    "spacing": {
+                        "md": "24px",
+                        "base": "8px",
+                        "lg": "32px",
+                        "margin-desktop": "40px",
+                        "sm": "16px",
+                        "gutter": "24px",
+                        "xs": "8px",
+                        "margin-mobile": "16px",
+                        "xl": "48px",
+                        "xxl": "64px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "display-md": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "title-md": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "label-sm": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "headline-sm": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "display-lg-mobile": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "caption": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "body-lg": ["Plus Jakarta Sans", "Inter", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["38px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "display-md": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "caption": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "tiny": ["13px", {"lineHeight": "18px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #F5F6FF;
+        }
+        .main-card {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+        .primary-gradient {
+            background: linear-gradient(135deg, #5D62FF, #4347F8);
+        }
+        .primary-shadow {
+            box-shadow: 0 12px 40px rgba(60, 70, 255, 0.18);
+        }
+        input::placeholder {
+            color: #9C9C9C;
+        }
+        .custom-radio:checked {
+            background-color: #2f2be0;
+            border-color: #2f2be0;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Remove focus outline for a cleaner aesthetic */
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 1.5px #2f2be033;
+            border-color: #2f2be0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop bg-background-secondary overflow-x-hidden">
+<!-- TopNavBar Suppression: Page is task-focused/transactional registration -->
+<main class="w-full max-w-[520px] bg-background-primary rounded-card p-xl main-card transition-all duration-300">
+<!-- Brand Header -->
+<div class="flex flex-col gap-sm mb-md">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-primary text-[32px]" style="font-variation-settings: &quot;FILL&quot; 1;">fort</span>
+</div>
+<div class="space-y-xs">
+<h1 class="font-headline-sm text-headline-sm text-on-surface" style="font-weight: 800;">Create your account</h1>
+<p class="font-caption text-caption text-text-secondary">Start investing in a few minutes.</p>
+</div>
+</div>
+<div class="h-[1px] w-full bg-divider mb-md"></div>
+<!-- Registration Form -->
+<form class="space-y-md" id="registrationForm">
+<!-- Account Type Selection -->
+
+<!-- Name Fields -->
+<div class="grid grid-cols-2 gap-sm">
+<input class="h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted transition-all" placeholder="First Name" type="text">
+<input class="h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted transition-all" placeholder="Last Name" type="text">
+</div>
+<!-- Email -->
+<input class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted transition-all" placeholder="Email Address" type="email">
+<!-- Passwords -->
+<div class="space-y-sm">
+<div class="relative w-full">
+<input class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted pr-xl transition-all" placeholder="Password" type="password">
+<button class="absolute right-sm top-1/2 -translate-y-1/2 text-outline-variant hover:text-primary transition-colors" onclick="togglePassword(this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+<div class="relative w-full">
+<input class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted pr-xl transition-all" placeholder="Confirm Password" type="password">
+<button class="absolute right-sm top-1/2 -translate-y-1/2 text-outline-variant hover:text-primary transition-colors" onclick="togglePassword(this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Country Selection -->
+<div class="flex items-center gap-xs">
+<div class="relative flex-1">
+<select class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface appearance-none pr-xl cursor-pointer">
+<option disabled="" selected="" value="">Select Country</option>
+<option value="US">United States</option>
+<option value="UK">United Kingdom</option>
+<option value="NP">Nepal</option>
+<option value="AE">United Arab Emirates</option>
+<option value="SG">Singapore</option>
+</select>
+<span class="material-symbols-outlined absolute right-sm top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none">expand_more</span>
+</div>
+<button class="flex items-center justify-center w-10 h-10 text-outline hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
+</div>
+<!-- Phone Number -->
+<div class="flex gap-sm">
+<div class="w-[30%]">
+<div class="relative">
+<select class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface appearance-none cursor-pointer">
+<option value="+977">+977</option>
+<option value="+1">+1</option>
+<option value="+44">+44</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-outline-variant text-[18px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="w-[70%]">
+<input class="w-full h-[52px] px-sm bg-background-secondary border-none rounded-input font-body-lg text-on-surface placeholder:text-text-muted transition-all" placeholder="Telephone number" type="tel">
+</div>
+</div>
+<!-- Compliance Section -->
+<div class="space-y-md pt-sm">
+<!-- Checkbox 1: Terms -->
+<div class="flex gap-sm items-start">
+<input class="mt-1 w-5 h-5 rounded-[6px] border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox">
+<p class="font-caption text-tiny text-text-secondary leading-relaxed">
+                        I have read and agree to the <a class="text-primary hover:underline transition-all" href="#">Client Agreement</a>, <a class="text-primary hover:underline transition-all" href="#">Complaint Handling Policy</a>, <a class="text-primary hover:underline transition-all" href="#">Conflict of Interest</a>, <a class="text-primary hover:underline transition-all" href="#">Risk Acknowledgement</a>, and <a class="text-primary hover:underline transition-all" href="#">Privacy Policy</a>.
+                    </p>
+</div>
+<!-- Checkbox 2: Risk -->
+<div class="flex gap-sm items-start">
+<input class="mt-1 w-5 h-5 rounded-[6px] border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox">
+<p class="font-caption text-tiny text-text-secondary leading-relaxed">
+                        I acknowledge that trading in stocks, gold, and forex carries high risk and may not be suitable for all investors.
+                    </p>
+</div>
+<!-- Checkbox 3: Investment Disclaimer -->
+<div class="flex gap-sm items-start">
+<input class="mt-1 w-5 h-5 rounded-[6px] border-outline-variant text-primary focus:ring-0 cursor-pointer" type="checkbox">
+<p class="font-caption text-tiny text-text-secondary leading-relaxed">
+                        I acknowledge the investment goal assessment. <span class="font-semibold">78.4%</span> of retail investor accounts lose money when trading CFDs with this provider.
+                    </p>
+</div>
+</div>
+<!-- Primary Action -->
+<button class="w-full h-[52px] text-on-primary rounded-input font-title-md active:scale-[0.98] transition-all duration-200 mt-md" type="submit" style="background-color: #000000; box-shadow: none;">
+                Register Now
+            </button>
+</form>
+<!-- Footer Footer -->
+<footer class="mt-xl text-center">
+<a class="font-label-sm text-label-sm text-primary hover:opacity-80 transition-opacity" href="#">Investing involves risk</a>
+</footer>
+</main>
+<!-- Success Feedback Overlay (Hidden by Default) -->
+<div class="fixed inset-0 bg-background-primary/95 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500" id="successOverlay">
+<div class="text-center space-y-md transform scale-90 transition-transform duration-500" id="successContent">
+<span class="material-symbols-outlined text-[84px] text-success" style="font-variation-settings: &quot;FILL&quot; 1;">check_circle</span>
+<h2 class="font-display-md text-display-md text-on-surface">Verification Sent</h2>
+<p class="font-body-lg text-body-lg text-text-secondary max-w-sm mx-auto">Please check your inbox to confirm your email and complete your profile setup.</p>
+<button class="font-title-md text-primary pt-lg hover:underline" onclick="location.reload()">Return to home</button>
+</div>
+</div>
+<script>
+        // Micro-interactions and simple logic
+        function togglePassword(btn) {
+            const input = btn.parentElement.querySelector('input');
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+
+        const form = document.getElementById('registrationForm');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Simple animation for success
+            const overlay = document.getElementById('successOverlay');
+            const content = document.getElementById('successContent');
+            
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            overlay.classList.add('opacity-100');
+            content.classList.remove('scale-90');
+            content.classList.add('scale-100');
+        });
+
+        // Soft interaction for input fields
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('focus', () => {
+                el.parentElement.classList.add('scale-[1.01]');
+                el.parentElement.style.transition = 'transform 0.2s ease-out';
+            });
+            el.addEventListener('blur', () => {
+                el.parentElement.classList.remove('scale-[1.01]');
+            });
+        });
+    </script>
+
+
+</body></html>

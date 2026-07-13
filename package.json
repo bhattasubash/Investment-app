@@ -1,0 +1,32 @@
+{
+  "name": "investment-platform",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:landing": "turbo dev --filter=@investment-platform/landing",
+    "dev:web": "turbo dev --filter=@investment-platform/web-app",
+    "dev:admin": "turbo dev --filter=@investment-platform/admin-panel",
+    "dev:mobile": "turbo dev --filter=@investment-platform/mobile-app",
+    "dev:backend": "turbo dev --filter=@investment-platform/backend",
+    "build": "turbo build",
+    "build:landing": "turbo build --filter=@investment-platform/landing",
+    "build:web": "turbo build --filter=@investment-platform/web-app",
+    "build:admin": "turbo build --filter=@investment-platform/admin-panel",
+    "build:backend": "turbo build --filter=@investment-platform/backend",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "db:migrate": "pnpm --filter @investment-platform/backend exec prisma migrate dev",
+    "db:seed": "pnpm --filter @investment-platform/backend exec prisma db seed",
+    "db:studio": "pnpm --filter @investment-platform/backend exec prisma studio",
+    "clean": "turbo clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "prettier": "^3.3.0"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

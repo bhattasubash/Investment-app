@@ -1,0 +1,7 @@
+{
+  "extends": "@investment-platform/config-typescript/base.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
+  "include": ["src"]
+}

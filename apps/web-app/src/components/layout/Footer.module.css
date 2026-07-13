@@ -1,0 +1,83 @@
+.footer {
+  background-color: var(--color-background-primary);
+  border-top: 1px solid var(--color-divider);
+  padding-top: 6rem; /* pt-24 */
+  padding-bottom: 3rem; /* pb-12 */
+}
+
+.container {
+  max-width: 80rem; /* max-w-7xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem; /* px-6 */
+  padding-right: 1.5rem;
+}
+
+.topSection {
+  margin-bottom: 5rem; /* mb-20 */
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; /* gap-2 */
+  margin-bottom: 2rem; /* mb-8 */
+}
+
+.logoImage {
+  object-fit: contain;
+}
+
+.brandName {
+  font-size: 1.25rem; /* text-xl */
+  font-weight: 700; /* Aeonik Pro Bold */
+  letter-spacing: -0.02em; /* tracking-tight */
+  color: var(--color-on-surface);
+}
+
+.description {
+  color: var(--color-text-secondary);
+  max-width: 20rem; /* max-w-xs */
+  line-height: 1.625; /* leading-relaxed */
+  font-weight: 300; /* Aeonik Pro LightItalic / Regular weight */
+}
+
+.bottomSection {
+  padding-top: 2rem; /* pt-8 */
+  border-top: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem; /* gap-6 */
+}
+
+@media (min-width: 768px) {
+  .bottomSection {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.copyright {
+  color: var(--color-text-muted);
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 700; /* Aeonik Pro Bold */
+  text-transform: uppercase;
+  letter-spacing: 0.05em; /* tracking-wider */
+}
+
+.links {
+  display: flex;
+  gap: 1.5rem; /* gap-6 */
+}
+
+.link {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: var(--color-primary);
+}

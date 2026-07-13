@@ -1,0 +1,93 @@
+.section {
+  padding-top: 8rem; /* py-32 */
+  padding-bottom: 8rem;
+  background-color: var(--color-background-primary);
+  text-align: center;
+}
+
+.container {
+  max-width: 56rem; /* max-w-4xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem; /* px-6 */
+  padding-right: 1.5rem;
+}
+
+.title {
+  font-size: 3rem; /* text-5xl */
+  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+  margin-bottom: 3rem; /* mb-12 */
+  letter-spacing: -0.04em;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: 4.5rem; /* lg:text-7xl */
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem; /* gap-6 */
+}
+
+@media (min-width: 640px) {
+  .actions {
+    flex-direction: row;
+  }
+}
+
+.downloadBtn {
+  font-size: 1.125rem;
+  background-color: #000000;
+  color: #ffffff;
+  padding: 16px 36px;
+  border-radius: 9999px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .downloadBtn {
+    width: auto;
+  }
+}
+
+.downloadBtn:hover {
+  opacity: 0.9;
+}
+
+.launchBtn {
+  font-size: 1.125rem;
+  background: linear-gradient(135deg, #5D62FF 0%, #4347F8 100%);
+  color: #ffffff;
+  padding: 16px 36px;
+  border-radius: 9999px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 40px rgba(67, 71, 248, 0.25);
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .launchBtn {
+    width: auto;
+  }
+}
+
+.launchBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 48px rgba(67, 71, 248, 0.35);
+}

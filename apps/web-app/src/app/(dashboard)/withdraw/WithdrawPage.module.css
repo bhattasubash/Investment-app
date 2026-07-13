@@ -1,0 +1,434 @@
+.container {
+  width: 100%;
+}
+
+.headerRow {
+  margin-bottom: 32px; /* mb-lg */
+}
+
+.title {
+  font-size: var(--font-size-headline-sm);
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.subtitle {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-text-secondary);
+  margin-top: 4px; /* mt-1 */
+  max-width: 42rem; /* max-w-2xl */
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px; /* gap-gutter */
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.leftCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Card Styles */
+.card {
+  background-color: var(--color-background-primary);
+  border-radius: 12px; /* rounded-xl */
+  padding: 32px; /* p-8 */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* shadow-sm */
+  border: 1px solid var(--color-divider);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px; /* gap-4 */
+  margin-bottom: 32px; /* mb-8 */
+}
+
+.iconWrapper {
+  width: 44px; /* w-11 */
+  height: 44px;
+  background-color: rgba(47, 43, 224, 0.05); /* primary/5 */
+  border-radius: 8px; /* rounded-lg */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+
+.cardTitle {
+  font-size: var(--font-size-title-md);
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.cardDesc {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+  font-weight: 300;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* space-y-5 */
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px; /* space-y-1.5 */
+}
+
+.label {
+  font-size: var(--font-size-label-sm);
+  color: var(--color-on-surface-variant);
+  font-weight: 700; /* Aeonik Pro Bold */
+}
+
+.inputContainer {
+  position: relative;
+}
+
+.fieldIcon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-outline);
+  font-size: 18px;
+}
+
+.inputText,
+.inputAmount {
+  width: 100%;
+  padding-left: 44px; /* pl-11 */
+  padding-right: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  background-color: var(--color-surface-container-lowest);
+  border-radius: 8px;
+  border: 1px solid #e5e7eb; /* premium-input */
+  outline: none;
+  font-size: var(--font-size-body-lg);
+  color: var(--color-on-surface);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 300;
+}
+
+.inputAmount {
+  padding-right: 64px; /* pr-16 */
+}
+
+.inputText:focus,
+.inputAmount:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+  background-color: #ffffff;
+}
+
+.currencyTag {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: var(--font-size-label-sm);
+}
+
+.feedbackRow {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* gap-2 */
+  color: var(--color-success);
+  padding-left: 4px; /* px-1 */
+  padding-right: 4px;
+  height: 20px; /* h-5 */
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-size: var(--font-size-label-sm);
+  font-weight: 700;
+}
+
+.feedbackVisible {
+  opacity: 1 !important;
+}
+
+.submitContainer {
+  padding-top: 16px; /* pt-4 */
+}
+
+.submitBtn {
+  width: 100%;
+  background-color: #303234;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px; /* gap-3 */
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--font-size-body-lg);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); /* btn-hover-lift */
+}
+
+.submitBtn:hover {
+  background-color: var(--color-on-background);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.disclaimerText {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  margin-top: 16px;
+  text-align: center;
+  font-weight: 300;
+}
+
+/* Security Protocols Card */
+.securityCard {
+  background-color: var(--color-surface-container-low);
+  border-radius: 12px; /* rounded-xl */
+  padding: 28px; /* p-7 */
+  border: 1px solid var(--color-divider);
+}
+
+.securityHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* gap-3 */
+  margin-bottom: 20px; /* mb-5 */
+  color: var(--color-warning);
+}
+
+.securityTitle {
+  font-size: 18px;
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+}
+
+.protocolList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* space-y-5 */
+}
+
+.protocolItem {
+  display: flex;
+  gap: 16px; /* gap-4 */
+  align-items: flex-start;
+}
+
+.bullet {
+  width: 6px; /* w-1.5 */
+  height: 6px;
+  background-color: var(--color-warning);
+  border-radius: 50%;
+  margin-top: 8px; /* mt-2 */
+  flex-shrink: 0;
+}
+
+.protocolText {
+  font-size: var(--font-size-caption);
+  color: var(--color-on-surface-variant);
+  line-height: 1.625;
+  font-weight: 300;
+}
+
+/* Modal Overlay Styles */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  background-color: var(--color-background-primary);
+  width: 100%;
+  max-width: 640px; /* max-w-2xl */
+  border-radius: 16px; /* rounded-2xl */
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-divider);
+}
+
+.modalHeader {
+  padding: 32px; /* p-8 */
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.modalTitle {
+  font-size: var(--font-size-headline-sm);
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.modalSubtitle {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-text-secondary);
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+.modalBody {
+  padding: 32px; /* p-8 */
+  overflow-y: auto;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-6 */
+}
+
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-2 */
+}
+
+.infoTitle {
+  font-size: 18px;
+  font-family: var(--font-display);
+  font-weight: 700; /* Aeonik Pro Bold */
+  color: var(--color-on-surface);
+}
+
+.infoText {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-text-secondary);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-2 */
+}
+
+.infoListItem {
+  display: flex;
+  gap: 12px; /* gap-3 */
+  align-items: flex-start;
+}
+
+.infoListText {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-text-secondary);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.modalFooter {
+  padding: 32px; /* p-8 */
+  background-color: var(--color-surface-container-low);
+  border-top: 1px solid var(--color-divider);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* gap-3 */
+  cursor: pointer;
+  margin-bottom: 24px; /* mb-6 */
+}
+
+.checkbox {
+  width: 20px; /* w-5 */
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--color-divider);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.checkboxText {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-on-surface);
+  font-weight: 300;
+}
+
+.modalBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* gap-4 */
+}
+
+@media (min-width: 640px) {
+  .modalBtns {
+    flex-direction: row;
+  }
+}
+
+.modalCancelBtn {
+  flex: 1;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-divider);
+  background-color: #ffffff;
+  color: var(--color-on-surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modalCancelBtn:hover {
+  background-color: var(--color-surface-container-high);
+}
+
+.modalContinueBtn {
+  flex: 1;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #303234;
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modalContinueBtn:hover {
+  background-color: var(--color-on-background);
+}
+
+.smallIcon {
+  font-size: 18px !important;
+}
+
+.mediumIcon {
+  font-size: 20px !important;
+}
+
+.listIcon {
+  font-size: 20px !important;
+  margin-top: 2px;
+}
+

@@ -1,0 +1,411 @@
+.mainCard {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--color-background-primary);
+  border-radius: 32px; /* rounded-card */
+  padding: 48px; /* p-xl */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  border: 1px solid var(--color-divider);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* gap-sm */
+  margin-bottom: 24px; /* mb-md */
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* gap-sm */
+}
+
+.logoImage {
+  object-fit: contain;
+}
+
+.brandName {
+  font-weight: 700; /* Aeonik Pro Bold */
+  font-size: var(--font-size-title-md);
+  letter-spacing: -0.02em;
+  color: var(--color-on-surface);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-xs */
+}
+
+.title {
+  font-size: var(--font-size-headline-sm);
+  color: var(--color-on-surface);
+  font-weight: 700; /* Aeonik Pro Bold */
+  line-height: 1.25;
+}
+
+.subtitle {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+  font-weight: 300;
+}
+
+.divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--color-divider);
+  margin-bottom: 24px; /* mb-md */
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-md */
+}
+
+.grid2 {
+  display: grid;
+  grid-template-cols: 1fr 1fr;
+  gap: 16px; /* gap-sm */
+}
+
+.inputWrapper {
+  background-color: var(--color-background-secondary);
+  border-radius: 18px; /* rounded-input */
+  height: 52px;
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.inputWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+}
+
+.input {
+  width: 100%;
+  height: 100%;
+  padding-left: 16px; /* px-sm */
+  padding-right: 16px;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-size: var(--font-size-body-lg);
+  color: var(--color-on-surface);
+  font-weight: 300;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.passwordStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* space-y-sm */
+}
+
+.passwordWrapper {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  background-color: var(--color-background-secondary);
+  border-radius: 18px; /* rounded-input */
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.passwordWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+}
+
+.passwordWrapper .input {
+  padding-right: 48px; /* pr-xl */
+}
+
+.toggleBtn {
+  position: absolute;
+  right: 16px; /* right-sm */
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-outline-variant);
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s ease;
+}
+
+.toggleBtn:hover {
+  color: var(--color-primary);
+}
+
+.countryRow {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* gap-xs */
+}
+
+.selectWrapper {
+  position: relative;
+  flex: 1;
+  height: 52px;
+  background-color: var(--color-background-secondary);
+  border-radius: 18px; /* rounded-input */
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.selectWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+}
+
+.select {
+  width: 100%;
+  height: 100%;
+  padding-left: 16px; /* px-sm */
+  padding-right: 48px; /* pr-xl */
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-size: var(--font-size-body-lg);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  appearance: none;
+  font-weight: 300;
+}
+
+.selectArrow {
+  position: absolute;
+  right: 16px; /* right-sm */
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-outline-variant);
+  pointer-events: none;
+}
+
+.selectArrowDial {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-outline-variant);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.helpBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; /* w-10 */
+  height: 40px;
+  color: var(--color-outline);
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.helpBtn:hover {
+  color: var(--color-primary);
+}
+
+.phoneRow {
+  display: flex;
+  gap: 16px; /* gap-sm */
+}
+
+.dialCodeWrapper {
+  width: 30%;
+  position: relative;
+  height: 52px;
+  background-color: var(--color-background-secondary);
+  border-radius: 18px; /* rounded-input */
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.dialCodeWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+}
+
+.dialCodeWrapper .select {
+  padding-right: 28px;
+}
+
+.phoneInputWrapper {
+  width: 70%;
+  background-color: var(--color-background-secondary);
+  border-radius: 18px; /* rounded-input */
+  height: 52px;
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.phoneInputWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(47, 43, 224, 0.1);
+}
+
+.complianceStack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-md */
+  padding-top: 8px; /* pt-sm */
+}
+
+.checkboxRow {
+  display: flex;
+  gap: 16px; /* gap-sm */
+  align-items: flex-start;
+}
+
+.checkbox {
+  margin-top: 4px;
+  width: 20px; /* w-5 */
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.checkbox:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.complianceText {
+  font-size: 13px; /* text-tiny */
+  color: var(--color-text-secondary);
+  line-height: 1.625;
+  font-weight: 300;
+}
+
+.link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.submitBtn {
+  width: 100%;
+  height: 52px;
+  background-color: #000000;
+  color: var(--color-on-primary);
+  border-radius: 18px; /* rounded-input */
+  font-size: var(--font-size-title-md);
+  font-weight: 700; /* Aeonik Pro Bold */
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  margin-top: 24px; /* mt-md */
+}
+
+.submitBtn:active {
+  transform: scale(0.98);
+}
+
+.footer {
+  margin-top: 48px; /* mt-xl */
+  text-align: center;
+}
+
+.footerLink {
+  font-size: var(--font-size-label-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 700;
+  transition: opacity 0.2s ease;
+}
+
+.footerLink:hover {
+  opacity: 0.8;
+}
+
+/* Success Overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #ffffff;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.overlayShow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlayContent {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* space-y-md */
+  transform: scale(0.9);
+  transition: transform 0.5s ease-in-out;
+  max-width: 400px;
+  padding: 24px;
+}
+
+.overlayShow .overlayContent {
+  transform: scale(1);
+}
+
+.overlayTitle {
+  font-size: var(--font-size-display-md);
+  color: var(--color-on-surface);
+  font-weight: 700; /* Aeonik Pro Bold */
+}
+
+.overlayDesc {
+  font-size: var(--font-size-body-lg);
+  color: var(--color-text-secondary);
+  max-width: 24rem; /* max-w-sm */
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.overlayBtn {
+  font-size: var(--font-size-title-md);
+  color: var(--color-primary);
+  padding-top: 24px; /* pt-lg */
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.overlayBtn:hover {
+  text-decoration: underline;
+}
+
+.boldText {
+  font-weight: 700;
+}
+
+.successIcon {
+  font-size: 84px !important;
+  color: var(--color-success);
+}
+
