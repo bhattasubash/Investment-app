@@ -1,6 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Download,
+  RefreshCw,
+  Search,
+  ChevronDown,
+  MoreVertical,
+  X,
+  Wallet,
+} from 'lucide-react';
 
 interface UserRow {
   userName: string;
@@ -174,15 +183,11 @@ export default function UsersPage() {
         </div>
         <div className="header-buttons">
           <button className="btn-secondary">
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Download size={14} className="btn-icon" />
             <span>Export CSV</span>
           </button>
           <button className="btn-secondary" onClick={() => setUsers(initialUsers)}>
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <RefreshCw size={14} className="btn-icon" />
             <span>Refresh</span>
           </button>
         </div>
@@ -227,10 +232,7 @@ export default function UsersPage() {
       {/* Search & Filters Container */}
       <section className="filters-container">
         <div className="filter-search-box">
-          <svg viewBox="0 0 24 24" className="search-icon-small" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          <Search size={15} className="search-icon-small" />
           <input
             type="text"
             placeholder="Search by User ID, Name, Email or Wallet Address..."
@@ -264,13 +266,9 @@ export default function UsersPage() {
 
         <div className="filter-dropdown-group">
           <div className="dropdown-trigger">
-            <svg viewBox="0 0 24 24" className="filter-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M3 4h18M6 9h12M9 14h6M12 19h0" strokeLinecap="round"/>
-            </svg>
+            <Search size={14} className="filter-icon" />
             <span>Newest</span>
-            <svg viewBox="0 0 24 24" className="chevron-down-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ChevronDown size={14} className="chevron-down-icon" />
           </div>
         </div>
       </section>
@@ -355,11 +353,7 @@ export default function UsersPage() {
                         View Profile
                       </button>
                       <button className="btn-more-options">
-                        <svg viewBox="0 0 24 24" className="dots-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="1"/>
-                          <circle cx="12" cy="5" r="1"/>
-                          <circle cx="12" cy="19" r="1"/>
-                        </svg>
+                        <MoreVertical size={16} className="dots-icon" />
                       </button>
                     </div>
                   </td>
@@ -383,9 +377,7 @@ export default function UsersPage() {
           </span>
           <div className="pagination-controls">
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(90deg)' }} />
             </button>
             <button className="btn-page active">1</button>
             <button className="btn-page" disabled>2</button>
@@ -393,9 +385,7 @@ export default function UsersPage() {
             <span className="pagination-ellipsis">...</span>
             <button className="btn-page" disabled>2485</button>
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(-90deg)' }} />
             </button>
           </div>
           <div className="pagination-selector">
@@ -429,9 +419,7 @@ export default function UsersPage() {
                 className="btn-modal-close"
                 onClick={() => setActiveModalUser(null)}
               >
-                <svg viewBox="0 0 24 24" className="close-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <X size={18} className="close-icon" />
               </button>
             </div>
 
@@ -503,17 +491,7 @@ export default function UsersPage() {
                     borderRadius: '6px',
                   }}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="doc-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    style={{ color: '#64748b', width: '18px', height: '18px' }}
-                  >
-                    <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
-                    <path d="M12 11h0M16 11h0M2 10h20" strokeLinecap="round"/>
-                  </svg>
+                  <Wallet size={18} className="doc-icon" style={{ color: '#64748b' }} />
                   <div className="doc-meta" style={{ marginLeft: '10px' }}>
                     <div
                       style={{

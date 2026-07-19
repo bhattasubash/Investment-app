@@ -1,6 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Download,
+  RefreshCw,
+  Search,
+  Calendar,
+  ChevronDown,
+  SlidersHorizontal,
+  MoreVertical,
+  X,
+  FileText,
+} from 'lucide-react';
 
 interface DepositRow {
   investorName: string;
@@ -48,9 +59,21 @@ export default function DepositsPage() {
       currency: 'USDT',
       network: 'TRC20',
       timeRelative: '30 mins ago',
-      timeAbsolute: 'May 24, 2025 09:56 AM',
+      timeAbsolute: 'May 24, 2025 09:45 AM',
       status: 'Approved',
       txHash: '0x94f...64d21',
+      sponsor: 'Sarah Connor',
+    },
+    {
+      investorName: 'Emily Davis',
+      investorId: 'FN73333',
+      amount: '$4,500.00',
+      currency: 'USDT',
+      network: 'TRC20',
+      timeRelative: '1 hour ago',
+      timeAbsolute: 'May 24, 2025 09:12 AM',
+      status: 'Rejected',
+      txHash: '0x53d...22a45',
       sponsor: 'Sarah Connor',
     },
     {
@@ -59,23 +82,11 @@ export default function DepositsPage() {
       amount: '$1,500.00',
       currency: 'USDT',
       network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:25 AM',
-      status: 'Rejected',
+      timeRelative: '2 hours ago',
+      timeAbsolute: 'May 24, 2025 08:21 AM',
+      status: 'Pending',
       txHash: '0x12a...74f32',
       sponsor: 'None',
-    },
-    {
-      investorName: 'Emily Davis',
-      investorId: 'FN77333',
-      amount: '$800.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:12 AM',
-      status: 'Pending',
-      txHash: '0x53d...22a45',
-      sponsor: 'Sarah Connor',
     },
   ];
 
@@ -87,14 +98,22 @@ export default function DepositsPage() {
   // Modal State
   const [activeModalDeposit, setActiveModalDeposit] = useState<DepositRow | null>(null);
 
-  // Filters calculation
-  const filteredDeposits = deposits.filter((dep) => {
-    const matchesStatus =
-      selectedStatus === 'All Status' || dep.status.toLowerCase() === selectedStatus.toLowerCase();
+  // Filter calculations
+  const filteredDeposits = deposits.filter((d) => {
+    let matchesStatus = true;
+    if (selectedStatus === 'Pending') {
+      matchesStatus = d.status === 'Pending';
+    } else if (selectedStatus === 'Approved') {
+      matchesStatus = d.status === 'Approved';
+    } else if (selectedStatus === 'Rejected') {
+      matchesStatus = d.status === 'Rejected';
+    }
+
     const matchesSearch =
-      dep.investorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      dep.investorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      dep.txHash.toLowerCase().includes(searchQuery.toLowerCase());
+      d.investorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.investorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.txHash.toLowerCase().includes(searchQuery.toLowerCase());
+
     return matchesStatus && matchesSearch;
   });
 
@@ -117,17 +136,15 @@ export default function DepositsPage() {
     setSelectedRows(updated);
   };
 
-  const handleApprove = (investorId: string) => {
-    setDeposits((prev) =>
-      prev.map((d) => (d.investorId === investorId ? { ...d, status: 'Approved' } : d))
-    );
-    alert('Deposit approved successfully.');
-  };
-
   const handleModalApprove = () => {
     if (activeModalDeposit) {
-      handleApprove(activeModalDeposit.investorId);
+      setDeposits((prev) =>
+        prev.map((d) =>
+          d.investorId === activeModalDeposit.investorId ? { ...d, status: 'Approved' } : d
+        )
+      );
       setActiveModalDeposit(null);
+      alert('Deposit approved successfully.');
     }
   };
 
@@ -156,15 +173,11 @@ export default function DepositsPage() {
         </div>
         <div className="header-buttons">
           <button className="btn-secondary">
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Download size={14} className="btn-icon" />
             <span>Export CSV</span>
           </button>
           <button className="btn-secondary" onClick={() => setDeposits(initialDeposits)}>
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <RefreshCw size={14} className="btn-icon" />
             <span>Refresh</span>
           </button>
         </div>
@@ -212,10 +225,7 @@ export default function DepositsPage() {
       {/* Search & Filters Container */}
       <section className="filters-container">
         <div className="filter-search-box">
-          <svg viewBox="0 0 24 24" className="search-icon-small" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          <Search size={15} className="search-icon-small" />
           <input
             type="text"
             placeholder="Search by user ID, name or transaction hash..."
@@ -249,20 +259,13 @@ export default function DepositsPage() {
 
         <div className="filter-dropdown-group">
           <div className="dropdown-trigger">
-            <svg viewBox="0 0 24 24" className="filter-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-              <path d="M16 2v4M8 2v4M3 10h18" strokeLinecap="round"/>
-            </svg>
+            <Calendar size={14} className="filter-icon" />
             <span>Last 7 Days</span>
-            <svg viewBox="0 0 24 24" className="chevron-down-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ChevronDown size={14} className="chevron-down-icon" />
           </div>
 
           <button className="btn-filter-trigger">
-            <svg viewBox="0 0 24 24" className="filter-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" strokeLinecap="round"/>
-            </svg>
+            <SlidersHorizontal size={14} className="filter-icon" />
             <span>Filters</span>
           </button>
         </div>
@@ -292,87 +295,74 @@ export default function DepositsPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredDeposits.map((dep) => (
-                <tr key={dep.investorId} className="row-hoverable">
-                  <td>
+              {filteredDeposits.map((d) => (
+                <tr
+                  key={d.investorId}
+                  className="row-hoverable"
+                  onClick={() => setActiveModalDeposit(d)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <td onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
                       className="custom-checkbox"
-                      checked={selectedRows.has(dep.investorId)}
-                      onChange={(e) => handleSelectRow(dep.investorId, e.target.checked)}
+                      checked={selectedRows.has(d.investorId)}
+                      onChange={(e) => handleSelectRow(d.investorId, e.target.checked)}
                     />
                   </td>
                   <td>
                     <div className="table-user">
                       <span className="user-avatar">
-                        {dep.investorName
+                        {d.investorName
                           .split(' ')
                           .map((n) => n[0])
                           .join('')}
                       </span>
                       <div>
-                        <div className="user-name">{dep.investorName}</div>
-                        <div className="user-id">ID: {dep.investorId}</div>
+                        <div className="user-name">{d.investorName}</div>
+                        <div className="user-id">ID: {d.investorId}</div>
                       </div>
                     </div>
                   </td>
                   <td>
                     <div className="table-amount">
-                      <div className="amount-val">{dep.amount}</div>
-                      <div className="amount-meta">{dep.currency}</div>
+                      <div className="amount-val">{d.amount}</div>
+                      <div className="amount-meta">{d.currency}</div>
                     </div>
                   </td>
-                  <td>
-                    <div className="table-network">
-                      <span className="network-indicator red-tether"></span>
-                      <span>{dep.network}</span>
-                    </div>
-                  </td>
+                  <td>{d.network}</td>
                   <td>
                     <div className="table-time">
-                      <div className="time-relative">{dep.timeRelative}</div>
-                      <div className="time-absolute">{dep.timeAbsolute}</div>
+                      <div className="time-relative">{d.timeRelative}</div>
+                      <div className="time-absolute">{d.timeAbsolute}</div>
                     </div>
                   </td>
                   <td>
                     <span
                       className={`status-badge ${
-                        dep.status === 'Pending'
+                        d.status === 'Pending'
                           ? 'status-pending'
-                          : dep.status === 'Approved'
+                          : d.status === 'Approved'
                           ? 'status-approved'
                           : 'status-rejected'
                       }`}
                     >
-                      {dep.status}
+                      {d.status}
                     </span>
                   </td>
                   <td>
-                    <button
-                      className="btn-table-action btn-view-receipt"
-                      onClick={() => setActiveModalDeposit(dep)}
-                    >
-                      View
-                    </button>
+                    <span className="receipt-link">receipt.png</span>
                   </td>
-                  <td>
+                  <td onClick={(e) => e.stopPropagation()}>
                     <div className="action-cell">
-                      {dep.status === 'Pending' ? (
-                        <button
-                          className="btn-approve"
-                          onClick={() => handleApprove(dep.investorId)}
-                        >
-                          Approve
-                        </button>
-                      ) : (
-                        <span className="action-placeholder">—</span>
-                      )}
+                      <button
+                        className="btn-approve"
+                        onClick={() => setActiveModalDeposit(d)}
+                      >
+                        Review
+                      </button>
                       <button className="btn-more-options">
-                        <svg viewBox="0 0 24 24" className="dots-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="1"/>
-                          <circle cx="12" cy="5" r="1"/>
-                          <circle cx="12" cy="19" r="1"/>
-                        </svg>
+                        <MoreVertical size={16} className="dots-icon" />
                       </button>
                     </div>
                   </td>
@@ -396,19 +386,15 @@ export default function DepositsPage() {
           </span>
           <div className="pagination-controls">
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(90deg)' }} />
             </button>
             <button className="btn-page active">1</button>
             <button className="btn-page" disabled>2</button>
             <button className="btn-page" disabled>3</button>
             <span className="pagination-ellipsis">...</span>
-            <button className="btn-page" disabled>25</button>
+            <button className="btn-page" disabled>248</button>
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(-90deg)' }} />
             </button>
           </div>
           <div className="pagination-selector">
@@ -421,7 +407,7 @@ export default function DepositsPage() {
         </footer>
       </section>
 
-      {/* Deposit Detail Modal */}
+      {/* Deposit Details Modal */}
       {activeModalDeposit && (
         <div
           className="modal-backdrop"
@@ -442,9 +428,7 @@ export default function DepositsPage() {
                 className="btn-modal-close"
                 onClick={() => setActiveModalDeposit(null)}
               >
-                <svg viewBox="0 0 24 24" className="close-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <X size={18} className="close-icon" />
               </button>
             </div>
 
@@ -496,18 +480,13 @@ export default function DepositsPage() {
               <div className="receipt-preview-section">
                 <h4 className="info-group-title">Transaction Receipt</h4>
                 <div className="receipt-placeholder">
-                  <svg viewBox="0 0 24 24" className="doc-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" strokeLinecap="round"/>
-                    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" strokeLinecap="round"/>
-                  </svg>
+                  <FileText size={20} className="doc-icon" style={{ color: 'var(--primary-accent)' }} />
                   <div className="doc-meta">
                     <div className="doc-name">receipt_{activeModalDeposit.investorId}_{activeModalDeposit.currency}.png</div>
                     <div className="doc-size">PNG Image • 1.2 MB</div>
                   </div>
                   <button className="btn-secondary btn-doc-download" onClick={() => alert('Download started.')}>
-                    <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                    <Download size={14} className="btn-icon" />
                     <span>Download</span>
                   </button>
                 </div>

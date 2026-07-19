@@ -1,5 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
 
+@font-face {
+  font-family: 'AeonikPro';
+  font-weight: 700;
+  font-style: normal;
+  src: url('/assets/fonts/AeonikProTRIAL-Bold.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'AeonikPro';
+  font-weight: 300;
+  font-style: italic;
+  src: url('/assets/fonts/AeonikProTRIAL-LightItalic.otf') format('opentype');
+  font-display: swap;
+}
+
 /* FundNest Premium Admin Panel Design System Stylesheet */
 /* Engineered by senior product design guidelines. Attio / Linear / Stripe inspired. */
 
@@ -39,7 +55,7 @@
   --pending-border: #fee2e2;    /* Amber tint border */
   
   /* Typography Scale */
-  --font-display: 'Outfit', sans-serif;
+  --font-display: 'AeonikPro', 'Outfit', sans-serif;
   --font-ui: 'Inter', sans-serif;
   
   /* Card Depths - Flat UI with hairline borders. Shadows reserved for floating UI. */
@@ -1656,26 +1672,67 @@ body {
   .tables-row {
     grid-template-columns: 1fr;
   }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    display: flex !important;
+  }
+  
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.3);
+    backdrop-filter: blur(8px);
+    z-index: 999;
+    display: none;
+    animation: fadeIn 0.2s ease-out forwards;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+  
+  .hamburger-btn {
+    display: flex !important;
+  }
+  
+  .sidebar-close-btn {
+    display: flex !important;
+  }
+  
+  .top-header {
+    padding: 0 16px;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 768px) {
-  .sidebar {
-    display: none;
-  }
-  .top-header {
-    padding: 0 20px;
-  }
   .search-bar {
-    width: 200px;
+    width: 180px;
   }
   .search-shortcut {
     display: none;
   }
   .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
   .activity-metrics {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
   .activity-metric:nth-child(2)::after {
     display: none;
@@ -1684,9 +1741,216 @@ body {
     display: none;
   }
   .modal-card {
-    width: 90%;
+    width: 92%;
+    max-height: 90vh;
+    overflow-y: auto;
   }
   .modal-info-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.hamburger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  margin-right: 12px;
+  transition: all 0.2s ease;
+}
+.hamburger-btn:hover {
+  background-color: #f1f5f9;
+  color: var(--text-main);
+}
+
+.sidebar-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-sidebar-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+.sidebar-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-sidebar-active);
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-left: 10px;
+}
+
+/* Receipt link inline trigger */
+.receipt-link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--primary-accent);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.receipt-link:hover {
+  color: var(--primary-accent-hover);
+  text-decoration: underline;
+}
+
+/* Code value (monospaced inline) */
+.code-value {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Bold text utility in modals */
+.text-bold {
+  font-weight: 700 !important;
+}
+
+/* =========================================
+   Additional Responsive Breakpoints
+   ========================================= */
+
+/* Tablet landscape - filter group wrapping */
+@media (max-width: 1200px) {
+  .filter-group {
+    flex-wrap: wrap;
+  }
+  .charts-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Small tablet - further stacking */
+@media (max-width: 768px) {
+  .content-container {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+  .welcome-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .header-buttons {
+    flex-wrap: wrap;
+  }
+  .filter-dropdown-group {
+    flex-wrap: wrap;
+  }
+  .table-footer {
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .pagination-count {
+    text-align: center;
+  }
+  .pagination-selector {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .operational-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile phone */
+@media (max-width: 480px) {
+  .content-container {
+    padding: 16px 12px;
+    gap: 12px;
+  }
+  .welcome-title {
+    font-size: 1.2rem;
+  }
+  .welcome-desc {
+    font-size: 0.75rem;
+  }
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .metric-value {
+    font-size: 1.6rem;
+  }
+  .summary-value {
+    font-size: 1.8rem;
+  }
+  .search-bar {
+    width: 120px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 10px 12px;
+    font-size: 0.72rem;
+  }
+  /* Hide non-essential columns on smallest screens */
+  .data-table th:nth-child(3),
+  .data-table td:nth-child(3),
+  .data-table th:nth-child(5),
+  .data-table td:nth-child(5) {
+    display: none;
+  }
+  .filter-group {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-group::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chart-value {
+    font-size: 1.1rem;
+  }
+  .modal-card {
+    width: 96%;
+    margin: 8px;
+    max-height: 92vh;
+  }
+  .modal-header {
+    padding: 16px;
+  }
+  .modal-body {
+    padding: 16px;
+    gap: 16px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    flex-direction: column;
+  }
+  .modal-footer button {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  .activity-metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .activity-metric::after {
+    display: none !important;
+  }
+  .top-header {
+    padding: 0 12px;
+    height: 56px;
   }
 }

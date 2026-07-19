@@ -2,6 +2,14 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  Calendar,
+  ArrowUpRight,
+  ArrowDownRight,
+  Plus,
+  Minus,
+  ChevronRight,
+} from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -15,10 +23,7 @@ export default function DashboardPage() {
           <p className="welcome-desc">Real-time overview of deposit approvals, withdrawal pipelines, and system metrics.</p>
         </div>
         <div className="date-picker">
-          <svg viewBox="0 0 24 24" className="date-icon" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <path d="M16 2v4M8 2v4M3 10h18" strokeLinecap="round"/>
-          </svg>
+          <Calendar size={15} className="date-icon" />
           <span>May 24, 2025</span>
         </div>
       </section>
@@ -32,9 +37,7 @@ export default function DashboardPage() {
           </div>
           <div className="metric-value">12,482</div>
           <div className="metric-footer text-success">
-            <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ArrowUpRight size={14} className="trend-icon" />
             <span>18.6%</span>
             <span className="trend-meta">vs last 30d</span>
           </div>
@@ -47,9 +50,7 @@ export default function DashboardPage() {
           </div>
           <div className="metric-value">$42.1M</div>
           <div className="metric-footer text-success">
-            <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ArrowUpRight size={14} className="trend-icon" />
             <span>22.5%</span>
             <span className="trend-meta">vs last 30d</span>
           </div>
@@ -62,9 +63,7 @@ export default function DashboardPage() {
           </div>
           <div className="metric-value">$8.4M</div>
           <div className="metric-footer text-success">
-            <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ArrowUpRight size={14} className="trend-icon" />
             <span>9.7%</span>
             <span className="trend-meta">vs last 30d</span>
           </div>
@@ -77,9 +76,7 @@ export default function DashboardPage() {
           </div>
           <div className="metric-value">$1.24M</div>
           <div className="metric-footer text-success">
-            <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ArrowUpRight size={14} className="trend-icon" />
             <span>16.3%</span>
             <span className="trend-meta">vs last 30d</span>
           </div>
@@ -156,9 +153,7 @@ export default function DashboardPage() {
             <div className="action-item" onClick={() => router.push('/deposits')}>
               <div className="action-info">
                 <span className="action-icon-wrap deposit-bg">
-                  <svg viewBox="0 0 24 24" className="action-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 5v14M5 12h14" strokeLinecap="round"/>
-                  </svg>
+                  <Plus size={16} className="action-icon" style={{ color: 'var(--primary-accent)' }} />
                 </span>
                 <div>
                   <div className="action-name">Pending Deposits</div>
@@ -167,18 +162,14 @@ export default function DashboardPage() {
               </div>
               <div className="action-count-wrap">
                 <span className="action-count">12</span>
-                <svg viewBox="0 0 24 24" className="arrow-right-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <ChevronRight size={16} className="arrow-right-icon" />
               </div>
             </div>
 
             <div className="action-item" onClick={() => router.push('/withdrawals')}>
               <div className="action-info">
                 <span className="action-icon-wrap withdrawal-bg">
-                  <svg viewBox="0 0 24 24" className="action-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M5 12h14" strokeLinecap="round"/>
-                  </svg>
+                  <Minus size={16} className="action-icon" style={{ color: 'var(--danger)' }} />
                 </span>
                 <div>
                   <div className="action-name">Pending Withdrawals</div>
@@ -187,9 +178,7 @@ export default function DashboardPage() {
               </div>
               <div className="action-count-wrap">
                 <span className="action-count">36</span>
-                <svg viewBox="0 0 24 24" className="arrow-right-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <ChevronRight size={16} className="arrow-right-icon" />
               </div>
             </div>
           </div>
@@ -206,9 +195,7 @@ export default function DashboardPage() {
               <div className="chart-value">$5.72M</div>
             </div>
             <span className="chart-trend text-success">
-              <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ArrowUpRight size={14} className="trend-icon" />
               18.2%
             </span>
           </div>
@@ -239,9 +226,7 @@ export default function DashboardPage() {
               <div className="chart-value">$1.12M</div>
             </div>
             <span className="chart-trend text-danger">
-              <svg viewBox="0 0 24 24" className="trend-icon-down" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ArrowDownRight size={14} className="trend-icon-down" />
               6.4%
             </span>
           </div>
@@ -272,9 +257,7 @@ export default function DashboardPage() {
               <div className="chart-value">980</div>
             </div>
             <span className="chart-trend text-success">
-              <svg viewBox="0 0 24 24" className="trend-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M18 15l-6-6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ArrowUpRight size={14} className="trend-icon" />
               14.8%
             </span>
           </div>

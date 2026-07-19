@@ -1,6 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Download,
+  RefreshCw,
+  Search,
+  Calendar,
+  ChevronDown,
+  SlidersHorizontal,
+  Copy,
+  MoreVertical,
+  X,
+  Wallet,
+} from 'lucide-react';
 
 interface WithdrawalRow {
   investorName: string;
@@ -49,39 +61,39 @@ export default function WithdrawalsPage() {
       investorId: 'FN66211',
       amount: '$3,000.00',
       currency: 'USDT',
-      walletAddress: 'TPz995812984183f8b2',
+      walletAddress: 'TY8ka5812984183a8b2',
       network: 'TRC20',
       timeRelative: '30 mins ago',
-      timeAbsolute: 'May 24, 2025 09:56 AM',
+      timeAbsolute: 'May 24, 2025 09:45 AM',
       status: 'Approved',
       withdrawalId: 'WID28943',
-      availableBalance: '$68,000.00',
+      availableBalance: '$88,100.00',
+    },
+    {
+      investorName: 'Emily Davis',
+      investorId: 'FN73333',
+      amount: '$4,500.00',
+      currency: 'USDT',
+      walletAddress: 'TL8ka5812984183f9c4',
+      network: 'TRC20',
+      timeRelative: '1 hour ago',
+      timeAbsolute: 'May 24, 2025 09:12 AM',
+      status: 'Rejected',
+      withdrawalId: 'WID28944',
+      availableBalance: '$5,200.00',
     },
     {
       investorName: 'David Brown',
       investorId: 'FN88221',
       amount: '$1,500.00',
       currency: 'USDT',
-      walletAddress: '9d8c25812984183d5b6a',
+      walletAddress: 'TM8ka5812984183d2d1',
       network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:25 AM',
-      status: 'Rejected',
-      withdrawalId: 'WID28944',
-      availableBalance: '$3,500.00',
-    },
-    {
-      investorName: 'Emily Davis',
-      investorId: 'FN77333',
-      amount: '$800.00',
-      currency: 'USDT',
-      walletAddress: 'TT7yu5812984183g1h4',
-      network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:12 AM',
+      timeRelative: '2 hours ago',
+      timeAbsolute: 'May 24, 2025 08:21 AM',
       status: 'Pending',
       withdrawalId: 'WID28945',
-      availableBalance: '$9,200.00',
+      availableBalance: '$24,800.00',
     },
   ];
 
@@ -93,48 +105,54 @@ export default function WithdrawalsPage() {
   // Modal State
   const [activeModalWithdrawal, setActiveModalWithdrawal] = useState<WithdrawalRow | null>(null);
 
-  // Filters calculation
+  // Filter calculations
   const filteredWithdrawals = withdrawals.filter((w) => {
-    const matchesStatus =
-      selectedStatus === 'All Status' || w.status.toLowerCase() === selectedStatus.toLowerCase();
+    let matchesStatus = true;
+    if (selectedStatus === 'Pending') {
+      matchesStatus = w.status === 'Pending';
+    } else if (selectedStatus === 'Approved') {
+      matchesStatus = w.status === 'Approved';
+    } else if (selectedStatus === 'Rejected') {
+      matchesStatus = w.status === 'Rejected';
+    }
+
     const matchesSearch =
       w.investorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       w.investorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
       w.walletAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
       w.withdrawalId.toLowerCase().includes(searchQuery.toLowerCase());
+
     return matchesStatus && matchesSearch;
   });
 
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
-      const allIds = filteredWithdrawals.map((w) => w.investorId);
+      const allIds = filteredWithdrawals.map((w) => w.withdrawalId);
       setSelectedRows(new Set(allIds));
     } else {
       setSelectedRows(new Set());
     }
   };
 
-  const handleSelectRow = (investorId: string, checked: boolean) => {
+  const handleSelectRow = (withdrawalId: string, checked: boolean) => {
     const updated = new Set(selectedRows);
     if (checked) {
-      updated.add(investorId);
+      updated.add(withdrawalId);
     } else {
-      updated.delete(investorId);
+      updated.delete(withdrawalId);
     }
     setSelectedRows(updated);
   };
 
-  const handleApprove = (investorId: string) => {
-    setWithdrawals((prev) =>
-      prev.map((w) => (w.investorId === investorId ? { ...w, status: 'Approved' } : w))
-    );
-    alert('Withdrawal approved successfully.');
-  };
-
   const handleModalApprove = () => {
     if (activeModalWithdrawal) {
-      handleApprove(activeModalWithdrawal.investorId);
+      setWithdrawals((prev) =>
+        prev.map((w) =>
+          w.withdrawalId === activeModalWithdrawal.withdrawalId ? { ...w, status: 'Approved' } : w
+        )
+      );
       setActiveModalWithdrawal(null);
+      alert('Withdrawal approved successfully.');
     }
   };
 
@@ -142,7 +160,7 @@ export default function WithdrawalsPage() {
     if (activeModalWithdrawal) {
       setWithdrawals((prev) =>
         prev.map((w) =>
-          w.investorId === activeModalWithdrawal.investorId ? { ...w, status: 'Rejected' } : w
+          w.withdrawalId === activeModalWithdrawal.withdrawalId ? { ...w, status: 'Rejected' } : w
         )
       );
       setActiveModalWithdrawal(null);
@@ -151,14 +169,7 @@ export default function WithdrawalsPage() {
   };
 
   const isAllSelected =
-    filteredWithdrawals.length > 0 && filteredWithdrawals.every((w) => selectedRows.has(w.investorId));
-
-  const formatShortWallet = (wallet: string) => {
-    if (wallet.length > 12) {
-      return `${wallet.slice(0, 5)}...${wallet.slice(-4)}`;
-    }
-    return wallet;
-  };
+    filteredWithdrawals.length > 0 && filteredWithdrawals.every((w) => selectedRows.has(w.withdrawalId));
 
   return (
     <div className="content-container">
@@ -166,19 +177,15 @@ export default function WithdrawalsPage() {
       <section className="welcome-header">
         <div>
           <h1 className="welcome-title">Withdrawal Pipeline</h1>
-          <p className="welcome-desc">Review, verify KYC compliance status, and approve outgoing payouts.</p>
+          <p className="welcome-desc">Authorize payouts, check compliance limits, and monitor transaction network routing.</p>
         </div>
         <div className="header-buttons">
           <button className="btn-secondary">
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Download size={14} className="btn-icon" />
             <span>Export CSV</span>
           </button>
           <button className="btn-secondary" onClick={() => setWithdrawals(initialWithdrawals)}>
-            <svg viewBox="0 0 24 24" className="btn-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <RefreshCw size={14} className="btn-icon" />
             <span>Refresh</span>
           </button>
         </div>
@@ -226,13 +233,10 @@ export default function WithdrawalsPage() {
       {/* Search & Filters Container */}
       <section className="filters-container">
         <div className="filter-search-box">
-          <svg viewBox="0 0 24 24" className="search-icon-small" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          <Search size={15} className="search-icon-small" />
           <input
             type="text"
-            placeholder="Search by User ID, Name, Wallet Address or Withdrawal ID..."
+            placeholder="Search by user ID, name, wallet address or withdrawal ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -263,25 +267,15 @@ export default function WithdrawalsPage() {
 
         <div className="filter-dropdown-group">
           <div className="dropdown-trigger">
-            <svg viewBox="0 0 24 24" className="filter-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-              <path d="M16 2v4M8 2v4M3 10h18" strokeLinecap="round"/>
-            </svg>
+            <Calendar size={14} className="filter-icon" />
             <span>Last 7 Days</span>
-            <svg viewBox="0 0 24 24" className="chevron-down-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <ChevronDown size={14} className="chevron-down-icon" />
           </div>
 
-          <div className="dropdown-trigger">
-            <svg viewBox="0 0 24 24" className="filter-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M3 4h18M6 9h12M9 14h6M12 19h0" strokeLinecap="round"/>
-            </svg>
-            <span>Newest First</span>
-            <svg viewBox="0 0 24 24" className="chevron-down-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+          <button className="btn-filter-trigger">
+            <SlidersHorizontal size={14} className="filter-icon" />
+            <span>Filters</span>
+          </button>
         </div>
       </section>
 
@@ -310,7 +304,7 @@ export default function WithdrawalsPage() {
             <tbody>
               {filteredWithdrawals.map((w) => (
                 <tr
-                  key={w.investorId}
+                  key={w.withdrawalId}
                   className="row-hoverable"
                   onClick={() => setActiveModalWithdrawal(w)}
                   style={{ cursor: 'pointer' }}
@@ -319,8 +313,8 @@ export default function WithdrawalsPage() {
                     <input
                       type="checkbox"
                       className="custom-checkbox"
-                      checked={selectedRows.has(w.investorId)}
-                      onChange={(e) => handleSelectRow(w.investorId, e.target.checked)}
+                      checked={selectedRows.has(w.withdrawalId)}
+                      onChange={(e) => handleSelectRow(w.withdrawalId, e.target.checked)}
                     />
                   </td>
                   <td>
@@ -333,9 +327,7 @@ export default function WithdrawalsPage() {
                       </span>
                       <div>
                         <div className="user-name">{w.investorName}</div>
-                        <div className="user-id" style={{ fontSize: '0.72rem', color: 'var(--text-light)' }}>
-                          ID: {w.investorId}
-                        </div>
+                        <div className="user-id">ID: {w.investorId}</div>
                       </div>
                     </div>
                   </td>
@@ -346,24 +338,22 @@ export default function WithdrawalsPage() {
                     </div>
                   </td>
                   <td>
-                    <div>
-                      <div className="table-wallet">
-                        <span>{formatShortWallet(w.walletAddress)}</span>
-                        <button
-                          className="btn-copy"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigator.clipboard.writeText(w.walletAddress);
-                            alert('Wallet address copied!');
-                          }}
-                        >
-                          <svg viewBox="0 0 24 24" className="copy-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" strokeLinecap="round"/>
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="wallet-chain">{w.network}</div>
+                    <div
+                      className="table-wallet-copy-container"
+                      onClick={(e) => e.stopPropagation()}
+                      style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                    >
+                      <span className="code-value">{w.walletAddress.substring(0, 10)}...</span>
+                      <button
+                        className="btn-copy-mini"
+                        onClick={() => {
+                          navigator.clipboard.writeText(w.walletAddress);
+                          alert('Address copied to clipboard!');
+                        }}
+                        style={{ border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                      >
+                        <Copy size={12} className="copy-icon" style={{ color: 'var(--text-light)' }} />
+                      </button>
                     </div>
                   </td>
                   <td>
@@ -387,22 +377,14 @@ export default function WithdrawalsPage() {
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <div className="action-cell">
-                      {w.status === 'Pending' ? (
-                        <button
-                          className="btn-approve"
-                          onClick={() => handleApprove(w.investorId)}
-                        >
-                          Approve
-                        </button>
-                      ) : (
-                        <span className="action-placeholder">—</span>
-                      )}
+                      <button
+                        className="btn-approve"
+                        onClick={() => setActiveModalWithdrawal(w)}
+                      >
+                        Authorize
+                      </button>
                       <button className="btn-more-options">
-                        <svg viewBox="0 0 24 24" className="dots-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="1"/>
-                          <circle cx="12" cy="5" r="1"/>
-                          <circle cx="12" cy="19" r="1"/>
-                        </svg>
+                        <MoreVertical size={16} className="dots-icon" />
                       </button>
                     </div>
                   </td>
@@ -426,19 +408,15 @@ export default function WithdrawalsPage() {
           </span>
           <div className="pagination-controls">
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(90deg)' }} />
             </button>
             <button className="btn-page active">1</button>
             <button className="btn-page" disabled>2</button>
             <button className="btn-page" disabled>3</button>
             <span className="pagination-ellipsis">...</span>
-            <button className="btn-page" disabled>25</button>
+            <button className="btn-page" disabled>248</button>
             <button className="btn-page-nav" disabled>
-              <svg viewBox="0 0 24 24" className="page-nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(-90deg)' }} />
             </button>
           </div>
           <div className="pagination-selector">
@@ -451,7 +429,7 @@ export default function WithdrawalsPage() {
         </footer>
       </section>
 
-      {/* Withdrawal Detail Modal */}
+      {/* Withdrawal Details Modal */}
       {activeModalWithdrawal && (
         <div
           className="modal-backdrop"
@@ -465,24 +443,21 @@ export default function WithdrawalsPage() {
           <div className="modal-card">
             <div className="modal-header">
               <div>
-                <h3 className="modal-title">Withdrawal Details</h3>
-                <p className="modal-subtitle">Review request details and KYC status before approval.</p>
+                <h3 className="modal-title">Withdrawal Authorization</h3>
+                <p className="modal-subtitle">Review compliance details and release payout.</p>
               </div>
               <button
                 className="btn-modal-close"
                 onClick={() => setActiveModalWithdrawal(null)}
               >
-                <svg viewBox="0 0 24 24" className="close-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <X size={18} className="close-icon" />
               </button>
             </div>
 
             <div className="modal-body">
               <div className="modal-info-grid">
-                {/* Column 1: Investor */}
                 <div className="modal-info-col">
-                  <h4 className="info-group-title">Investor Information</h4>
+                  <h4 className="info-group-title">Investor Details</h4>
                   <div className="info-item">
                     <span className="info-label">Name</span>
                     <span className="info-value">{activeModalWithdrawal.investorName}</span>
@@ -493,36 +468,35 @@ export default function WithdrawalsPage() {
                   </div>
                   <div className="info-item">
                     <span className="info-label">Available Balance</span>
-                    <span className="info-value text-bold">{activeModalWithdrawal.availableBalance}</span>
+                    <span className="info-value text-success text-bold">
+                      {activeModalWithdrawal.availableBalance} USDT
+                    </span>
                   </div>
                   <div className="info-item">
-                    <span className="info-label">KYC Status</span>
-                    <span className="status-badge status-approved" style={{ padding: '1px 6px' }}>Verified</span>
+                    <span className="info-label">KYC Compliance</span>
+                    <span className="info-value text-bold text-success">Verified</span>
                   </div>
                 </div>
 
-                {/* Column 2: Withdrawal details */}
                 <div className="modal-info-col">
-                  <h4 className="info-group-title">Request Details</h4>
+                  <h4 className="info-group-title">Payout Specifications</h4>
                   <div className="info-item">
-                    <span className="info-label">Withdrawal ID</span>
-                    <span className="info-value code-value">{activeModalWithdrawal.withdrawalId}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Withdrawal Amount</span>
+                    <span className="info-label">Requested Payout</span>
                     <span className="info-value text-bold">
                       {activeModalWithdrawal.amount} {activeModalWithdrawal.currency}
                     </span>
                   </div>
                   <div className="info-item">
-                    <span className="info-label">Network / Chain</span>
+                    <span className="info-label">Network Protocol</span>
                     <span className="info-value">{activeModalWithdrawal.network}</span>
                   </div>
                   <div className="info-item">
                     <span className="info-label">Requested At</span>
-                    <span className="info-value">
-                      {activeModalWithdrawal.timeRelative} ({activeModalWithdrawal.timeAbsolute})
-                    </span>
+                    <span className="info-value">{activeModalWithdrawal.timeAbsolute}</span>
+                  </div>
+                  <div className="info-item">
+                    <span className="info-label">Withdrawal ID</span>
+                    <span className="info-value code-value">{activeModalWithdrawal.withdrawalId}</span>
                   </div>
                 </div>
               </div>
@@ -539,17 +513,7 @@ export default function WithdrawalsPage() {
                     borderRadius: '6px',
                   }}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="doc-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    style={{ color: '#64748b', width: '18px', height: '18px' }}
-                  >
-                    <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
-                    <path d="M12 11h0M16 11h0M2 10h20" strokeLinecap="round"/>
-                  </svg>
+                  <Wallet size={18} className="doc-icon" style={{ color: '#64748b' }} />
                   <div className="doc-meta" style={{ marginLeft: '10px' }}>
                     <div
                       style={{
@@ -570,7 +534,7 @@ export default function WithdrawalsPage() {
                     className="btn-secondary"
                     onClick={() => {
                       navigator.clipboard.writeText(activeModalWithdrawal.walletAddress);
-                      alert('Wallet address copied!');
+                      alert('Address copied!');
                     }}
                   >
                     <span>Copy</span>
@@ -578,36 +542,18 @@ export default function WithdrawalsPage() {
                 </div>
               </div>
 
-              {/* History Summary */}
-              <div className="receipt-preview-section">
-                <h4 className="info-group-title">Withdrawal History</h4>
-                <div
-                  style={{
-                    fontSize: '0.8rem',
-                    color: '#475569',
-                    padding: '10px 14px',
-                    backgroundColor: '#f8fafc',
-                    borderRadius: '6px',
-                    border: '1px solid #f1f5f9',
-                  }}
-                >
-                  Investor has completed <strong style={{ color: '#0f172a' }}>4 approved withdrawals</strong> previously. Account standing is <span className="status-badge status-approved" style={{ padding: '1px 6px', fontSize: '0.68rem' }}>Excellent</span>.
-                </div>
-              </div>
-
-              {/* Notes Group */}
               <div className="notes-section">
-                <h4 className="info-group-title">Internal Review Notes</h4>
+                <h4 className="info-group-title">Admin Review Notes</h4>
                 <textarea className="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
               </div>
             </div>
 
             <div className="modal-footer">
               <button className="btn-modal-reject" onClick={handleModalReject}>
-                Reject Request
+                Reject Payout
               </button>
               <button className="btn-modal-approve" onClick={handleModalApprove}>
-                Approve Request
+                Authorize Payout
               </button>
             </div>
           </div>

@@ -3,11 +3,24 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import {
+  LayoutDashboard,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  Users,
+  Share2,
+  LogOut,
+  Menu,
+  X,
+  Bell,
+  Search,
+} from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     const session = localStorage.getItem('admin_session');
@@ -21,6 +34,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [router]);
 
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    setTimeout(() => {
+      setIsMobileSidebarOpen(false);
+    }, 0);
+  }, [pathname]);
+
   const handleLogout = (e: React.MouseEvent) => {
     e.preventDefault();
     localStorage.removeItem('admin_session');
@@ -31,52 +51,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     {
       name: 'Dashboard',
       href: '/dashboard',
-      svg: (
-        <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="3" width="7" height="9" rx="1.5" />
-          <rect x="14" y="3" width="7" height="5" rx="1.5" />
-          <rect x="14" y="12" width="7" height="9" rx="1.5" />
-          <rect x="3" y="16" width="7" height="5" rx="1.5" />
-        </svg>
-      )
+      icon: <LayoutDashboard className="nav-icon" />,
     },
     {
       name: 'Deposits',
       href: '/deposits',
-      svg: (
-        <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      )
+      icon: <ArrowDownCircle className="nav-icon" />,
     },
     {
       name: 'Withdrawals',
       href: '/withdrawals',
-      svg: (
-        <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M5 12h14" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      )
+      icon: <ArrowUpCircle className="nav-icon" />,
     },
     {
       name: 'Users',
       href: '/users',
-      svg: (
-        <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      )
+      icon: <Users className="nav-icon" />,
     },
     {
       name: 'Referral',
       href: '/referrals',
-      svg: (
-        <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" strokeLinecap="round"/>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" strokeLinecap="round"/>
-        </svg>
-      )
-    }
+      icon: <Share2 className="nav-icon" />,
+    },
   ];
 
   if (isAuthenticated === null) {
@@ -89,8 +85,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="dashboard-layout">
+      {/* Mobile Sidebar Backdrop */}
+      <div
+        className={`sidebar-backdrop ${isMobileSidebarOpen ? 'show' : ''}`}
+        onClick={() => setIsMobileSidebarOpen(false)}
+      />
+
       {/* Sidebar (Left Navigation) */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${isMobileSidebarOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-header">
           <div className="logo-container">
             <svg viewBox="0 0 24 24" className="logo-icon" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -98,7 +100,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </svg>
             <span className="logo-text">FUNDNEST</span>
           </div>
-          <span className="logo-subtitle">Admin Panel</span>
+          <button
+            className="sidebar-close-btn"
+            onClick={() => setIsMobileSidebarOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <nav className="sidebar-nav">
@@ -110,7 +118,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={item.href}
                 className={`nav-item ${isActive ? 'active' : ''}`}
               >
-                {item.svg}
+                {item.icon}
                 {item.name}
               </Link>
             );
@@ -119,9 +127,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="sidebar-footer">
           <a href="#" onClick={handleLogout} className="nav-item logout-btn">
-            <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <LogOut className="nav-icon" />
             Logout
           </a>
         </div>
@@ -131,11 +137,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <main className="main-content">
         {/* Top Header Navigation */}
         <header className="top-header">
+          <button
+            className="hamburger-btn"
+            onClick={() => setIsMobileSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={20} />
+          </button>
+
           <div className="search-bar">
-            <svg viewBox="0 0 24 24" className="search-icon" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Search className="search-icon" size={16} />
             <input
               type="text"
               placeholder={
@@ -149,11 +160,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             />
             <span className="search-shortcut">⌘ K</span>
           </div>
+
           <div className="header-actions">
             <button className="notification-trigger">
-              <svg viewBox="0 0 24 24" className="header-icon" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" strokeLinecap="round"/>
-              </svg>
+              <Bell className="header-icon" size={18} />
               <span className="notification-badge"></span>
             </button>
             <div className="user-profile">
