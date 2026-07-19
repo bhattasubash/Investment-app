@@ -4,6 +4,15 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import styles from './LoginPage.module.css';
+import {
+  Lock,
+  Mail,
+  KeyRound,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  ArrowRight,
+} from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -85,7 +94,7 @@ export default function LoginPage() {
       {/* Form Header */}
       <div className={styles.header}>
         <div className={styles.iconBox}>
-          <span className={`material-symbols-outlined ${styles.lockIcon}`}>lock</span>
+          <Lock size={24} className={styles.lockIcon} />
         </div>
         <h2 className={styles.title}>Admin Portal Access</h2>
         <p className={styles.subtitle}>Enter secure admin credentials to access control dashboard.</p>
@@ -94,7 +103,7 @@ export default function LoginPage() {
       {/* Error Alert Box */}
       {errorMessage && (
         <div className={styles.errorBanner}>
-          <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>error</span>
+          <AlertCircle size={18} />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -107,7 +116,7 @@ export default function LoginPage() {
             EMAIL ADDRESS
           </label>
           <div className={styles.inputWrapper}>
-            <span className="material-symbols-outlined" style={{ color: 'var(--text-light)', marginRight: '12px', fontSize: '20px' }}>mail</span>
+            <Mail size={20} style={{ color: 'var(--text-light)', marginRight: '12px', flexShrink: 0 }} />
             <input
               className={styles.input}
               id="email"
@@ -127,7 +136,7 @@ export default function LoginPage() {
             PASSWORD
           </label>
           <div className={styles.inputWrapper}>
-            <span className="material-symbols-outlined" style={{ color: 'var(--text-light)', marginRight: '12px', fontSize: '20px' }}>key</span>
+            <KeyRound size={20} style={{ color: 'var(--text-light)', marginRight: '12px', flexShrink: 0 }} />
             <input
               className={styles.input}
               id="password"
@@ -144,9 +153,7 @@ export default function LoginPage() {
               type="button"
               disabled={lockoutTimeLeft > 0}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-                {showPassword ? 'visibility_off' : 'visibility'}
-              </span>
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
           </div>
         </div>
@@ -158,7 +165,7 @@ export default function LoginPage() {
           disabled={lockoutTimeLeft > 0}
         >
           <span>{lockoutTimeLeft > 0 ? `Locked (${lockoutTimeLeft}s)` : 'Log In'}</span>
-          <span className={`material-symbols-outlined ${styles.arrowIcon}`}>arrow_forward</span>
+          <ArrowRight size={18} className={styles.arrowIcon} />
         </button>
       </form>
     </AuthLayout>
