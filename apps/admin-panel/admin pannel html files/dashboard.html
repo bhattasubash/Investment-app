@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundNest - Premium Admin Dashboard</title>
+  <!-- Google Fonts: Inter for UI typography, Outfit for headings and logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar (Left Navigation) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">FUNDNEST</span>
+        </div>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="deposits.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Deposits
+        </a>
+        <a href="withdrawals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Withdrawals
+        </a>
+        <a href="users.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Users
+        </a>
+        <a href="referrals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" stroke-linecap="round"/>
+          </svg>
+          Referral
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item logout-btn">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header Navigation -->
+      <header class="top-header">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" class="search-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input type="text" placeholder="Search by user, wallet address or transaction hash..." readonly>
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+        <div class="header-actions">
+          <button class="notification-trigger">
+            <svg viewBox="0 0 24 24" class="header-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <div class="user-profile">
+            <span class="avatar">AS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Wrapper -->
+      <div class="content-container">
+        
+        <!-- Welcome Section -->
+        <section class="welcome-header">
+          <div>
+            <h1 class="welcome-title">System Operations</h1>
+            <p class="welcome-desc">Real-time overview of deposit approvals, withdrawal pipelines, and system metrics.</p>
+          </div>
+          <div class="date-picker">
+            <svg viewBox="0 0 24 24" class="date-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+            </svg>
+            <span>May 24, 2025</span>
+          </div>
+        </section>
+
+        <!-- Top Metrics Cards Grid (6 columns, template icon blocks removed, visual weights added) -->
+        <section class="metrics-grid">
+          
+          <!-- Metric 1: Total Users -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Users</span>
+            </div>
+            <div class="metric-value">12,482</div>
+            <div class="metric-footer text-success">
+              <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>18.6%</span>
+              <span class="trend-meta">vs last 30d</span>
+            </div>
+          </div>
+
+          <!-- Metric 2: Total Deposits -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Deposits</span>
+            </div>
+            <div class="metric-value">$42.1M</div>
+            <div class="metric-footer text-success">
+              <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>22.5%</span>
+              <span class="trend-meta">vs last 30d</span>
+            </div>
+          </div>
+
+          <!-- Metric 3: Total Withdrawals -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Withdrawals</span>
+            </div>
+            <div class="metric-value">$8.4M</div>
+            <div class="metric-footer text-success">
+              <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>9.7%</span>
+              <span class="trend-meta">vs last 30d</span>
+            </div>
+          </div>
+
+          <!-- Metric 4: Company Profit -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Company Profit</span>
+            </div>
+            <div class="metric-value">$1.24M</div>
+            <div class="metric-footer text-success">
+              <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>16.3%</span>
+              <span class="trend-meta">vs last 30d</span>
+            </div>
+          </div>
+
+          <!-- Metric 5: Pending Deposits (Requires Action Highlight) -->
+          <div class="metric-card pending-action-card" onclick="window.location.href='deposits.html'" style="cursor: pointer;">
+            <div class="metric-header">
+              <span class="metric-label">Pending Deposits</span>
+            </div>
+            <div class="metric-value">12</div>
+            <div class="metric-footer text-warning">
+              <span>Requires approval</span>
+            </div>
+          </div>
+
+          <!-- Metric 6: Pending Withdrawals (Requires Action Highlight) -->
+          <div class="metric-card pending-action-card" onclick="window.location.href='withdrawals.html'" style="cursor: pointer;">
+            <div class="metric-header">
+              <span class="metric-label">Pending Withdrawals</span>
+            </div>
+            <div class="metric-value">36</div>
+            <div class="metric-footer text-warning">
+              <span>Requires approval</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Two Column Section: Today's Activity & Pending Actions -->
+        <div class="dashboard-grid">
+          
+          <!-- Today's Activity Dashboard Card -->
+          <section class="card today-activity-card">
+            <div class="card-header">
+              <h2 class="card-title">Today's Activity</h2>
+            </div>
+            <div class="activity-metrics">
+              <div class="activity-metric">
+                <span class="activity-label">Deposit Today</span>
+                <span class="activity-value">$124,500</span>
+                <span class="activity-trend text-success">+12.5%</span>
+              </div>
+              <div class="activity-metric">
+                <span class="activity-label">Withdrawal Today</span>
+                <span class="activity-value">$32,000</span>
+                <span class="activity-trend text-danger">-4.3%</span>
+              </div>
+              <div class="activity-metric">
+                <span class="activity-label">New Users Today</span>
+                <span class="activity-value">142</span>
+                <span class="activity-trend text-success">+8.1%</span>
+              </div>
+              <div class="activity-metric">
+                <span class="activity-label">Referral Bonus</span>
+                <span class="activity-value">$4,250</span>
+                <span class="status-pill status-stable">Stable</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pending Actions Quick List -->
+          <section class="card pending-actions-card">
+            <div class="card-header">
+              <h2 class="card-title">Pending Actions</h2>
+            </div>
+            <div class="actions-list">
+              <div class="action-item" onclick="window.location.href='deposits.html'">
+                <div class="action-info">
+                  <span class="action-icon-wrap deposit-bg">
+                    <svg viewBox="0 0 24 24" class="action-icon" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="action-name">Pending Deposits</div>
+                    <div class="action-desc">Requires compliance review</div>
+                  </div>
+                </div>
+                <div class="action-count-wrap">
+                  <span class="action-count">12</span>
+                  <svg viewBox="0 0 24 24" class="arrow-right-icon" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="action-item" onclick="window.location.href='withdrawals.html'">
+                <div class="action-info">
+                  <span class="action-icon-wrap withdrawal-bg">
+                    <svg viewBox="0 0 24 24" class="action-icon" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M5 12h14" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="action-name">Pending Withdrawals</div>
+                    <div class="action-desc">Awaiting payout authorization</div>
+                  </div>
+                </div>
+                <div class="action-count-wrap">
+                  <span class="action-count">36</span>
+                  <svg viewBox="0 0 24 24" class="arrow-right-icon" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Trend Sparkline Charts Section (3 Columns) -->
+        <section class="charts-row">
+          
+          <!-- Chart 1: Deposits -->
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <span class="chart-label">Deposits (Last 7 Days)</span>
+                <div class="chart-value">$5.72M</div>
+              </div>
+              <span class="chart-trend text-success">
+                <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                18.2%
+              </span>
+            </div>
+            <div class="chart-visual">
+              <svg viewBox="0 0 300 100" class="sparkline-svg">
+                <defs>
+                  <linearGradient id="gradient-blue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(67, 56, 202, 0.1)" />
+                    <stop offset="100%" stop-color="rgba(67, 56, 202, 0)" />
+                  </linearGradient>
+                </defs>
+                <path d="M 0 80 Q 50 65 100 70 T 200 45 T 300 20 L 300 100 L 0 100 Z" fill="url(#gradient-blue)"/>
+                <path d="M 0 80 Q 50 65 100 70 T 200 45 T 300 20" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="chart-footer">
+              <span>May 18</span>
+              <span>May 21</span>
+              <span>May 24</span>
+            </div>
+          </div>
+
+          <!-- Chart 2: Withdrawals -->
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <span class="chart-label">Withdrawals (Last 7 Days)</span>
+                <div class="chart-value">$1.12M</div>
+              </div>
+              <span class="chart-trend text-danger">
+                <svg viewBox="0 0 24 24" class="trend-icon-down" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                6.4%
+              </span>
+            </div>
+            <div class="chart-visual">
+              <svg viewBox="0 0 300 100" class="sparkline-svg">
+                <defs>
+                  <linearGradient id="gradient-red" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(220, 38, 38, 0.1)" />
+                    <stop offset="100%" stop-color="rgba(220, 38, 38, 0)" />
+                  </linearGradient>
+                </defs>
+                <path d="M 0 40 Q 50 35 100 75 T 200 55 T 300 70 L 300 100 L 0 100 Z" fill="url(#gradient-red)"/>
+                <path d="M 0 40 Q 50 35 100 75 T 200 55 T 300 70" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="chart-footer">
+              <span>May 18</span>
+              <span>May 21</span>
+              <span>May 24</span>
+            </div>
+          </div>
+
+          <!-- Chart 3: User Growth -->
+          <div class="card chart-card">
+            <div class="chart-header">
+              <div>
+                <span class="chart-label">New Users (Last 7 Days)</span>
+                <div class="chart-value">980</div>
+              </div>
+              <span class="chart-trend text-success">
+                <svg viewBox="0 0 24 24" class="trend-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                14.8%
+              </span>
+            </div>
+            <div class="chart-visual">
+              <svg viewBox="0 0 300 100" class="sparkline-svg">
+                <defs>
+                  <linearGradient id="gradient-green" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(5, 150, 105, 0.1)" />
+                    <stop offset="100%" stop-color="rgba(5, 150, 105, 0)" />
+                  </linearGradient>
+                </defs>
+                <path d="M 0 85 Q 50 70 100 80 T 200 50 T 300 30 L 300 100 L 0 100 Z" fill="url(#gradient-green)"/>
+                <path d="M 0 85 Q 50 70 100 80 T 200 50 T 300 30" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="chart-footer">
+              <span>May 18</span>
+              <span>May 21</span>
+              <span>May 24</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Two Column Section: Recent Tables -->
+        <div class="dashboard-grid tables-row">
+          
+          <!-- Latest Deposits Table -->
+          <section class="card table-card">
+            <div class="card-header table-header-flex">
+              <h2 class="card-title">Latest Deposits</h2>
+              <a href="deposits.html" class="view-all-link">View All</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-hoverable" onclick="window.location.href='deposits.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">JS</span>
+                        <div>
+                          <div class="user-name">John Smith</div>
+                          <div class="user-id">ID: FN89234</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$2,500.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-trc"></span>
+                          TRC20
+                        </div>
+                      </div>
+                    </td>
+                    <td>TRC20</td>
+                    <td class="text-muted">2 mins ago</td>
+                    <td>
+                      <span class="status-badge status-pending">Pending</span>
+                    </td>
+                  </tr>
+                  <tr class="row-hoverable" onclick="window.location.href='deposits.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">MJ</span>
+                        <div>
+                          <div class="user-name">Mike Johnson</div>
+                          <div class="user-id">ID: FN75321</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$1,200.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-usdt"></span>
+                          USDT
+                        </div>
+                      </div>
+                    </td>
+                    <td>USDT</td>
+                    <td class="text-muted">15 mins ago</td>
+                    <td>
+                      <span class="status-badge status-pending">Pending</span>
+                    </td>
+                  </tr>
+                  <tr class="row-hoverable" onclick="window.location.href='deposits.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">SW</span>
+                        <div>
+                          <div class="user-name">Sarah Williams</div>
+                          <div class="user-id">ID: FN66211</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$3,000.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-usdt"></span>
+                          USDT
+                        </div>
+                      </div>
+                    </td>
+                    <td>USDT</td>
+                    <td class="text-muted">30 mins ago</td>
+                    <td>
+                      <span class="status-badge status-approved">Approved</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Latest Withdrawals Table -->
+          <section class="card table-card">
+            <div class="card-header table-header-flex">
+              <h2 class="card-title">Latest Withdrawals</h2>
+              <a href="withdrawals.html" class="view-all-link">View All</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-hoverable" onclick="window.location.href='withdrawals.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">DB</span>
+                        <div>
+                          <div class="user-name">David Brown</div>
+                          <div class="user-id">ID: FN88221</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$1,500.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-usdt"></span>
+                          USDT
+                        </div>
+                      </div>
+                    </td>
+                    <td>USDT</td>
+                    <td class="text-muted">5 mins ago</td>
+                    <td>
+                      <span class="status-badge status-pending">Pending</span>
+                    </td>
+                  </tr>
+                  <tr class="row-hoverable" onclick="window.location.href='withdrawals.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">ED</span>
+                        <div>
+                          <div class="user-name">Emily Davis</div>
+                          <div class="user-id">ID: FN77333</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$800.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-usdt"></span>
+                          USDT
+                        </div>
+                      </div>
+                    </td>
+                    <td>USDT</td>
+                    <td class="text-muted">18 mins ago</td>
+                    <td>
+                      <span class="status-badge status-pending">Pending</span>
+                    </td>
+                  </tr>
+                  <tr class="row-hoverable" onclick="window.location.href='withdrawals.html'" style="cursor: pointer;">
+                    <td>
+                      <div class="table-user">
+                        <span class="user-avatar">AT</span>
+                        <div>
+                          <div class="user-name">Alex Thompson</div>
+                          <div class="user-id">ID: FN44122</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="table-amount">
+                        <div class="amount-val">$2,200.00</div>
+                        <div class="amount-meta">
+                          <span class="currency-dot dot-usdt"></span>
+                          USDT
+                        </div>
+                      </div>
+                    </td>
+                    <td>USDT</td>
+                    <td class="text-muted">45 mins ago</td>
+                    <td>
+                      <span class="status-badge status-approved">Approved</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>

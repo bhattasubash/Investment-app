@@ -1,0 +1,7 @@
+{
+  "name": "connectly-hero-reproduction",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npx lite-server"
+  }
+}

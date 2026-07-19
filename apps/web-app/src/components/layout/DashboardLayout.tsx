@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import styles from './DashboardLayout.module.css';
@@ -13,6 +13,7 @@ interface DashboardLayoutProps {
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const handleBrandClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -39,31 +40,40 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
   return (
     <div className={styles.layout}>
       {/* SIDEBAR */}
-      <aside className={styles.sidebar}>
-        {/* Brand */}
-        <div
-          role="link"
-          tabIndex={0}
-          aria-label="Go to Dashboard"
-          onClick={handleBrandClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleBrandClick(e as unknown as React.MouseEvent);
-            }
-          }}
-          className={styles.brand}
-        >
-          <div className={styles.logoWrapper}>
-            <Image
-              src="/assets/images/logo.png"
-              alt="FUNDNEST Logo"
-              width={24}
-              height={24}
-              className={styles.logoImage}
-            />
+      <aside className={`${styles.sidebar} ${isSidebarOpen ? styles.sidebarOpen : ''}`}>
+        {/* Brand & Close Button */}
+        <div className={styles.brandContainer}>
+          <div
+            role="link"
+            tabIndex={0}
+            aria-label="Go to Dashboard"
+            onClick={handleBrandClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleBrandClick(e as unknown as React.MouseEvent);
+              }
+            }}
+            className={styles.brand}
+          >
+            <div className={styles.logoWrapper}>
+              <Image
+                src="/assets/images/logo.png"
+                alt="FUNDNEST Logo"
+                width={24}
+                height={24}
+                className={styles.logoImage}
+              />
+            </div>
+            <span className={styles.brandName}>FUNDNEST</span>
           </div>
-          <span className={styles.brandName}>FUNDNEST</span>
+          <button
+            className={styles.closeBtn}
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close Sidebar"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
         </div>
 
         {/* Navigation */}
@@ -74,6 +84,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
               <a
                 key={item.href}
                 href={item.href}
+                onClick={() => setIsSidebarOpen(false)}
                 className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
               >
                 <span className="material-symbols-outlined">{item.icon}</span>
@@ -97,7 +108,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
       <div className={styles.mainArea}>
         {/* TOP BAR */}
         <header className={styles.header}>
-          <h1 className={styles.headerTitle}>{title}</h1>
+          <div className={styles.headerLeftContainer}>
+            <button
+              className={styles.menuBtn}
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open Sidebar"
+            >
+              <span className="material-symbols-outlined">menu</span>
+            </button>
+            <h1 className={styles.headerTitle}>{title}</h1>
+          </div>
           <div className={styles.headerRight}>
             <div className={styles.notificationWrapper}>
               <span className={`material-symbols-outlined ${styles.notificationIcon}`}>
@@ -167,6 +187,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
           </footer>
         </div>
       </div>
+
+      {/* Mobile Backdrop Overlay */}
+      {isSidebarOpen && (
+        <div className={styles.overlay} onClick={() => setIsSidebarOpen(false)} />
+      )}
     </div>
   );
 };

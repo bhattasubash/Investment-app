@@ -108,6 +108,13 @@ export default function DashboardPage() {
                   {isBalanceVisible ? '1,240.00 USDT' : '••••••••'}
                 </h3>
               </div>
+
+              <div className={styles.profitSection}>
+                <p className={styles.profitLabel}>Daily Profit Balance</p>
+                <h3 className={styles.profitText}>
+                  {isBalanceVisible ? '124.00 USDT' : '••••••••'}
+                </h3>
+              </div>
             </div>
 
             <div className={styles.cardActions}>

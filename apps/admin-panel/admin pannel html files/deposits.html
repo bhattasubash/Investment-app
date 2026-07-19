@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundNest - Deposit Pipeline</title>
+  <!-- Google Fonts: Inter for UI typography, Outfit for headings and logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">FUNDNEST</span>
+        </div>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="deposits.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Deposits
+        </a>
+        <a href="withdrawals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Withdrawals
+        </a>
+        <a href="users.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Users
+        </a>
+        <a href="referrals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" stroke-linecap="round"/>
+          </svg>
+          Referral
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item logout-btn">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Search & Profile Header -->
+      <header class="top-header">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" class="search-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input type="text" placeholder="Search by User ID, Name, Wallet or Transaction Hash..." readonly>
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+        <div class="header-actions">
+          <button class="notification-trigger">
+            <svg viewBox="0 0 24 24" class="header-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <div class="user-profile">
+            <span class="avatar">AS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Wrapper -->
+      <div class="content-container">
+        
+        <!-- Page Header -->
+        <section class="welcome-header">
+          <div>
+            <h1 class="welcome-title">Deposit Pipeline</h1>
+            <p class="welcome-desc">Verify incoming wire receipts, TRC20 hashes, and process pending investor credits.</p>
+          </div>
+          <div class="header-buttons">
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Operational Summary (3 Metric Cards, Icons removed) -->
+        <section class="operational-summary-grid">
+          
+          <!-- Card 1: Pending Deposits (Requires Action Accent) -->
+          <div class="summary-card pending-summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Pending Deposits</span>
+            </div>
+            <div class="summary-value">12</div>
+            <div class="summary-footer text-warning">
+              <span>$82,450.00</span>
+              <span class="summary-meta">requires verification</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Today's Deposits -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Today's Deposits</span>
+            </div>
+            <div class="summary-value">$124,500.00</div>
+            <div class="summary-footer">
+              <span class="footer-count">8 deposits processed</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Today's Deposit Volume -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Total Deposit Value Today</span>
+            </div>
+            <div class="summary-value">$124,500.00</div>
+            <div class="summary-footer">
+              <span class="footer-count">8 deposits processed</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Search & Filters Container (Single horizontal line) -->
+        <section class="filters-container">
+          <div class="filter-search-box">
+            <svg viewBox="0 0 24 24" class="search-icon-small" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input type="text" placeholder="Search by user ID, name or transaction hash...">
+          </div>
+          
+          <div class="filter-group">
+            <button class="filter-pill active">All Status</button>
+            <button class="filter-pill">
+              <span class="dot dot-warning"></span>
+              Pending
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-success"></span>
+              Approved
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-danger"></span>
+              Rejected
+            </button>
+          </div>
+
+          <div class="filter-dropdown-group">
+            <div class="dropdown-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+              </svg>
+              <span>Last 7 Days</span>
+              <svg viewBox="0 0 24 24" class="chevron-down-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            
+            <button class="btn-filter-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" stroke-linecap="round"/>
+              </svg>
+              <span>Filters</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Deposit Queue Table -->
+        <section class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table deposit-table">
+              <thead>
+                <tr>
+                  <th width="40" class="th-checkbox">
+                    <input type="checkbox" class="custom-checkbox select-all">
+                  </th>
+                  <th>Investor</th>
+                  <th>Amount</th>
+                  <th>Network</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Receipt</th>
+                  <th width="140" class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- Row 1: Pending -->
+                <tr class="row-hoverable">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JS</span>
+                      <div>
+                        <div class="user-name">John Smith</div>
+                        <div class="user-id">ID: FN89234</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$2,500.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-network">
+                      <span class="network-indicator red-tether"></span>
+                      <span>TRC20</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">2 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 10:24 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <button class="btn-table-action btn-view-receipt" onclick="openReceiptModal('John Smith', 'FN89234', '0x74a...83f12', '$2,500.00 USDT', 'TRC20', 'May 24, 2025 10:24 AM', 'Pending', 'Sarah Connor')">View</button>
+                  </td>
+                  <td>
+                    <div class="action-cell">
+                      <button class="btn-approve" onclick="alert('Deposit approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Pending -->
+                <tr class="row-hoverable">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">MJ</span>
+                      <div>
+                        <div class="user-name">Mike Johnson</div>
+                        <div class="user-id">ID: FN75321</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$1,200.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-network">
+                      <span class="network-indicator red-tether"></span>
+                      <span>TRC20</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">15 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 10:11 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <button class="btn-table-action btn-view-receipt" onclick="openReceiptModal('Mike Johnson', 'FN75321', '0x18e...29c42', '$1,200.00 USDT', 'TRC20', 'May 24, 2025 10:11 AM', 'Pending', 'None')">View</button>
+                  </td>
+                  <td>
+                    <div class="action-cell">
+                      <button class="btn-approve" onclick="alert('Deposit approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Approved -->
+                <tr class="row-hoverable">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">SW</span>
+                      <div>
+                        <div class="user-name">Sarah Williams</div>
+                        <div class="user-id">ID: FN66211</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$3,000.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-network">
+                      <span class="network-indicator red-tether"></span>
+                      <span>TRC20</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">30 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 09:56 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Approved</span>
+                  </td>
+                  <td>
+                    <button class="btn-table-action btn-view-receipt" onclick="openReceiptModal('Sarah Williams', 'FN66211', '0x94f...64d21', '$3,000.00 USDT', 'TRC20', 'May 24, 2025 09:56 AM', 'Approved', 'Sarah Connor')">View</button>
+                  </td>
+                  <td>
+                    <div class="action-cell">
+                      <span class="action-placeholder">—</span>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Rejected -->
+                <tr class="row-hoverable">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">DB</span>
+                      <div>
+                        <div class="user-name">David Brown</div>
+                        <div class="user-id">ID: FN88221</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$1,500.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-network">
+                      <span class="network-indicator red-tether"></span>
+                      <span>TRC20</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">1 hour ago</div>
+                      <div class="time-absolute">May 24, 2025 09:25 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-rejected">Rejected</span>
+                  </td>
+                  <td>
+                    <button class="btn-table-action btn-view-receipt" onclick="openReceiptModal('David Brown', 'FN88221', '0x12a...74f32', '$1,500.00 USDT', 'TRC20', 'May 24, 2025 09:25 AM', 'Rejected', 'None')">View</button>
+                  </td>
+                  <td>
+                    <div class="action-cell">
+                      <span class="action-placeholder">—</span>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Pending -->
+                <tr class="row-hoverable">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">ED</span>
+                      <div>
+                        <div class="user-name">Emily Davis</div>
+                        <div class="user-id">ID: FN77333</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$800.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-network">
+                      <span class="network-indicator red-tether"></span>
+                      <span>TRC20</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">1 hour ago</div>
+                      <div class="time-absolute">May 24, 2025 09:12 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <button class="btn-table-action btn-view-receipt" onclick="openReceiptModal('Emily Davis', 'FN77333', '0x53d...22a45', '$800.00 USDT', 'TRC20', 'May 24, 2025 09:12 AM', 'Pending', 'Sarah Connor')">View</button>
+                  </td>
+                  <td>
+                    <div class="action-cell">
+                      <button class="btn-approve" onclick="alert('Deposit approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Pagination Footer -->
+          <footer class="table-footer">
+            <span class="pagination-count">Showing 1 to 5 of 247 results</span>
+            <div class="pagination-controls">
+              <button class="btn-page-nav" disabled>
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="btn-page active">1</button>
+              <button class="btn-page">2</button>
+              <button class="btn-page">3</button>
+              <span class="pagination-ellipsis">...</span>
+              <button class="btn-page">25</button>
+              <button class="btn-page-nav">
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="pagination-selector">
+              <select class="select-page-size">
+                <option>10 / page</option>
+                <option>20 / page</option>
+                <option>50 / page</option>
+              </select>
+            </div>
+          </footer>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Deposit Detail Modal -->
+  <div class="modal-backdrop" id="receiptModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Deposit Details</h3>
+          <p class="modal-subtitle">Review transaction receipt and user details.</p>
+        </div>
+        <button class="btn-modal-close" onclick="closeReceiptModal()">
+          <svg viewBox="0 0 24 24" class="close-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="modal-info-grid">
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Investor Information</h4>
+            <div class="info-item">
+              <span class="info-label">Name</span>
+              <span class="info-value" id="modalInvestorName">John Smith</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">User ID</span>
+              <span class="info-value" id="modalInvestorId">ID: FN89234</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Sponsor</span>
+              <span class="info-value" id="modalSponsor">Sarah Connor</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Previous Deposits</span>
+              <span class="info-value">14 approved ($35,200.00 total)</span>
+            </div>
+          </div>
+
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Transaction Details</h4>
+            <div class="info-item">
+              <span class="info-label">Deposit Amount</span>
+              <span class="info-value text-bold" id="modalAmount">$2,500.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Network</span>
+              <span class="info-value" id="modalNetwork">TRC20</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Submitted At</span>
+              <span class="info-value" id="modalSubmitted">May 24, 2025 10:24 AM</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tx Hash</span>
+              <span class="info-value code-value" id="modalTxHash">0x74a...83f12</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="receipt-preview-section">
+          <h4 class="info-group-title">Transaction Receipt</h4>
+          <div class="receipt-placeholder">
+            <svg viewBox="0 0 24 24" class="doc-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round"/>
+              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round"/>
+            </svg>
+            <div class="doc-meta">
+              <div class="doc-name">receipt_FN89234_USDT.png</div>
+              <div class="doc-size">PNG Image • 1.2 MB</div>
+            </div>
+            <button class="btn-secondary btn-doc-download">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Download</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-section">
+          <h4 class="info-group-title">Admin Review Notes</h4>
+          <textarea class="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-reject" onclick="closeReceiptModal()">Reject Deposit</button>
+        <button class="btn-modal-approve" onclick="closeReceiptModal()">Approve Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openReceiptModal(name, id, txHash, amount, network, submitted, status, sponsor) {
+      document.getElementById('modalInvestorName').textContent = name;
+      document.getElementById('modalInvestorId').textContent = "ID: " + id;
+      document.getElementById('modalTxHash').textContent = txHash;
+      document.getElementById('modalAmount').textContent = amount;
+      document.getElementById('modalNetwork').textContent = network;
+      document.getElementById('modalSubmitted').textContent = submitted;
+      document.getElementById('modalSponsor').textContent = sponsor;
+      
+      const modal = document.getElementById('receiptModal');
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('receiptModal');
+      if (event.target == modal) {
+        closeReceiptModal();
+      }
+    }
+  </script>
+
+</body>
+</html>

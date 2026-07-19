@@ -26,7 +26,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 280px;
+  min-height: 360px;
   width: 100%;
 }
 
@@ -47,7 +47,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 32px; /* mb-xxl */
+  margin-bottom: 24px; /* mb-lg */
 }
 
 .balanceLabel {
@@ -94,7 +94,7 @@
 }
 
 .referralSection {
-  margin-top: 24px; /* mt-md */
+  margin-top: 16px; /* mt-sm */
 }
 
 .referralLabel {
@@ -115,6 +115,32 @@
 
 @media (min-width: 640px) {
   .referralText {
+    font-size: 32px;
+  }
+}
+
+.profitSection {
+  margin-top: 16px; /* mt-sm */
+}
+
+.profitLabel {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-label-sm);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.profitText {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  .profitText {
     font-size: 32px;
   }
 }

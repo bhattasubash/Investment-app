@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundNest - Referral Network Directory</title>
+  <!-- Google Fonts: Inter for UI typography, Outfit for headings and logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">FUNDNEST</span>
+        </div>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="deposits.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Deposits
+        </a>
+        <a href="withdrawals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Withdrawals
+        </a>
+        <a href="users.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Users
+        </a>
+        <a href="referrals.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" stroke-linecap="round"/>
+          </svg>
+          Referral
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item logout-btn">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Search & Profile Header -->
+      <header class="top-header">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" class="search-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input type="text" placeholder="Search by Referrer Name, User ID or Referral ID..." readonly>
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+        <div class="header-actions">
+          <button class="notification-trigger">
+            <svg viewBox="0 0 24 24" class="header-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <div class="user-profile">
+            <span class="avatar">AS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Wrapper -->
+      <div class="content-container">
+        
+        <!-- Page Header -->
+        <section class="welcome-header">
+          <div>
+            <h1 class="welcome-title">Referral Network Directory</h1>
+            <p class="welcome-desc">Track referral performance and manage referral networks.</p>
+          </div>
+          <div class="header-buttons">
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Operational Summary (3 Muted Summary Cards, Pending Commission highlighted, Icons removed) -->
+        <section class="operational-summary-grid">
+          
+          <!-- Card 1: Total Referrers -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Total Referrers</span>
+            </div>
+            <div class="summary-value">2,350</div>
+            <div class="summary-footer">
+              <span class="footer-count">Active referral nodes</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Referral Commission -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Total Commission</span>
+            </div>
+            <div class="summary-value">$24,850.00</div>
+            <div class="summary-footer">
+              <span class="footer-count">Paid to referrers</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Pending Referral Commission (Stronger emphasis) -->
+          <div class="summary-card pending-summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Pending Commission</span>
+            </div>
+            <div class="summary-value">$3,420.00</div>
+            <div class="summary-footer text-warning">
+              <span>$3,420.00</span>
+              <span class="summary-meta">awaiting distribution</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Search & Filters Container (Single horizontal line) -->
+        <section class="filters-container">
+          <div class="filter-search-box">
+            <svg viewBox="0 0 24 24" class="search-icon-small" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input type="text" placeholder="Search by Referrer Name, User ID or Referral ID...">
+          </div>
+          
+          <div class="filter-group">
+            <button class="filter-pill active">All Referrers</button>
+            <button class="filter-pill">Level 3</button>
+            <button class="filter-pill">Level 2</button>
+            <button class="filter-pill">Level 1</button>
+            <button class="filter-pill">
+              <span class="dot dot-warning"></span>
+              Pending Payout
+            </button>
+          </div>
+
+          <div class="filter-dropdown-group">
+            <div class="dropdown-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 4h18M6 9h12M9 14h6M12 19h0" stroke-linecap="round"/>
+              </svg>
+              <span>Highest Commission</span>
+              <svg viewBox="0 0 24 24" class="chevron-down-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Referral Directory Table -->
+        <section class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table deposit-table">
+              <thead>
+                <tr>
+                  <th width="40" class="th-checkbox">
+                    <input type="checkbox" class="custom-checkbox select-all">
+                  </th>
+                  <th>Referrer</th>
+                  <th>Referral ID</th>
+                  <th>Direct Referrals</th>
+                  <th>Total Commission</th>
+                  <th>Pending Commission</th>
+                  <th>Joined</th>
+                  <th>Status</th>
+                  <th width="140" class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- Row 1: Level 3 -->
+                <tr class="row-hoverable" onclick="openReferralModal('John Smith', 'REF98234', 'Level 3', '48 Active', '$1,245.00', '$180.00', 'May 24, 2025 10:24 AM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JS</span>
+                      <div>
+                        <div class="user-name">John Smith</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 3</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF98234</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">48</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$1,245.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$180.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 24, 2025</div>
+                      <div class="time-absolute">10:24 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('John Smith', 'REF98234', 'Level 3', '48 Active', '$1,245.00', '$180.00', 'May 24, 2025 10:24 AM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Level 2 -->
+                <tr class="row-hoverable" onclick="openReferralModal('Sarah Williams', 'REF75321', 'Level 2', '32 Active', '$820.00', '$120.00', 'May 24, 2025 09:11 AM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">SW</span>
+                      <div>
+                        <div class="user-name">Sarah Williams</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 2</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF75321</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">32</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$820.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$120.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 24, 2025</div>
+                      <div class="time-absolute">09:11 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('Sarah Williams', 'REF75321', 'Level 2', '32 Active', '$820.00', '$120.00', 'May 24, 2025 09:11 AM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Level 2 -->
+                <tr class="row-hoverable" onclick="openReferralModal('Mike Johnson', 'REF66211', 'Level 2', '21 Active', '$560.00', '$75.00', 'May 23, 2025 08:45 PM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">MJ</span>
+                      <div>
+                        <div class="user-name">Mike Johnson</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 2</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF66211</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">21</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$560.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$75.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">08:45 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('Mike Johnson', 'REF66211', 'Level 2', '21 Active', '$560.00', '$75.00', 'May 23, 2025 08:45 PM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Level 1 -->
+                <tr class="row-hoverable" onclick="openReferralModal('Emily Davis', 'REF73333', 'Level 1', '15 Active', '$350.00', '$50.00', 'May 23, 2025 05:33 PM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">ED</span>
+                      <div>
+                        <div class="user-name">Emily Davis</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 1</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF73333</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">15</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$350.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$50.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">05:33 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('Emily Davis', 'REF73333', 'Level 1', '15 Active', '$350.00', '$50.00', 'May 23, 2025 05:33 PM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Level 1 -->
+                <tr class="row-hoverable" onclick="openReferralModal('David Brown', 'REF88221', 'Level 1', '9 Active', '$210.00', '$30.00', 'May 23, 2025 03:21 PM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">DB</span>
+                      <div>
+                        <div class="user-name">David Brown</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 1</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF88221</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">9</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$210.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$30.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">03:21 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('David Brown', 'REF88221', 'Level 1', '9 Active', '$210.00', '$30.00', 'May 23, 2025 03:21 PM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Level 1 -->
+                <tr class="row-hoverable" onclick="openReferralModal('Jessica Taylor', 'REF41223', 'Level 1', '7 Active', '$160.00', '$20.00', 'May 22, 2025 11:09 AM', 'Active')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JT</span>
+                      <div>
+                        <div class="user-name">Jessica Taylor</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">Level 1</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>REF41223</td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">7</div>
+                      <div class="amount-meta">Active nodes</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$160.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td class="text-warning">$20.00</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 22, 2025</div>
+                      <div class="time-absolute">11:09 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openReferralModal('Jessica Taylor', 'REF41223', 'Level 1', '7 Active', '$160.00', '$20.00', 'May 22, 2025 11:09 AM', 'Active')">View Details</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Pagination Footer -->
+          <footer class="table-footer">
+            <span class="pagination-count">Showing 1 to 6 of 2,350 results</span>
+            <div class="pagination-controls">
+              <button class="btn-page-nav" disabled>
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="btn-page active">1</button>
+              <button class="btn-page">2</button>
+              <button class="btn-page">3</button>
+              <span class="pagination-ellipsis">...</span>
+              <button class="btn-page">235</button>
+              <button class="btn-page-nav">
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="pagination-selector">
+              <select class="select-page-size">
+                <option>10 / page</option>
+                <option>20 / page</option>
+                <option>50 / page</option>
+              </select>
+            </div>
+          </footer>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Referral Detail Modal -->
+  <div class="modal-backdrop" id="referralModal" style="display: none;">
+    <div class="modal-card" style="width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Referrer Network Details</h3>
+          <p class="modal-subtitle">Review referral commissions, tree levels, and active nodes.</p>
+        </div>
+        <button class="btn-modal-close" onclick="closeReferralModal()">
+          <svg viewBox="0 0 24 24" class="close-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="modal-info-grid">
+          
+          <!-- Column 1 -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Referrer Profile</h4>
+            <div class="info-item">
+              <span class="info-label">Name</span>
+              <span class="info-value" id="modalName">John Smith</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Referral ID</span>
+              <span class="info-value code-value" id="modalRefId">REF98234</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Referral Level</span>
+              <span class="info-value" id="modalLevel">Level 3</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Joined On</span>
+              <span class="info-value" id="modalJoined">May 24, 2025 10:24 AM</span>
+            </div>
+          </div>
+
+          <!-- Column 2 -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Commission Status</h4>
+            <div class="info-item">
+              <span class="info-label">Total Commission</span>
+              <span class="info-value text-bold" id="modalTotalCommission">$1,245.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Pending Commission</span>
+              <span class="info-value text-warning text-bold" id="modalPendingCommission">$180.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Direct Referrals</span>
+              <span class="info-value" id="modalDirectCount">48 Active</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Team Nodes Size</span>
+              <span class="info-value">142 accounts</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Referral Tree visualization overlay (Hierarchical Node layout) -->
+        <div class="receipt-preview-section">
+          <h4 class="info-group-title">Referral Network Explorer</h4>
+          <div style="background-color: #fafafa; border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; max-height: 200px; overflow-y: auto;">
+            
+            <div class="referral-tree">
+              <!-- Root -->
+              <div class="tree-node parent">
+                <span class="node-avatar">JS</span>
+                <span class="node-name" id="treeRootName">John Smith (Level 3 - Root)</span>
+              </div>
+              
+              <!-- Level 2 Children -->
+              <div class="tree-children">
+                
+                <div class="tree-node child">
+                  <span class="node-avatar">SW</span>
+                  <span class="node-name">Sarah Williams (Level 2)</span>
+                </div>
+                
+                <!-- Level 1 Grandchildren -->
+                <div class="tree-children">
+                  <div class="tree-node grandchild">
+                    <span class="node-avatar">ED</span>
+                    <span class="node-name">Emily Davis (Level 1)</span>
+                  </div>
+                  <div class="tree-node grandchild">
+                    <span class="node-avatar">DB</span>
+                    <span class="node-name">David Brown (Level 1)</span>
+                  </div>
+                </div>
+
+                <div class="tree-node child">
+                  <span class="node-avatar">MJ</span>
+                  <span class="node-name">Mike Johnson (Level 2)</span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Admin notes -->
+        <div class="notes-section">
+          <h4 class="info-group-title">Internal Network Note</h4>
+          <textarea class="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-reject" onclick="closeReferralModal()">Suspend Referrals</button>
+        <button class="btn-modal-approve" onclick="closeReferralModal()">Export Network Map</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function openReferralModal(name, refId, level, directs, total, pending, joined, status) {
+      document.getElementById('modalName').textContent = name;
+      document.getElementById('modalRefId').textContent = refId;
+      document.getElementById('modalLevel').textContent = level;
+      document.getElementById('modalDirectCount').textContent = directs;
+      document.getElementById('modalTotalCommission').textContent = total + " USDT";
+      document.getElementById('modalPendingCommission').textContent = pending + " USDT";
+      document.getElementById('modalJoined').textContent = joined;
+      document.getElementById('treeRootName').textContent = name + " (" + level + " - Root)";
+      
+      const modal = document.getElementById('referralModal');
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeReferralModal() {
+      const modal = document.getElementById('referralModal');
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('referralModal');
+      if (event.target == modal) {
+        closeReferralModal();
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -14,7 +14,48 @@
   border-right: 1px solid var(--color-divider);
   display: flex;
   flex-direction: column;
-  z-index: 50;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 1023px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+}
+
+.sidebarOpen {
+  transform: translateX(0) !important;
+}
+
+.brandContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 16px;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.closeBtn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .closeBtn {
+    display: none;
+  }
 }
 
 .brand {
@@ -135,12 +176,17 @@
 
 /* Main Area Styles */
 .mainArea {
-  margin-left: 240px; /* ml-[240px] */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   flex: 1;
   background-color: var(--color-background-secondary);
+}
+
+@media (min-width: 1024px) {
+  .mainArea {
+    margin-left: 240px;
+  }
 }
 
 .header {
@@ -150,11 +196,65 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-left: 40px; /* px-margin-desktop */
-  padding-right: 40px;
+  padding-left: 16px;
+  padding-right: 16px;
   position: sticky;
   top: 0;
   z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+
+.headerLeftContainer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menuBtn {
+  background: none;
+  border: none;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  margin-left: -8px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.menuBtn:hover {
+  background-color: var(--color-surface-variant);
+}
+
+@media (min-width: 1024px) {
+  .menuBtn {
+    display: none;
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 90;
+}
+
+@media (min-width: 1024px) {
+  .overlay {
+    display: none;
+  }
 }
 
 .headerTitle {

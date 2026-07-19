@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundNest - Withdrawal Pipeline</title>
+  <!-- Google Fonts: Inter for UI typography, Outfit for headings and logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">FUNDNEST</span>
+        </div>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="deposits.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Deposits
+        </a>
+        <a href="withdrawals.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Withdrawals
+        </a>
+        <a href="users.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Users
+        </a>
+        <a href="referrals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" stroke-linecap="round"/>
+          </svg>
+          Referral
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item logout-btn">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Search & Profile Header -->
+      <header class="top-header">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" class="search-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input type="text" placeholder="Search by User ID, Name, Wallet Address or Withdrawal ID..." readonly>
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+        <div class="header-actions">
+          <button class="notification-trigger">
+            <svg viewBox="0 0 24 24" class="header-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <div class="user-profile">
+            <span class="avatar">AS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Wrapper -->
+      <div class="content-container">
+        
+        <!-- Page Header -->
+        <section class="welcome-header">
+          <div>
+            <h1 class="welcome-title">Withdrawal Pipeline</h1>
+            <p class="welcome-desc">Review, verify KYC compliance status, and approve outgoing payouts.</p>
+          </div>
+          <div class="header-buttons">
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Operational Summary (3 Metric Cards, Icons removed) -->
+        <section class="operational-summary-grid">
+          
+          <!-- Card 1: Pending Withdrawals (Action Highlight) -->
+          <div class="summary-card pending-summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Pending Withdrawals</span>
+            </div>
+            <div class="summary-value">18</div>
+            <div class="summary-footer text-warning">
+              <span>$24,850.00</span>
+              <span class="summary-meta">requires authorization</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Today's Withdrawals -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Withdrawal Today</span>
+            </div>
+            <div class="summary-value">$8,450.00</div>
+            <div class="summary-footer">
+              <span class="footer-count">6 payouts processed</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Today's Withdrawal Volume -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Today's Withdrawal Volume</span>
+            </div>
+            <div class="summary-value">$8,450.00</div>
+            <div class="summary-footer">
+              <span class="footer-count">6 payouts processed</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Search & Filters Container (Single horizontal line) -->
+        <section class="filters-container">
+          <div class="filter-search-box">
+            <svg viewBox="0 0 24 24" class="search-icon-small" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input type="text" placeholder="Search by User ID, Name, Wallet Address or Withdrawal ID...">
+          </div>
+          
+          <div class="filter-group">
+            <button class="filter-pill active">All Status</button>
+            <button class="filter-pill">
+              <span class="dot dot-warning"></span>
+              Pending
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-success"></span>
+              Approved
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-danger"></span>
+              Rejected
+            </button>
+          </div>
+
+          <div class="filter-dropdown-group">
+            <div class="dropdown-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+              </svg>
+              <span>Last 7 Days</span>
+              <svg viewBox="0 0 24 24" class="chevron-down-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            
+            <div class="dropdown-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 4h18M6 9h12M9 14h6M12 19h0" stroke-linecap="round"/>
+              </svg>
+              <span>Newest First</span>
+              <svg viewBox="0 0 24 24" class="chevron-down-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Withdrawal Queue Table -->
+        <section class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table deposit-table">
+              <thead>
+                <tr>
+                  <th width="40" class="th-checkbox">
+                    <input type="checkbox" class="custom-checkbox select-all">
+                  </th>
+                  <th>Investor</th>
+                  <th>Withdrawal Amount</th>
+                  <th>Destination Wallet</th>
+                  <th>Requested</th>
+                  <th>Status</th>
+                  <th width="140" class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- Row 1: Pending -->
+                <tr class="row-hoverable" onclick="openWithdrawalModal('John Smith', 'FN89234', 'TQ8H25812984183d7e1', '$2,500.00 USDT', 'TRC20', '2 mins ago (May 24, 2025 10:24 AM)', 'Pending', 'WID28941', '$45,200.00')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JS</span>
+                      <div>
+                        <div class="user-name">John Smith</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN89234</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$2,500.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <div class="table-wallet">
+                        <span>TQ8H2...d7e1</span>
+                        <button class="btn-copy" onclick="navigator.clipboard.writeText('TQ8H25812984183d7e1'); event.stopPropagation();">
+                          <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="wallet-chain">TRC20</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">2 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 10:24 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="alert('Withdrawal approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Pending -->
+                <tr class="row-hoverable" onclick="openWithdrawalModal('Mike Johnson', 'FN75321', 'TH8ka5812984183e9f0', '$1,200.00 USDT', 'TRC20', '15 mins ago (May 24, 2025 10:11 AM)', 'Pending', 'WID28942', '$12,400.00')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">MJ</span>
+                      <div>
+                        <div class="user-name">Mike Johnson</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN75321</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$1,200.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <div class="table-wallet">
+                        <span>TH8ka...e9f0</span>
+                        <button class="btn-copy" onclick="navigator.clipboard.writeText('TH8ka5812984183e9f0'); event.stopPropagation();">
+                          <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="wallet-chain">TRC20</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">15 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 10:11 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="alert('Withdrawal approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Approved -->
+                <tr class="row-hoverable" onclick="openWithdrawalModal('Sarah Williams', 'FN66211', 'TPz995812984183f8b2', '$3,000.00 USDT', 'TRC20', '30 mins ago (May 24, 2025 09:56 AM)', 'Approved', 'WID28943', '$68,000.00')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">SW</span>
+                      <div>
+                        <div class="user-name">Sarah Williams</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN66211</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$3,000.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <div class="table-wallet">
+                        <span>TPz99...f8b2</span>
+                        <button class="btn-copy" onclick="navigator.clipboard.writeText('TPz995812984183f8b2'); event.stopPropagation();">
+                          <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="wallet-chain">TRC20</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">30 mins ago</div>
+                      <div class="time-absolute">May 24, 2025 09:56 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Approved</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <span class="action-placeholder">—</span>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Rejected -->
+                <tr class="row-hoverable" onclick="openWithdrawalModal('David Brown', 'FN88221', '9d8c25812984183d5b6a', '$1,500.00 USDT', 'TRC20', '1 hour ago (May 24, 2025 09:25 AM)', 'Rejected', 'WID28944', '$3,500.00')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">DB</span>
+                      <div>
+                        <div class="user-name">David Brown</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN88221</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$1,500.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <div class="table-wallet">
+                        <span>9d8c2...5b6a</span>
+                        <button class="btn-copy" onclick="navigator.clipboard.writeText('9d8c25812984183d5b6a'); event.stopPropagation();">
+                          <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="wallet-chain">TRC20</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">1 hour ago</div>
+                      <div class="time-absolute">May 24, 2025 09:25 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-rejected">Rejected</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <span class="action-placeholder">—</span>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Pending -->
+                <tr class="row-hoverable" onclick="openWithdrawalModal('Emily Davis', 'FN77333', 'TT7yu5812984183g1h4', '$800.00 USDT', 'TRC20', '1 hour ago (May 24, 2025 09:12 AM)', 'Pending', 'WID28945', '$9,200.00')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">ED</span>
+                      <div>
+                        <div class="user-name">Emily Davis</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN77333</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-amount">
+                      <div class="amount-val">$800.00</div>
+                      <div class="amount-meta">USDT</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <div class="table-wallet">
+                        <span>TT7yu...g1h4</span>
+                        <button class="btn-copy" onclick="navigator.clipboard.writeText('TT7yu5812984183g1h4'); event.stopPropagation();">
+                          <svg viewBox="0 0 24 24" class="copy-icon" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-linecap="round"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="wallet-chain">TRC20</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">1 hour ago</div>
+                      <div class="time-absolute">May 24, 2025 09:12 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-pending">Pending</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="alert('Withdrawal approved successfully.')">Approve</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Pagination Footer -->
+          <footer class="table-footer">
+            <span class="pagination-count">Showing 1 to 5 of 247 results</span>
+            <div class="pagination-controls">
+              <button class="btn-page-nav" disabled>
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="btn-page active">1</button>
+              <button class="btn-page">2</button>
+              <button class="btn-page">3</button>
+              <span class="pagination-ellipsis">...</span>
+              <button class="btn-page">25</button>
+              <button class="btn-page-nav">
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="pagination-selector">
+              <select class="select-page-size">
+                <option>10 / page</option>
+                <option>20 / page</option>
+                <option>50 / page</option>
+              </select>
+            </div>
+          </footer>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Withdrawal Detail Modal -->
+  <div class="modal-backdrop" id="withdrawalModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Withdrawal Details</h3>
+          <p class="modal-subtitle">Review request details and KYC status before approval.</p>
+        </div>
+        <button class="btn-modal-close" onclick="closeWithdrawalModal()">
+          <svg viewBox="0 0 24 24" class="close-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="modal-info-grid">
+          
+          <!-- Column 1: Investor -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Investor Information</h4>
+            <div class="info-item">
+              <span class="info-label">Name</span>
+              <span class="info-value" id="modalInvestorName">John Smith</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">User ID</span>
+              <span class="info-value" id="modalInvestorId">ID: FN89234</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Available Balance</span>
+              <span class="info-value text-bold" id="modalAvailableBalance">$45,200.00</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">KYC Status</span>
+              <span class="status-badge status-approved" style="padding: 1px 6px;">Verified</span>
+            </div>
+          </div>
+
+          <!-- Column 2: Withdrawal details -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Request Details</h4>
+            <div class="info-item">
+              <span class="info-label">Withdrawal ID</span>
+              <span class="info-value code-value" id="modalWithdrawalId">WID28941</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Withdrawal Amount</span>
+              <span class="info-value text-bold" id="modalAmount">$2,500.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Network / Chain</span>
+              <span class="info-value" id="modalNetwork">TRC20</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Requested At</span>
+              <span class="info-value" id="modalRequested">2 mins ago (May 24, 2025 10:24 AM)</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Full Wallet Address Section -->
+        <div class="receipt-preview-section">
+          <h4 class="info-group-title">Destination Wallet Address</h4>
+          <div class="receipt-placeholder" style="background-color: #fafafa; border: 1px solid #e2e8f0; padding: 10px 16px; border-radius: 6px;">
+            <svg viewBox="0 0 24 24" class="doc-icon" fill="none" stroke="currentColor" stroke-width="2" style="color: #64748b; width: 18px; height: 18px;">
+              <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
+              <path d="M12 11h0M16 11h0M2 10h20" stroke-linecap="round"/>
+            </svg>
+            <div class="doc-meta" style="margin-left: 10px;">
+              <div class="doc-name" id="modalWalletAddress" style="font-family: monospace; font-size: 0.8rem; font-weight: 600; color: #0f172a; word-break: break-all;">TQ8H25812984183d7e1</div>
+              <div class="doc-size" id="modalChainType" style="font-size: 0.7rem; color: #64748b; margin-top: 1px;">Tether USD (TRC20 Network)</div>
+            </div>
+            <button class="btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('modalWalletAddress').textContent); alert('Wallet address copied!')">
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- History Summary -->
+        <div class="receipt-preview-section">
+          <h4 class="info-group-title">Withdrawal History</h4>
+          <div style="font-size: 0.8rem; color: #475569; padding: 10px 14px; background-color: #f8fafc; border-radius: 6px; border: 1px solid #f1f5f9;">
+            Investor has completed <strong style="color: #0f172a;">4 approved withdrawals</strong> previously. Account standing is <span class="status-badge status-approved" style="padding: 1px 6px; font-size: 0.68rem;">Excellent</span>.
+          </div>
+        </div>
+
+        <!-- Notes Group -->
+        <div class="notes-section">
+          <h4 class="info-group-title">Internal Review Notes</h4>
+          <textarea class="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-reject" onclick="closeWithdrawalModal()">Reject Request</button>
+        <button class="btn-modal-approve" onclick="closeWithdrawalModal()">Approve Request</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function openWithdrawalModal(name, id, wallet, amount, network, requested, status, wid, balance) {
+      document.getElementById('modalInvestorName').textContent = name;
+      document.getElementById('modalInvestorId').textContent = "ID: " + id;
+      document.getElementById('modalWalletAddress').textContent = wallet;
+      document.getElementById('modalAmount').textContent = amount;
+      document.getElementById('modalNetwork').textContent = network;
+      document.getElementById('modalRequested').textContent = requested;
+      document.getElementById('modalWithdrawalId').textContent = wid;
+      document.getElementById('modalAvailableBalance').textContent = balance;
+      document.getElementById('modalChainType').textContent = "Tether USD (" + network + " Network)";
+      
+      const modal = document.getElementById('withdrawalModal');
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeWithdrawalModal() {
+      const modal = document.getElementById('withdrawalModal');
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('withdrawalModal');
+      if (event.target == modal) {
+        closeWithdrawalModal();
+      }
+    }
+  </script>
+
+</body>
+</html>

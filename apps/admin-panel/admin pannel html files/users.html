@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundNest - User Directory</title>
+  <!-- Google Fonts: Inter for UI typography, Outfit for headings and logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">FUNDNEST</span>
+        </div>
+        <span class="logo-subtitle">Admin Panel</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="deposits.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Deposits
+        </a>
+        <a href="withdrawals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Withdrawals
+        </a>
+        <a href="users.html" class="nav-item active">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Users
+        </a>
+        <a href="referrals.html" class="nav-item">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke-linecap="round"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M12 18h10" stroke-linecap="round"/>
+          </svg>
+          Referral
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item logout-btn">
+          <svg viewBox="0 0 24 24" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Search & Profile Header -->
+      <header class="top-header">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" class="search-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input type="text" placeholder="Search by User ID, Name, Email or Wallet Address..." readonly>
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+        <div class="header-actions">
+          <button class="notification-trigger">
+            <svg viewBox="0 0 24 24" class="header-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round"/>
+            </svg>
+            <span class="notification-badge"></span>
+          </button>
+          <div class="user-profile">
+            <span class="avatar">AS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Wrapper -->
+      <div class="content-container">
+        
+        <!-- Page Header -->
+        <section class="welcome-header">
+          <div>
+            <h1 class="welcome-title">User Directory</h1>
+            <p class="welcome-desc">Lookup platform accounts, verify sponsor relationships, and manage account statuses.</p>
+          </div>
+          <div class="header-buttons">
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn-secondary">
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M21.94 8.75a10 10 0 0 0-14.86-3.85L1 10m22 4l-6.08 5.1A10 10 0 0 1 1.06 15.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Operational Summary (3 Muted Summary Cards, Icons removed) -->
+        <section class="operational-summary-grid">
+          
+          <!-- Card 1: Total Users -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Total Users</span>
+            </div>
+            <div class="summary-value">24,850</div>
+            <div class="summary-footer">
+              <span class="footer-count">Registered accounts</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Active Investors -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">Active Investors</span>
+            </div>
+            <div class="summary-value">21,642</div>
+            <div class="summary-footer">
+              <span class="footer-count">Active this month</span>
+            </div>
+          </div>
+
+          <!-- Card 3: New Users Today -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <span class="summary-label">New Users Today</span>
+            </div>
+            <div class="summary-value">142</div>
+            <div class="summary-footer">
+              <span class="footer-count">Joined today</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Search & Filters Container (Single horizontal line) -->
+        <section class="filters-container">
+          <div class="filter-search-box">
+            <svg viewBox="0 0 24 24" class="search-icon-small" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input type="text" placeholder="Search by User ID, Name, Email or Wallet Address...">
+          </div>
+          
+          <div class="filter-group">
+            <button class="filter-pill active">All Users</button>
+            <button class="filter-pill">
+              <span class="dot dot-success"></span>
+              Active
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-danger"></span>
+              Inactive
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-warning"></span>
+              KYC Pending
+            </button>
+            <button class="filter-pill">
+              <span class="dot dot-success"></span>
+              KYC Verified
+            </button>
+          </div>
+
+          <div class="filter-dropdown-group">
+            <div class="dropdown-trigger">
+              <svg viewBox="0 0 24 24" class="filter-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 4h18M6 9h12M9 14h6M12 19h0" stroke-linecap="round"/>
+              </svg>
+              <span>Newest</span>
+              <svg viewBox="0 0 24 24" class="chevron-down-icon" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- User Directory Table -->
+        <section class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table deposit-table">
+              <thead>
+                <tr>
+                  <th width="40" class="th-checkbox">
+                    <input type="checkbox" class="custom-checkbox select-all">
+                  </th>
+                  <th>User</th>
+                  <th>User ID</th>
+                  <th>Email</th>
+                  <th>Joined</th>
+                  <th>Status</th>
+                  <th width="140" class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- Row 1 -->
+                <tr class="row-hoverable" onclick="openProfileModal('John Smith', 'FN89234', 'johnsmith@email.com', 'May 24, 2025 10:24 AM', 'Active', 'Sarah Connor', '0x74a...83f12', '$24,500.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JS</span>
+                      <div>
+                        <div class="user-name">John Smith</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN89234</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN89234</td>
+                  <td class="text-muted">johnsmith@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 24, 2025</div>
+                      <div class="time-absolute">10:24 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('John Smith', 'FN89234', 'johnsmith@email.com', 'May 24, 2025 10:24 AM', 'Active', 'Sarah Connor', '0x74a...83f12', '$24,500.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="row-hoverable" onclick="openProfileModal('Sarah Williams', 'FN75321', 'sarahw@email.com', 'May 24, 2025 09:11 AM', 'Active', 'Sarah Connor', '0x94f...64d21', '$38,200.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">SW</span>
+                      <div>
+                        <div class="user-name">Sarah Williams</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN75321</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN75321</td>
+                  <td class="text-muted">sarahw@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 24, 2025</div>
+                      <div class="time-absolute">09:11 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('Sarah Williams', 'FN75321', 'sarahw@email.com', 'May 24, 2025 09:11 AM', 'Active', 'Sarah Connor', '0x94f...64d21', '$38,200.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="row-hoverable" onclick="openProfileModal('Mike Johnson', 'FN66211', 'mikej@email.com', 'May 23, 2025 08:45 PM', 'Active', 'None', '0x18e...29c42', '$5,200.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">MJ</span>
+                      <div>
+                        <div class="user-name">Mike Johnson</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN66211</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN66211</td>
+                  <td class="text-muted">mikej@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">08:45 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('Mike Johnson', 'FN66211', 'mikej@email.com', 'May 23, 2025 08:45 PM', 'Active', 'None', '0x18e...29c42', '$5,200.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr class="row-hoverable" onclick="openProfileModal('Emily Davis', 'FN73333', 'emilyd@email.com', 'May 23, 2025 05:33 PM', 'Active', 'Sarah Connor', '0x53d...22a45', '$25,680.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">ED</span>
+                      <div>
+                        <div class="user-name">Emily Davis</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN73333</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN73333</td>
+                  <td class="text-muted">emilyd@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">05:33 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('Emily Davis', 'FN73333', 'emilyd@email.com', 'May 23, 2025 05:33 PM', 'Active', 'Sarah Connor', '0x53d...22a45', '$25,680.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr class="row-hoverable" onclick="openProfileModal('David Brown', 'FN88221', 'davidb@email.com', 'May 23, 2025 03:21 PM', 'Inactive', 'None', '0x12a...74f32', '$2,150.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">DB</span>
+                      <div>
+                        <div class="user-name">David Brown</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN88221</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN88221</td>
+                  <td class="text-muted">davidb@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 23, 2025</div>
+                      <div class="time-absolute">03:21 PM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-rejected">Inactive</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('David Brown', 'FN88221', 'davidb@email.com', 'May 23, 2025 03:21 PM', 'Inactive', 'None', '0x12a...74f32', '$2,150.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 6 -->
+                <tr class="row-hoverable" onclick="openProfileModal('Jessica Taylor', 'FN41223', 'jessicat@email.com', 'May 22, 2025 11:09 AM', 'Active', 'Sarah Connor', '0x84d...29a10', '$18,600.00', 'USDT')">
+                  <td>
+                    <input type="checkbox" class="custom-checkbox" onclick="event.stopPropagation();">
+                  </td>
+                  <td>
+                    <div class="table-user">
+                      <span class="user-avatar">JT</span>
+                      <div>
+                        <div class="user-name">Jessica Taylor</div>
+                        <div class="user-id" style="font-size: 0.72rem; color: var(--text-light);">ID: FN41223</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>FN41223</td>
+                  <td class="text-muted">jessicat@email.com</td>
+                  <td>
+                    <div class="table-time">
+                      <div class="time-relative">May 22, 2025</div>
+                      <div class="time-absolute">11:09 AM</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-approved">Active</span>
+                  </td>
+                  <td>
+                    <div class="action-cell" onclick="event.stopPropagation();">
+                      <button class="btn-approve" onclick="openProfileModal('Jessica Taylor', 'FN41223', 'jessicat@email.com', 'May 22, 2025 11:09 AM', 'Active', 'Sarah Connor', '0x84d...29a10', '$18,600.00', 'USDT')">View Profile</button>
+                      <button class="btn-more-options">
+                        <svg viewBox="0 0 24 24" class="dots-icon" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="12" cy="5" r="1"/>
+                          <circle cx="12" cy="19" r="1"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Pagination Footer -->
+          <footer class="table-footer">
+            <span class="pagination-count">Showing 1 to 6 of 24,850 results</span>
+            <div class="pagination-controls">
+              <button class="btn-page-nav" disabled>
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="btn-page active">1</button>
+              <button class="btn-page">2</button>
+              <button class="btn-page">3</button>
+              <span class="pagination-ellipsis">...</span>
+              <button class="btn-page">2485</button>
+              <button class="btn-page-nav">
+                <svg viewBox="0 0 24 24" class="page-nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="pagination-selector">
+              <select class="select-page-size">
+                <option>10 / page</option>
+                <option>20 / page</option>
+                <option>50 / page</option>
+              </select>
+            </div>
+          </footer>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- User Profile Detail Modal -->
+  <div class="modal-backdrop" id="userProfileModal" style="display: none;">
+    <div class="modal-card" style="width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">User Profile</h3>
+          <p class="modal-subtitle">Review investor accounts, deposits, and referral activity.</p>
+        </div>
+        <button class="btn-modal-close" onclick="closeProfileModal()">
+          <svg viewBox="0 0 24 24" class="close-icon" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        
+        <!-- Grid: Personal info & Financial summary -->
+        <div class="modal-info-grid">
+          
+          <!-- Personal Info -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Personal Information</h4>
+            <div class="info-item">
+              <span class="info-label">Name</span>
+              <span class="info-value" id="modalUserName">John Smith</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">User ID</span>
+              <span class="info-value" id="modalUserId">FN89234</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email</span>
+              <span class="info-value" id="modalUserEmail">johnsmith@email.com</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Sponsor</span>
+              <span class="info-value" id="modalUserSponsor">Sarah Connor</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Joined On</span>
+              <span class="info-value" id="modalUserJoined">May 24, 2025</span>
+            </div>
+          </div>
+
+          <!-- Financial Summary -->
+          <div class="modal-info-col">
+            <h4 class="info-group-title">Investment Summary</h4>
+            <div class="info-item">
+              <span class="info-label">Total Deposited</span>
+              <span class="info-value text-bold" id="modalTotalInvested">$24,500.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Total Withdrawn</span>
+              <span class="info-value">$3,200.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Wallet Balance</span>
+              <span class="info-value">$21,300.00 USDT</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Referral Tree</span>
+              <span class="info-value">8 active nodes</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Referral Earnings</span>
+              <span class="info-value">$1,850.00 USDT</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Wallet address copy box -->
+        <div class="receipt-preview-section">
+          <h4 class="info-group-title">Registered Wallet Address</h4>
+          <div class="receipt-placeholder" style="background-color: #fafafa; border: 1px solid #e2e8f0; padding: 10px 16px; border-radius: 6px;">
+            <svg viewBox="0 0 24 24" class="doc-icon" fill="none" stroke="currentColor" stroke-width="2" style="color: #64748b; width: 18px; height: 18px;">
+              <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
+              <path d="M12 11h0M16 11h0M2 10h20" stroke-linecap="round"/>
+            </svg>
+            <div class="doc-meta" style="margin-left: 10px;">
+              <div class="doc-name" id="modalUserWallet" style="font-family: monospace; font-size: 0.8rem; font-weight: 600; color: #0f172a; word-break: break-all;">0x74a...83f12</div>
+              <div class="doc-size" id="modalUserWalletChain" style="font-size: 0.7rem; color: #64748b; margin-top: 1px;">Tether USD (TRC20 Network)</div>
+            </div>
+            <button class="btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('modalUserWallet').textContent); alert('Wallet copied!')">
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin notes -->
+        <div class="notes-section">
+          <h4 class="info-group-title">Admin Operations Note</h4>
+          <textarea class="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-reject" onclick="closeProfileModal()">Suspend User</button>
+        <button class="btn-modal-approve" onclick="closeProfileModal()">Save Notes</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function openProfileModal(name, id, email, joined, status, sponsor, wallet, invested, currency) {
+      document.getElementById('modalUserName').textContent = name;
+      document.getElementById('modalUserId').textContent = id;
+      document.getElementById('modalUserEmail').textContent = email;
+      document.getElementById('modalUserJoined').textContent = joined;
+      document.getElementById('modalUserSponsor').textContent = sponsor;
+      document.getElementById('modalUserWallet').textContent = wallet;
+      document.getElementById('modalTotalInvested').textContent = invested + " " + currency;
+      
+      const modal = document.getElementById('userProfileModal');
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('userProfileModal');
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('userProfileModal');
+      if (event.target == modal) {
+        closeProfileModal();
+      }
+    }
+  </script>
+
+</body>
+</html>
