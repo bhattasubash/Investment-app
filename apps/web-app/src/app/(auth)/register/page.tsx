@@ -4,6 +4,14 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
 import styles from './RegisterPage.module.css';
+import {
+  Eye,
+  EyeOff,
+  ChevronDown,
+  HelpCircle,
+  CheckCircle,
+  Loader2
+} from 'lucide-react';
 
 const countriesList = [
   { name: 'India', code: 'IN', dialCode: '+91' },
@@ -178,6 +186,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { id, value, type } = e.target;
@@ -199,8 +208,13 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate successful registration
-    setShowSuccess(true);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    // Simulate network registration (1.5s)
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setShowSuccess(true);
+    }, 1500);
   };
 
   const handleReturnToLogin = () => {
@@ -287,10 +301,9 @@ export default function RegisterPage() {
                 className={styles.toggleBtn}
                 onClick={handleTogglePassword}
                 type="button"
+                disabled={isSubmitting}
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  {showPassword ? 'visibility_off' : 'visibility'}
-                </span>
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
             <div className={styles.passwordWrapper}>
@@ -307,10 +320,9 @@ export default function RegisterPage() {
                 className={styles.toggleBtn}
                 onClick={handleToggleConfirmPassword}
                 type="button"
+                disabled={isSubmitting}
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  {showConfirmPassword ? 'visibility_off' : 'visibility'}
-                </span>
+                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
           </div>
@@ -334,12 +346,10 @@ export default function RegisterPage() {
                   </option>
                 ))}
               </select>
-              <span className={`material-symbols-outlined ${styles.selectArrow}`}>
-                expand_more
-              </span>
+              <ChevronDown size={18} className={styles.selectArrow} />
             </div>
             <button className={styles.helpBtn} type="button" title="Help">
-              <span className="material-symbols-outlined text-[20px]">help</span>
+              <HelpCircle size={20} />
             </button>
           </div>
 
@@ -358,9 +368,7 @@ export default function RegisterPage() {
                   </option>
                 ))}
               </select>
-              <span className={`material-symbols-outlined ${styles.selectArrowDial}`}>
-                expand_more
-              </span>
+              <ChevronDown size={18} className={styles.selectArrowDial} />
             </div>
             <div className={styles.phoneInputWrapper}>
               <input
@@ -445,8 +453,15 @@ export default function RegisterPage() {
           </div>
 
           {/* Primary Action */}
-          <button type="submit" className={styles.submitBtn}>
-            Register Now
+          <button type="submit" className={styles.submitBtn} disabled={isSubmitting} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            {isSubmitting ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <span>Register Now</span>
+            )}
           </button>
         </form>
 
@@ -464,9 +479,7 @@ export default function RegisterPage() {
         id="successOverlay"
       >
         <div className={styles.overlayContent}>
-          <span className={`material-symbols-outlined ${styles.successIcon}`}>
-            check_circle
-          </span>
+          <CheckCircle size={48} className={styles.successIcon} />
           <h2 className={styles.overlayTitle}>Verification Sent</h2>
           <p className={styles.overlayDesc}>
             Please check your inbox to confirm your email and complete your profile setup.

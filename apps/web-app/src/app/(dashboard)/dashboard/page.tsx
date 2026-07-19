@@ -3,10 +3,21 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { DashboardLayout } from '../../../components/layout/DashboardLayout';
+import { SYSTEM_CONFIG } from '../../../config/system.config';
 import styles from './DashboardPage.module.css';
+import { 
+  Eye, 
+  EyeOff, 
+  Coins, 
+  PlusCircle, 
+  ArrowUpRight,
+  Lock
+} from 'lucide-react';
+import { formatUSDT } from '@investment-platform/shared-utils';
 
 export default function DashboardPage() {
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
+  const [lockDaysRemaining] = useState(84);
 
   const handleToggleBalance = () => {
     setIsBalanceVisible(!isBalanceVisible);
@@ -90,40 +101,76 @@ export default function DashboardPage() {
                   <p className={styles.balanceLabel}>My Wallet Balance</p>
                   <div className={styles.balanceRow}>
                     <h2 className={styles.balanceText}>
-                      {isBalanceVisible ? '12,540.00 USDT' : '••••••••'}
+                      {isBalanceVisible ? formatUSDT('12540.00') : '••••••••'}
                     </h2>
                     <button className={styles.visibilityBtn} onClick={handleToggleBalance}>
-                      <span className={`material-symbols-outlined ${styles.visibilityIcon}`}>
-                        {isBalanceVisible ? 'visibility' : 'visibility_off'}
-                      </span>
+                      {isBalanceVisible ? <Eye size={18} /> : <EyeOff size={18} />}
                     </button>
                   </div>
                 </div>
-                <span className={`material-symbols-outlined ${styles.tokenIcon}`}>token</span>
+                <Coins size={24} className={styles.tokenIcon} style={{ color: 'rgba(255,255,255,0.7)' }} />
               </div>
 
               <div className={styles.referralSection}>
                 <p className={styles.referralLabel}>Referral Balance</p>
                 <h3 className={styles.referralText}>
-                  {isBalanceVisible ? '1,240.00 USDT' : '••••••••'}
+                  {isBalanceVisible ? formatUSDT('1240.00') : '••••••••'}
                 </h3>
               </div>
 
               <div className={styles.profitSection}>
                 <p className={styles.profitLabel}>Daily Profit Balance</p>
                 <h3 className={styles.profitText}>
-                  {isBalanceVisible ? '124.00 USDT' : '••••••••'}
+                  {isBalanceVisible ? formatUSDT('124.00') : '••••••••'}
                 </h3>
               </div>
+
+              {/* LOCK PERIOD COUNTDOWN DISPLAY */}
+              {lockDaysRemaining > 0 && (
+                <div style={{
+                  marginTop: '24px',
+                  padding: '14px 16px',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  borderRadius: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  color: '#ffffff',
+                  backdropFilter: 'blur(10px)',
+                  boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+                }}>
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    background: 'rgba(255, 255, 255, 0.12)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}>
+                    <Lock size={16} style={{ color: '#ffffff' }} />
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.72rem', fontWeight: 500, color: 'rgba(255, 255, 255, 0.75)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      Withdrawal Lock Period ({SYSTEM_CONFIG.withdrawalLockDays} Days)
+                    </p>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.9rem', fontWeight: 700 }}>
+                      {lockDaysRemaining} Days Remaining until Release
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className={styles.cardActions}>
               <button className={styles.btnDeposit} onClick={handleDeposit}>
-                <span className="material-symbols-outlined">add_circle</span>
+                <PlusCircle size={16} style={{ marginRight: '6px' }} />
                 Deposit
               </button>
               <button className={styles.btnWithdraw} onClick={handleWithdraw}>
-                <span className="material-symbols-outlined">send</span>
+                <ArrowUpRight size={16} style={{ marginRight: '6px' }} />
                 Withdraw
               </button>
             </div>
@@ -151,8 +198,8 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <p className={styles.assetSymbol}>{asset.name}</p>
-                      <p className={styles.assetPair}>{asset.pair}</p>
+                      <p className={asset.assetSymbol}>{asset.name}</p>
+                      <p className={asset.assetPair}>{asset.pair}</p>
                     </div>
                   </div>
                   <div className={styles.priceCol}>

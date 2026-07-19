@@ -5,6 +5,18 @@ import Image from 'next/image';
 import { DashboardLayout } from '../../../components/layout/DashboardLayout';
 import { SYSTEM_CONFIG } from '../../../config/system.config';
 import styles from './DepositPage.module.css';
+import { 
+  Copy, 
+  Check, 
+  ExternalLink, 
+  Smartphone, 
+  Coins, 
+  QrCode, 
+  CheckCircle, 
+  Shield, 
+  Wallet 
+} from 'lucide-react';
+import { formatUSDT } from '@investment-platform/shared-utils';
 
 export default function DepositPage() {
   const [copied, setCopied] = useState(false);
@@ -19,10 +31,10 @@ export default function DepositPage() {
   };
 
   const handleOpenWallet = () => {
-    // Attempt deep linking or open trustwallet website
     window.open('https://trustwallet.com/', '_blank');
   };
 
+  // Format amount using safety formatUSDT utility to avoid float calculations
   const transactions = [
     {
       date: 'May 29, 2026',
@@ -92,9 +104,7 @@ export default function DepositPage() {
                 <div className={styles.addressField}>
                   <code className={styles.addressText}>{walletAddress}</code>
                   <button className={styles.copyIconBtn} onClick={handleCopy} title="Copy Address">
-                    <span className="material-symbols-outlined text-[20px]">
-                      {copied ? 'check' : 'content_copy'}
-                    </span>
+                    {copied ? <Check size={18} style={{ color: 'var(--success)' }} /> : <Copy size={18} />}
                   </button>
                 </div>
               </div>
@@ -104,14 +114,13 @@ export default function DepositPage() {
                 <button
                   className={`${styles.btnCopyAddress} ${copied ? styles.btnCopySuccess : ''}`}
                   onClick={handleCopy}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}
                 >
-                  <span className={`material-symbols-outlined ${styles.mediumIcon}`}>
-                    {copied ? 'check' : 'content_copy'}
-                  </span>
+                  {copied ? <Check size={18} /> : <Copy size={18} />}
                   <span>{copied ? 'Address Copied' : 'Copy Deposit Address'}</span>
                 </button>
-                <button className={styles.btnOpenWallet} onClick={handleOpenWallet}>
-                  <span className={`material-symbols-outlined ${styles.mediumIcon}`}>launch</span>
+                <button className={styles.btnOpenWallet} onClick={handleOpenWallet} style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                  <ExternalLink size={18} />
                   Open Trust Wallet
                 </button>
               </div>
@@ -128,7 +137,7 @@ export default function DepositPage() {
 
                 <div className={styles.stepItem}>
                   <div className={styles.stepIcon}>
-                    <span className={`material-symbols-outlined ${styles.mediumIcon}`}>smartphone</span>
+                    <Smartphone size={18} />
                   </div>
                   <div>
                     <p className={styles.stepTitle}>1. Launch Application</p>
@@ -140,7 +149,7 @@ export default function DepositPage() {
 
                 <div className={styles.stepItem}>
                   <div className={styles.stepIcon}>
-                    <span className={`material-symbols-outlined ${styles.mediumIcon}`}>token</span>
+                    <Coins size={18} />
                   </div>
                   <div>
                     <p className={styles.stepTitle}>2. Select Asset</p>
@@ -152,7 +161,7 @@ export default function DepositPage() {
 
                 <div className={styles.stepItem}>
                   <div className={styles.stepIcon}>
-                    <span className={`material-symbols-outlined ${styles.mediumIcon}`}>qr_code_scanner</span>
+                    <QrCode size={18} />
                   </div>
                   <div>
                     <p className={styles.stepTitle}>3. Scan &amp; Verify</p>
@@ -164,7 +173,7 @@ export default function DepositPage() {
 
                 <div className={styles.stepItem}>
                   <div className={styles.stepIcon}>
-                    <span className={`material-symbols-outlined ${styles.mediumIcon}`}>verified</span>
+                    <CheckCircle size={18} />
                   </div>
                   <div>
                     <p className={styles.stepTitle}>4. Finalize</p>
@@ -179,7 +188,7 @@ export default function DepositPage() {
             {/* Security Notice Card */}
             <section className={styles.noticeCard}>
               <div className={styles.noticeHeader}>
-                <span className={`material-symbols-outlined ${styles.shieldIcon}`}>shield</span>
+                <Shield size={20} className={styles.shieldIcon} style={{ color: 'var(--color-primary)', marginRight: '8px' }} />
                 <h4 className={styles.noticeTitle}>Security &amp; Network</h4>
               </div>
               <ul className={styles.noticeList}>
@@ -193,7 +202,7 @@ export default function DepositPage() {
                   <span className={styles.noticeBullet}>•</span>
                   <span>
                     Minimum deposit requirement:{' '}
-                    <span className={styles.noticeBold}>{SYSTEM_CONFIG.minInvestment}.00 USDT</span>.
+                    <span className={styles.noticeBold}>{formatUSDT(SYSTEM_CONFIG.minInvestment)}</span>.
                   </span>
                 </li>
                 <li className={styles.noticeItem}>
@@ -233,8 +242,7 @@ export default function DepositPage() {
                       {tx.date} • {tx.time}
                     </td>
                     <td className={styles.td}>
-                      <span className={styles.amountBold}>{tx.amount}</span>{' '}
-                      <span className={styles.amountUnit}>USDT</span>
+                      <span className={styles.amountBold}>{formatUSDT(tx.amount)}</span>
                     </td>
                     <td className={styles.tdMono}>{tx.txId}</td>
                     <td className={styles.td}>

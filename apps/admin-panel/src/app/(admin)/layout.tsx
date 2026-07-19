@@ -16,6 +16,8 @@ import {
   Search,
 } from 'lucide-react';
 
+import { getCookie, eraseCookie } from '@investment-platform/shared-utils';
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -23,7 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const session = localStorage.getItem('admin_session');
+    const session = getCookie('admin_session');
     if (session !== 'active') {
       router.replace('/login');
     } else {
@@ -43,7 +45,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const handleLogout = (e: React.MouseEvent) => {
     e.preventDefault();
-    localStorage.removeItem('admin_session');
+    eraseCookie('admin_session');
     router.replace('/login');
   };
 

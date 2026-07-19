@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { SYSTEM_CONFIG } from '../../config/system.config';
 import styles from './ReferralHighlight.module.css';
+import { Users } from 'lucide-react';
 
 export const ReferralHighlight: React.FC = () => {
   const handleScrollToDownload = () => {
@@ -19,7 +20,7 @@ export const ReferralHighlight: React.FC = () => {
         <div className={styles.banner}>
           <div className={styles.content}>
             <div className={styles.iconWrapper}>
-              <span className="material-symbols-outlined">group</span>
+              <Users size={24} />
             </div>
             <h2 className={styles.title}>Grow Your Network. Earn Together.</h2>
             <p className={styles.desc}>

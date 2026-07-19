@@ -3,6 +3,14 @@
 import React, { useState } from 'react';
 import { AuthLayout } from '../../../components/layout/AuthLayout';
 import styles from './ForgotPasswordPage.module.css';
+import { 
+  ShieldAlert, 
+  ArrowLeft, 
+  Loader2, 
+  Send, 
+  Lock, 
+  ShieldCheck 
+} from 'lucide-react';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -29,10 +37,10 @@ export default function ForgotPasswordPage() {
           {/* Branding & Back Action */}
           <div className={styles.headerRow}>
             <div className={styles.iconBox}>
-              <span className={`material-symbols-outlined ${styles.shieldIcon}`}>shield_lock</span>
+              <ShieldAlert size={24} className={styles.shieldIcon} style={{ color: 'var(--color-primary)' }} />
             </div>
-            <button className={styles.backBtn} onClick={handleBackToLogin} type="button">
-              <span className={`material-symbols-outlined ${styles.backArrowIcon}`}>arrow_back</span>
+            <button className={styles.backBtn} onClick={handleBackToLogin} type="button" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <ArrowLeft size={16} className={styles.backArrowIcon} />
               Back to log in
             </button>
           </div>
@@ -55,20 +63,19 @@ export default function ForgotPasswordPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={isSending}
               />
             </div>
-            <button className={styles.submitBtn} type="submit" disabled={isSending}>
+            <button className={styles.submitBtn} type="submit" disabled={isSending} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               {isSending ? (
                 <>
                   <span>Sending...</span>
-                  <span className="material-symbols-outlined text-[20px] animate-spin">
-                    progress_activity
-                  </span>
+                  <Loader2 size={20} className="animate-spin" />
                 </>
               ) : (
                 <>
                   <span>Send Reset Link</span>
-                  <span className="material-symbols-outlined text-[20px]">send</span>
+                  <Send size={18} />
                 </>
               )}
             </button>
@@ -87,13 +94,13 @@ export default function ForgotPasswordPage() {
 
         {/* Decorative Security Badges */}
         <div className={styles.badgeRow}>
-          <div className={styles.badge}>
-            <span className="material-symbols-outlined text-[16px]">lock</span>
+          <div className={styles.badge} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Lock size={14} />
             <span className={styles.badgeText}>End-to-End Encrypted</span>
           </div>
           <div className={styles.bullet}></div>
-          <div className={styles.badge}>
-            <span className="material-symbols-outlined text-[16px]">verified_user</span>
+          <div className={styles.badge} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <ShieldCheck size={14} />
             <span className={styles.badgeText}>SEC Registered</span>
           </div>
         </div>

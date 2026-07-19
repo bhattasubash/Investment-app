@@ -19,8 +19,8 @@ export const HowItWorks: React.FC = () => {
     },
     {
       num: '02',
-      title: 'Complete KYC',
-      description: 'Quick verification to ensure your security and regulatory compliance.',
+      title: 'Secure Account',
+      description: 'Configure multi-factor authentication (MFA) to safeguard your investments.',
     },
     {
       num: '03',

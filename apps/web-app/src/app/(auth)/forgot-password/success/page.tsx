@@ -5,6 +5,13 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { AuthLayout } from '../../../../components/layout/AuthLayout';
 import styles from './ForgotPasswordSuccessPage.module.css';
+import { 
+  Mail, 
+  Loader2, 
+  CheckCircle, 
+  RefreshCw, 
+  ShieldCheck 
+} from 'lucide-react';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -46,7 +53,7 @@ function SuccessContent() {
         {/* Mail Icon */}
         <div className={styles.iconWrapperOuter}>
           <div className={styles.iconWrapperInner}>
-            <span className={`material-symbols-outlined ${styles.mailIcon}`}>mail</span>
+            <Mail size={24} className={styles.mailIcon} />
           </div>
         </div>
 
@@ -68,24 +75,21 @@ function SuccessContent() {
             }`}
             onClick={handleResend}
             disabled={resendState === 'sending'}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
           >
             {resendState === 'sending' ? (
               <>
-                <span className="material-symbols-outlined text-[20px] animate-spin">
-                  progress_activity
-                </span>
+                <Loader2 size={20} className="animate-spin" />
                 <span>Sending...</span>
               </>
             ) : resendState === 'sent' ? (
               <>
-                <span className="material-symbols-outlined text-[20px] text-success">
-                  check_circle
-                </span>
+                <CheckCircle size={20} className="text-success" />
                 <span className="text-success">Sent!</span>
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-[20px]">refresh</span>
+                <RefreshCw size={18} />
                 <span>Resend Email</span>
               </>
             )}
@@ -102,8 +106,8 @@ function SuccessContent() {
       </div>
 
       {/* Reassurance Footer */}
-      <div className={styles.reassuranceFooter}>
-        <span className="material-symbols-outlined text-[14px]">verified_user</span>
+      <div className={styles.reassuranceFooter} style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
+        <ShieldCheck size={14} />
         <span>Secure end-to-end encryption for all wealth communications</span>
       </div>
     </main>

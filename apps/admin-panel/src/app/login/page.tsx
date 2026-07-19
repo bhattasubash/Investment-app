@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ArrowRight,
 } from 'lucide-react';
+import { getCookie, setCookie } from '@investment-platform/shared-utils';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,13 +23,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Security & Rate Limiting States
+  // NOTE: Client-side rate-limiting and lockout is purely for UX convenience.
+  // In production, rate-limiting must be enforced server-side (e.g. NestJS throttler/Redis).
   const [errorMessage, setErrorMessage] = useState('');
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutTimeLeft, setLockoutTimeLeft] = useState(0);
 
   useEffect(() => {
     // Check if user is already authenticated
-    const session = localStorage.getItem('admin_session');
+    const session = getCookie('admin_session');
     if (session === 'active') {
       router.replace('/dashboard');
     }
@@ -71,10 +74,12 @@ export default function LoginPage() {
 
     // Secure validation against admin credentials
     // Admin Credential: admin@fundnest.com / adminPassword123
+    // NOTE: Production authentication must be performed on the backend using hashed passwords
+    // and session tokens issued in secure, httpOnly, SameSite=Strict cookies.
     if (cleanEmail === 'admin@fundnest.com' && cleanPassword === 'adminPassword123') {
       setErrorMessage('');
       setFailedAttempts(0);
-      localStorage.setItem('admin_session', 'active');
+      setCookie('admin_session', 'active');
       router.replace('/dashboard');
     } else {
       const newAttempts = failedAttempts + 1;

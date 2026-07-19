@@ -5,6 +5,13 @@ import Image from 'next/image';
 import { DashboardLayout } from '../../../components/layout/DashboardLayout';
 import { SYSTEM_CONFIG } from '../../../config/system.config';
 import styles from './ReferralPage.module.css';
+import { 
+  Copy, 
+  Check, 
+  Download, 
+  Landmark 
+} from 'lucide-react';
+import { formatUSDT } from '@investment-platform/shared-utils';
 
 export default function ReferralPage() {
   const [copied, setCopied] = useState(false);
@@ -29,7 +36,7 @@ export default function ReferralPage() {
       avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDgy8c21TMhTpZH7GvX-TXf3oyXFKvHcRRSRiX4BF0pHTsGpX_CMJNrbAFKT7rP_aQeGxt-aObRTSsU8Z8odiXe9PByrzezQf4mQX2Y4-AVJONEJsjMrBAyxn1kWwJtwwszyvyJxRtbs3bCcMBIHuZNr8vwIDBTrDL6_GmZlpG1MDjMRKahvgoWHDrrazQHbQ01Q2A-ykuNF0Ygl5HHKAfYe5JwzYqhVMnQJCKLtZHay--pwOAdb-Iw',
       dateJoined: 'Oct 12, 2023',
       status: 'Active',
-      reward: '$250.00',
+      reward: '250.00',
     },
     {
       name: 'Elena Rodriguez',
@@ -37,7 +44,7 @@ export default function ReferralPage() {
       avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA7Np6y_HXFVlAOzCK1E3o2wVcEL93KVxcbm-jh5nkCJOP3lrXZsv63Ew57PpTOIKZkXt8WFrq6uN-jQl6oj7srM4c3fZrYf8zcS6CiagQzbDcDlvOejjVhgNvpSElE0wq5hiLTp9mRE5oN3iS6AqlnYEpg3cNa_2IPZiPnX0fEIn0Z55chXKmimP9jOgjLf_QvidCsoxm9kZSgN0UbGZKwcqFdapuRsvIURrQGf_iBiU6NIOgrXpnP',
       dateJoined: 'Nov 05, 2023',
       status: 'Pending',
-      reward: '$0.00',
+      reward: '0.00',
     },
     {
       name: 'Arthur Chen',
@@ -45,7 +52,7 @@ export default function ReferralPage() {
       avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCi4hmRxoD3CymSjqVqprh0oFEy9rOv35t_4YEJIDnD_g-qSdNmbYTqVqmHMFGP-xJveNfo9Ofpa3329kIYq3_uGBHOTlK4zRHlKdWxv83quGRZhtft4WJq0SavzjZvLtFQxbrqwMBtnqnFE3mGEhU-OxnPtDSE-OxpNhxjKNvWOxDgrSAhz_Qu3vKHlcBWYR9TJ1shc3eEYwYMGTAWEy-7znws1TrOQb12pQCGJ5M2FQAsHcbaMla7',
       dateJoined: 'Dec 20, 2023',
       status: 'Active',
-      reward: '$250.00',
+      reward: '250.00',
     },
   ];
 
@@ -69,10 +76,8 @@ export default function ReferralPage() {
                     <span className={styles.codeLabel}>Your Unique Code</span>
                     <span className={styles.codeText}>{referralCode}</span>
                   </div>
-                  <button className={styles.btnCopy} onClick={handleCopy}>
-                    <span className={`material-symbols-outlined ${styles.smallIcon}`}>
-                      {copied ? 'check' : 'content_copy'}
-                    </span>
+                  <button className={styles.btnCopy} onClick={handleCopy} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
                     <span>{copied ? 'Copied!' : 'Copy'}</span>
                   </button>
                 </div>
@@ -88,9 +93,9 @@ export default function ReferralPage() {
             <div className={styles.referralsCard}>
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>Your Referrals</h3>
-                <button className={styles.exportBtn}>
+                <button className={styles.exportBtn} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span className={styles.exportText}>Export Data</span>
-                  <span className={`material-symbols-outlined ${styles.mediumIcon}`}>download</span>
+                  <Download size={16} />
                 </button>
               </div>
 
@@ -134,7 +139,7 @@ export default function ReferralPage() {
                             {ref.status}
                           </span>
                         </td>
-                        <td className={styles.tdReward}>{ref.reward}</td>
+                        <td className={styles.tdReward}>{formatUSDT(ref.reward)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -148,7 +153,7 @@ export default function ReferralPage() {
             <div className={styles.earningsCard}>
               <div className={styles.earningsHeader}>
                 <div className={styles.earningsIconBox}>
-                  <span className="material-symbols-outlined">account_balance</span>
+                  <Landmark size={20} />
                 </div>
                 <h3 className={styles.cardTitle}>Referral Earnings</h3>
               </div>
@@ -156,11 +161,11 @@ export default function ReferralPage() {
               <div className={styles.earningsStack}>
                 <div className={styles.earningBox}>
                   <span className={styles.earningLabel}>Total Referral Money</span>
-                  <span className={styles.earningValue}>$1,500.00</span>
+                  <span className={styles.earningValue}>{formatUSDT('1500.00')}</span>
                 </div>
                 <div className={styles.earningBox}>
                   <span className={styles.earningLabel}>Pending Referral Money</span>
-                  <span className={styles.earningValue}>$250.00</span>
+                  <span className={styles.earningValue}>{formatUSDT('250.00')}</span>
                 </div>
               </div>
 

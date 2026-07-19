@@ -4,11 +4,31 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import styles from './DashboardLayout.module.css';
+import {
+  LayoutDashboard,
+  Wallet,
+  ArrowDownToLine,
+  User,
+  Users,
+  ShieldCheck,
+  LogOut,
+  X,
+  Menu,
+  Bell
+} from 'lucide-react';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
   title: string;
 }
+
+const iconMap: Record<string, React.ReactNode> = {
+  dashboard: <LayoutDashboard size={20} />,
+  deposit: <Wallet size={20} />,
+  withdraw: <ArrowDownToLine size={20} />,
+  profile: <User size={20} />,
+  referral: <Users size={20} />,
+};
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) => {
   const router = useRouter();
@@ -29,12 +49,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
   };
 
   const navItems = [
-    { name: 'Dashboard', icon: 'dashboard', href: '/dashboard' },
-    { name: 'Deposit', icon: 'account_balance_wallet', href: '/deposit' },
-    { name: 'Withdrawal', icon: 'payments', href: '/withdraw' },
-    { name: 'My Profile', icon: 'person', href: '/profile' },
-    { name: 'Referral', icon: 'group', href: '/referral' },
-    { name: 'KYC', icon: 'verified_user', href: '/kyc' },
+    { name: 'Dashboard', key: 'dashboard', href: '/dashboard' },
+    { name: 'Deposit', key: 'deposit', href: '/deposit' },
+    { name: 'Withdrawal', key: 'withdraw', href: '/withdraw' },
+    { name: 'My Profile', key: 'profile', href: '/profile' },
+    { name: 'Referral', key: 'referral', href: '/referral' },
   ];
 
   return (
@@ -72,7 +91,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
             onClick={() => setIsSidebarOpen(false)}
             aria-label="Close Sidebar"
           >
-            <span className="material-symbols-outlined">close</span>
+            <X size={20} />
           </button>
         </div>
 
@@ -87,7 +106,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
                 onClick={() => setIsSidebarOpen(false)}
                 className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
               >
-                <span className="material-symbols-outlined">{item.icon}</span>
+                {iconMap[item.key]}
                 <span className={styles.navText}>{item.name}</span>
               </a>
             );
@@ -98,7 +117,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
         <div className={styles.sidebarFooter}>
           <div className={styles.divider}></div>
           <button onClick={handleLogout} className={styles.logoutBtn}>
-            <span className="material-symbols-outlined">logout</span>
+            <LogOut size={20} />
             <span className={styles.logoutText}>Logout</span>
           </button>
         </div>
@@ -114,15 +133,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open Sidebar"
             >
-              <span className="material-symbols-outlined">menu</span>
+              <Menu size={20} />
             </button>
             <h1 className={styles.headerTitle}>{title}</h1>
           </div>
           <div className={styles.headerRight}>
             <div className={styles.notificationWrapper}>
-              <span className={`material-symbols-outlined ${styles.notificationIcon}`}>
-                notifications
-              </span>
+              <Bell size={20} className={styles.notificationIcon} />
               <span className={styles.notificationBadge}></span>
             </div>
             <div className={styles.avatarWrapper}>
