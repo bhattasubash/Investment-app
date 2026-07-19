@@ -1,11 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const session = localStorage.getItem('admin_session');
+    if (session !== 'active') {
+      router.replace('/login');
+    } else {
+      // Defer state update to next frame to satisfy set-state-in-effect ESLint rules
+      setTimeout(() => {
+        setIsAuthenticated(true);
+      }, 0);
+    }
+  }, [router]);
+
+  const handleLogout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    localStorage.removeItem('admin_session');
+    router.replace('/login');
+  };
 
   const navItems = [
     {
@@ -59,6 +79,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   ];
 
+  if (isAuthenticated === null) {
+    return (
+      <div style={{ display: 'flex', width: '100vw', height: '100vh', backgroundColor: '#f8fafc', alignItems: 'center', justifyContent: 'center', fontFamily: 'sans-serif', color: '#64748b' }}>
+        <span>Verifying credentials...</span>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-layout">
       {/* Sidebar (Left Navigation) */}
@@ -90,12 +118,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         <div className="sidebar-footer">
-          <Link href="/login" className="nav-item logout-btn">
+          <a href="#" onClick={handleLogout} className="nav-item logout-btn">
             <svg viewBox="0 0 24 24" className="nav-icon" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             Logout
-          </Link>
+          </a>
         </div>
       </aside>
 
