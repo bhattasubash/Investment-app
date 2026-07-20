@@ -1,2 +1,2 @@
-export * from './enums';
-export * from './error-codes';
+export * from './enums.js';
+export * from './error-codes.js';
