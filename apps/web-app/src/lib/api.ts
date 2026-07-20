@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000/api';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -72,6 +72,7 @@ async function request<T>(
   };
 
   try {
+    console.log("[API DEBUG] Fetching URL:", url, "with config:", { method: config.method, headers: Array.from((config.headers as Headers).entries()) });
     const response = await fetch(url, config);
     const contentType = response.headers.get('content-type');
     let result: ApiResponse;
@@ -118,6 +119,7 @@ async function request<T>(
 
     return result.data as T;
   } catch (error: any) {
+    console.error("[API DEBUG] Fetch exception occurred for URL:", url, "Error details:", error);
     if (error instanceof ApiError) {
       throw error;
     }
