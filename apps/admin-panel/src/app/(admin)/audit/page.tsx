@@ -41,18 +41,25 @@ export default function AuditLogsPage() {
 
   useEffect(() => { fetchLogs(); }, []);
 
-  const filtered = logs.filter(log =>
-    searchQuery === '' ||
-    log.action.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    log.admin.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    log.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    log.entityType.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filtered = logs.filter(log => {
+    const actionStr = log.action || log.eventType || '';
+    const adminName = log.admin?.name || '';
+    const description = log.description || '';
+    const entityType = log.entityType || '';
+    return (
+      searchQuery === '' ||
+      actionStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      adminName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      entityType.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  });
 
-  const actionColor = (action: string) => {
-    if (action.toLowerCase().includes('approve') || action.toLowerCase().includes('activate')) return '#059669';
-    if (action.toLowerCase().includes('reject') || action.toLowerCase().includes('suspend')) return '#dc2626';
-    if (action.toLowerCase().includes('login') || action.toLowerCase().includes('logout')) return '#6366f1';
+  const actionColor = (action: string | undefined | null) => {
+    const act = action || '';
+    if (act.toLowerCase().includes('approve') || act.toLowerCase().includes('activate')) return '#059669';
+    if (act.toLowerCase().includes('reject') || act.toLowerCase().includes('suspend')) return '#dc2626';
+    if (act.toLowerCase().includes('login') || act.toLowerCase().includes('logout')) return '#6366f1';
     return '#d97706';
   };
 
@@ -147,11 +154,11 @@ export default function AuditLogsPage() {
                         borderRadius: '9999px',
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        background: `${actionColor(log.action)}20`,
-                        color: actionColor(log.action),
+                        background: `${actionColor(log.action || log.eventType)}20`,
+                        color: actionColor(log.action || log.eventType),
                         fontFamily: 'monospace',
                       }}>
-                        {log.action}
+                        {log.action || log.eventType}
                       </span>
                     </td>
                     <td>
