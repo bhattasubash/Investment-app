@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import styles from './DashboardLayout.module.css';
+import { useAuth } from '@/hooks/useAuth';
 import {
   LayoutDashboard,
   Wallet,
@@ -31,9 +32,20 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) => {
+  const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const getInitials = () => {
+    if (!user || !user.fullName) return 'U';
+    return user.fullName
+      .split(' ')
+      .map((n: string) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
   const handleBrandClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -143,17 +155,25 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
               <span className={styles.notificationBadge}></span>
             </div>
             <div className={styles.avatarWrapper}>
-              {/* User Avatar */}
-              <div className={styles.avatar}>
-                <Image
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxQyuoJy24OtlcuuE18Xhpit8IXf_xDRQpX3dx01dzTehxnyuDF4lumwB99P2DOy7zXYdexkWrZAGWRfzEEj1-6N8EdltEfk4MOd5pss7-gX9n0EuWACL6TOerF9NMb1Q-F7M3samfBQg8_Ox2jGw_Xu33jluGouYC019tLzjlrhHI0eMSh8b0BbHpvvFgH2tzO2x9pu9TzI8ksonuLFUHlb-cIT-PHUR91JWJcz5bx_Y8CwJQcQeY"
-                  alt="User Avatar"
-                  fill
-                  sizes="40px"
-                  className={styles.avatarImage}
-                />
+              <div 
+                className={styles.avatar} 
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center', 
+                  background: 'var(--color-primary-container, #e0e7ff)', 
+                  color: 'var(--color-primary, #6366f1)', 
+                  fontWeight: 700, 
+                  fontSize: '0.9rem',
+                  borderRadius: '50%',
+                  width: '40px',
+                  height: '40px'
+                }}
+              >
+                {getInitials()}
               </div>
             </div>
+
           </div>
         </header>
 

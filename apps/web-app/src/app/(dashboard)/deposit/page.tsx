@@ -59,8 +59,8 @@ export default function DepositPage() {
         setWalletAddress(addrRes.address);
 
         // Get deposit records
-        const historyRes = await api.get<{ deposits: DepositRecord[] }>('/deposit/history');
-        setDepositHistory(historyRes.deposits);
+        const historyRes = await api.get<DepositRecord[]>('/deposit/history');
+        setDepositHistory(historyRes);
       } catch (err: any) {
         console.error('Failed to retrieve deposit info', err);
         setErrorMsg('Failed to load deposit configuration or history. Please reload the page.');
@@ -135,8 +135,8 @@ export default function DepositPage() {
       setProofFile(null);
 
       // Refresh history logs
-      const historyRes = await api.get<{ deposits: DepositRecord[] }>('/deposit/history');
-      setDepositHistory(historyRes.deposits);
+      const historyRes = await api.get<DepositRecord[]>('/deposit/history');
+      setDepositHistory(historyRes);
     } catch (err: any) {
       setErrorMsg(err.message || 'Deposit submission failed. Please try again.');
     } finally {
