@@ -12,8 +12,10 @@ import {
   EyeOff,
   AlertCircle,
   ArrowRight,
+  Loader2
 } from 'lucide-react';
 import { getCookie, setCookie } from '@investment-platform/shared-utils';
+import { api } from '../../lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,76 +23,38 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  // Security & Rate Limiting States
-  // NOTE: Client-side rate-limiting and lockout is purely for UX convenience.
-  // In production, rate-limiting must be enforced server-side (e.g. NestJS throttler/Redis).
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [lockoutTimeLeft, setLockoutTimeLeft] = useState(0);
 
   useEffect(() => {
-    // Check if user is already authenticated
+    // Check if admin is locally flagged as active
     const session = getCookie('admin_session');
     if (session === 'active') {
       router.replace('/dashboard');
     }
   }, [router]);
 
-  // Lockout countdown timer
-  useEffect(() => {
-    if (lockoutTimeLeft <= 0) return;
-
-    const interval = setInterval(() => {
-      setLockoutTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setFailedAttempts(0); // Reset attempts after lockout expires
-          setErrorMessage('');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [lockoutTimeLeft]);
-
   const handleTogglePassword = () => {
     setShowPassword(!showPassword);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
+    setErrorMessage('');
 
-    if (lockoutTimeLeft > 0) {
-      setErrorMessage(`Too many failed attempts. Try again in ${lockoutTimeLeft}s.`);
-      return;
-    }
-
-    // Sanitize input
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanPassword = password.trim();
-
-    // Secure validation against admin credentials
-    // Admin Credential: admin@fundnest.com / adminPassword123
-    // NOTE: Production authentication must be performed on the backend using hashed passwords
-    // and session tokens issued in secure, httpOnly, SameSite=Strict cookies.
-    if (cleanEmail === 'admin@fundnest.com' && cleanPassword === 'adminPassword123') {
-      setErrorMessage('');
-      setFailedAttempts(0);
-      setCookie('admin_session', 'active');
+    try {
+      await api.post('/auth/login', {
+        email: email.trim().toLowerCase(),
+        password: password.trim(),
+      });
+      
+      // Set a local non-httpOnly cookie for frontend routing reference
+      setCookie('admin_session', 'active', 7);
       router.replace('/dashboard');
-    } else {
-      const newAttempts = failedAttempts + 1;
-      setFailedAttempts(newAttempts);
-
-      if (newAttempts >= 5) {
-        setLockoutTimeLeft(60); // 60-second lockout
-        setErrorMessage('Account locked out for 60 seconds due to too many failed attempts.');
-      } else {
-        setErrorMessage(`Invalid email or password. Attempt ${newAttempts} of 5.`);
-      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Invalid administrative credentials.');
+      setIsLoading(false);
     }
   };
 
@@ -108,7 +72,7 @@ export default function LoginPage() {
       {/* Error Alert Box */}
       {errorMessage && (
         <div className={styles.errorBanner}>
-          <AlertCircle size={18} />
+          <AlertCircle size={18} style={{ flexShrink: 0 }} />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -126,10 +90,10 @@ export default function LoginPage() {
               className={styles.input}
               id="email"
               type="email"
-              placeholder="admin@fundnest.com"
+              placeholder="admin@investment-platform.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              disabled={lockoutTimeLeft > 0}
+              disabled={isLoading}
               required
             />
           </div>
@@ -149,14 +113,14 @@ export default function LoginPage() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              disabled={lockoutTimeLeft > 0}
+              disabled={isLoading}
               required
             />
             <button
               className={styles.toggleBtn}
               onClick={handleTogglePassword}
               type="button"
-              disabled={lockoutTimeLeft > 0}
+              disabled={isLoading}
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
@@ -164,13 +128,18 @@ export default function LoginPage() {
         </div>
 
         {/* Submit Button */}
-        <button
-          type="submit"
-          className={styles.submitBtn}
-          disabled={lockoutTimeLeft > 0}
-        >
-          <span>{lockoutTimeLeft > 0 ? `Locked (${lockoutTimeLeft}s)` : 'Log In'}</span>
-          <ArrowRight size={18} className={styles.arrowIcon} />
+        <button type="submit" className={styles.submitBtn} disabled={isLoading} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          {isLoading ? (
+            <>
+              <span>Verifying Session...</span>
+              <Loader2 size={18} className="animate-spin" />
+            </>
+          ) : (
+            <>
+              <span>Access Control</span>
+              <ArrowRight size={18} className={styles.arrowIcon} />
+            </>
+          )}
         </button>
       </form>
     </AuthLayout>

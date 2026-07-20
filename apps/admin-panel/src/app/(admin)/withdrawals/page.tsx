@@ -1,564 +1,290 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Download,
   RefreshCw,
   Search,
-  Calendar,
-  ChevronDown,
-  SlidersHorizontal,
-  Copy,
-  MoreVertical,
   X,
-  Wallet,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  Copy,
 } from 'lucide-react';
+import { api } from '@/lib/api';
+import { formatUSDT } from '@investment-platform/shared-utils';
 
 interface WithdrawalRow {
-  investorName: string;
-  investorId: string;
-  amount: string;
-  currency: string;
+  id: string;
+  userId: string;
+  requestedAmount: string;
+  processingFee: string;
+  netAmount: string;
   walletAddress: string;
-  network: string;
-  timeRelative: string;
-  timeAbsolute: string;
-  status: 'Pending' | 'Approved' | 'Rejected';
-  withdrawalId: string;
-  availableBalance: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
+  createdAt: string;
+  user: { fullName: string; email: string };
 }
 
 export default function WithdrawalsPage() {
-  const initialWithdrawals: WithdrawalRow[] = [
-    {
-      investorName: 'John Smith',
-      investorId: 'FN89234',
-      amount: '$2,500.00',
-      currency: 'USDT',
-      walletAddress: 'TQ8H25812984183d7e1',
-      network: 'TRC20',
-      timeRelative: '2 mins ago',
-      timeAbsolute: 'May 24, 2025 10:24 AM',
-      status: 'Pending',
-      withdrawalId: 'WID28941',
-      availableBalance: '$45,200.00',
-    },
-    {
-      investorName: 'Mike Johnson',
-      investorId: 'FN75321',
-      amount: '$1,200.00',
-      currency: 'USDT',
-      walletAddress: 'TH8ka5812984183e9f0',
-      network: 'TRC20',
-      timeRelative: '15 mins ago',
-      timeAbsolute: 'May 24, 2025 10:11 AM',
-      status: 'Pending',
-      withdrawalId: 'WID28942',
-      availableBalance: '$12,400.00',
-    },
-    {
-      investorName: 'Sarah Williams',
-      investorId: 'FN66211',
-      amount: '$3,000.00',
-      currency: 'USDT',
-      walletAddress: 'TY8ka5812984183a8b2',
-      network: 'TRC20',
-      timeRelative: '30 mins ago',
-      timeAbsolute: 'May 24, 2025 09:45 AM',
-      status: 'Approved',
-      withdrawalId: 'WID28943',
-      availableBalance: '$88,100.00',
-    },
-    {
-      investorName: 'Emily Davis',
-      investorId: 'FN73333',
-      amount: '$4,500.00',
-      currency: 'USDT',
-      walletAddress: 'TL8ka5812984183f9c4',
-      network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:12 AM',
-      status: 'Rejected',
-      withdrawalId: 'WID28944',
-      availableBalance: '$5,200.00',
-    },
-    {
-      investorName: 'David Brown',
-      investorId: 'FN88221',
-      amount: '$1,500.00',
-      currency: 'USDT',
-      walletAddress: 'TM8ka5812984183d2d1',
-      network: 'TRC20',
-      timeRelative: '2 hours ago',
-      timeAbsolute: 'May 24, 2025 08:21 AM',
-      status: 'Pending',
-      withdrawalId: 'WID28945',
-      availableBalance: '$24,800.00',
-    },
-  ];
+  const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>(initialWithdrawals);
-  const [selectedStatus, setSelectedStatus] = useState<string>('All Status');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  // Action state
+  const [actioningId, setActioningId] = useState<string | null>(null);
+  const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // Modal State
-  const [activeModalWithdrawal, setActiveModalWithdrawal] = useState<WithdrawalRow | null>(null);
-
-  // Filter calculations
-  const filteredWithdrawals = withdrawals.filter((w) => {
-    let matchesStatus = true;
-    if (selectedStatus === 'Pending') {
-      matchesStatus = w.status === 'Pending';
-    } else if (selectedStatus === 'Approved') {
-      matchesStatus = w.status === 'Approved';
-    } else if (selectedStatus === 'Rejected') {
-      matchesStatus = w.status === 'Rejected';
+  const fetchWithdrawals = async () => {
+    setIsLoading(true);
+    try {
+      const data = await api.get<WithdrawalRow[]>('/withdrawals');
+      setWithdrawals(data);
+    } catch (err) {
+      console.error('Failed to load withdrawals', err);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    const matchesSearch =
-      w.investorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.investorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.walletAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.withdrawalId.toLowerCase().includes(searchQuery.toLowerCase());
+  useEffect(() => { fetchWithdrawals(); }, []);
 
-    return matchesStatus && matchesSearch;
+  const filtered = withdrawals.filter(wit => {
+    const matchesSearch = searchQuery === '' ||
+      wit.user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      wit.user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      wit.walletAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      wit.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = filterStatus === 'ALL' || wit.status === filterStatus;
+    return matchesSearch && matchesStatus;
   });
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      const allIds = filteredWithdrawals.map((w) => w.withdrawalId);
-      setSelectedRows(new Set(allIds));
-    } else {
-      setSelectedRows(new Set());
+  const handleApprove = async (withdrawalId: string) => {
+    setActioningId(withdrawalId);
+    setActionType('approve');
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.put(`/withdrawals/${withdrawalId}/approve`);
+      setSuccessMsg('Withdrawal approved and processing initiated.');
+      await fetchWithdrawals();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Withdrawal approval failed.');
+    } finally {
+      setActioningId(null);
+      setActionType(null);
     }
   };
 
-  const handleSelectRow = (withdrawalId: string, checked: boolean) => {
-    const updated = new Set(selectedRows);
-    if (checked) {
-      updated.add(withdrawalId);
-    } else {
-      updated.delete(withdrawalId);
+  const handleRejectConfirm = async (withdrawalId: string) => {
+    if (!rejectReason.trim()) {
+      setErrorMsg('Please provide a rejection reason.');
+      return;
     }
-    setSelectedRows(updated);
-  };
-
-  const handleModalApprove = () => {
-    if (activeModalWithdrawal) {
-      setWithdrawals((prev) =>
-        prev.map((w) =>
-          w.withdrawalId === activeModalWithdrawal.withdrawalId ? { ...w, status: 'Approved' } : w
-        )
-      );
-      setActiveModalWithdrawal(null);
-      alert('Withdrawal approved successfully.');
-    }
-  };
-
-  const handleModalReject = () => {
-    if (activeModalWithdrawal) {
-      setWithdrawals((prev) =>
-        prev.map((w) =>
-          w.withdrawalId === activeModalWithdrawal.withdrawalId ? { ...w, status: 'Rejected' } : w
-        )
-      );
-      setActiveModalWithdrawal(null);
-      alert('Withdrawal rejected successfully.');
+    setActioningId(withdrawalId);
+    setActionType('reject');
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.put(`/withdrawals/${withdrawalId}/reject`, { reason: rejectReason });
+      setSuccessMsg('Withdrawal rejected — funds automatically refunded to user balance.');
+      setRejectReason('');
+      await fetchWithdrawals();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Withdrawal rejection failed.');
+    } finally {
+      setActioningId(null);
+      setActionType(null);
     }
   };
 
-  const isAllSelected =
-    filteredWithdrawals.length > 0 && filteredWithdrawals.every((w) => selectedRows.has(w.withdrawalId));
+  const handleCopyAddress = (address: string, id: string) => {
+    navigator.clipboard.writeText(address);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const initials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
     <div className="content-container">
       {/* Page Header */}
       <section className="welcome-header">
         <div>
-          <h1 className="welcome-title">Withdrawal Pipeline</h1>
-          <p className="welcome-desc">Authorize payouts, check compliance limits, and monitor transaction network routing.</p>
+          <h1 className="welcome-title">Withdrawal Management</h1>
+          <p className="welcome-desc">Review withdrawal requests and authorize USDT payouts to investor wallets. Rejected requests are automatically refunded.</p>
         </div>
-        <div className="header-buttons">
-          <button className="btn-secondary">
-            <Download size={14} className="btn-icon" />
-            <span>Export CSV</span>
-          </button>
-          <button className="btn-secondary" onClick={() => setWithdrawals(initialWithdrawals)}>
-            <RefreshCw size={14} className="btn-icon" />
-            <span>Refresh</span>
-          </button>
-        </div>
+        <button
+          onClick={fetchWithdrawals}
+          disabled={isLoading}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'white', cursor: 'pointer', fontSize: '0.875rem' }}
+        >
+          <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
+          Refresh
+        </button>
       </section>
 
-      {/* Operational Summary */}
-      <section className="operational-summary-grid">
-        {/* Card 1: Pending Withdrawals */}
-        <div className="summary-card pending-summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Pending Withdrawals</span>
-          </div>
-          <div className="summary-value">
-            {withdrawals.filter((w) => w.status === 'Pending').length}
-          </div>
-          <div className="summary-footer text-warning">
-            <span>$24,850.00</span>
-            <span className="summary-meta">requires authorization</span>
-          </div>
+      {/* Alerts */}
+      {successMsg && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#ecfdf5', border: '1px solid #d1fae5', color: '#059669', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem' }}>
+          <CheckCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{successMsg}</span>
+          <button onClick={() => setSuccessMsg('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#059669' }}><X size={16} /></button>
         </div>
-
-        {/* Card 2: Today's Withdrawals */}
-        <div className="summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Withdrawal Today</span>
-          </div>
-          <div className="summary-value">$8,450.00</div>
-          <div className="summary-footer">
-            <span className="footer-count">6 payouts processed</span>
-          </div>
+      )}
+      {errorMsg && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#fef2f2', border: '1px solid #fee2e2', color: '#dc2626', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem' }}>
+          <XCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{errorMsg}</span>
+          <button onClick={() => setErrorMsg('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626' }}><X size={16} /></button>
         </div>
+      )}
 
-        {/* Card 3: Today's Withdrawal Volume */}
-        <div className="summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Today&apos;s Withdrawal Volume</span>
+      {/* Filters & Search */}
+      <div className="card" style={{ padding: '16px 24px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '220px', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '8px 14px', background: 'var(--bg-secondary)' }}>
+            <Search size={16} style={{ color: 'var(--text-secondary)' }} />
+            <input
+              type="text"
+              placeholder="Search by name, email, or wallet address..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.875rem', width: '100%' }}
+            />
           </div>
-          <div className="summary-value">$8,450.00</div>
-          <div className="summary-footer">
-            <span className="footer-count">6 payouts processed</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Search & Filters Container */}
-      <section className="filters-container">
-        <div className="filter-search-box">
-          <Search size={15} className="search-icon-small" />
-          <input
-            type="text"
-            placeholder="Search by user ID, name, wallet address or withdrawal ID..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-group">
-          {['All Status', 'Pending', 'Approved', 'Rejected'].map((status) => (
+          {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map(status => (
             <button
               key={status}
-              onClick={() => setSelectedStatus(status)}
-              className={`filter-pill ${selectedStatus === status ? 'active' : ''}`}
+              onClick={() => setFilterStatus(status)}
+              style={{
+                padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-color)',
+                background: filterStatus === status ? 'var(--primary-accent)' : 'white',
+                color: filterStatus === status ? 'white' : 'var(--text-secondary)',
+                cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600,
+              }}
             >
-              {status !== 'All Status' && (
-                <span
-                  className={`dot ${
-                    status === 'Pending'
-                      ? 'dot-warning'
-                      : status === 'Approved'
-                      ? 'dot-success'
-                      : 'dot-danger'
-                  }`}
-                ></span>
-              )}
               {status}
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="filter-dropdown-group">
-          <div className="dropdown-trigger">
-            <Calendar size={14} className="filter-icon" />
-            <span>Last 7 Days</span>
-            <ChevronDown size={14} className="chevron-down-icon" />
+      {/* Withdrawals Table */}
+      <div className="card">
+        {isLoading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)' }}>
+            <Loader2 size={22} className="animate-spin" />
+            <span>Loading withdrawals...</span>
           </div>
-
-          <button className="btn-filter-trigger">
-            <SlidersHorizontal size={14} className="filter-icon" />
-            <span>Filters</span>
-          </button>
-        </div>
-      </section>
-
-      {/* Withdrawal Queue Table */}
-      <section className="card table-card">
-        <div className="table-responsive">
-          <table className="data-table deposit-table">
-            <thead>
-              <tr>
-                <th style={{ width: '40px' }} className="th-checkbox">
-                  <input
-                    type="checkbox"
-                    className="custom-checkbox select-all"
-                    checked={isAllSelected}
-                    onChange={handleSelectAll}
-                  />
-                </th>
-                <th>Investor</th>
-                <th>Withdrawal Amount</th>
-                <th>Destination Wallet</th>
-                <th>Requested</th>
-                <th>Status</th>
-                <th style={{ width: '140px' }} className="text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredWithdrawals.map((w) => (
-                <tr
-                  key={w.withdrawalId}
-                  className="row-hoverable"
-                  onClick={() => setActiveModalWithdrawal(w)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      className="custom-checkbox"
-                      checked={selectedRows.has(w.withdrawalId)}
-                      onChange={(e) => handleSelectRow(w.withdrawalId, e.target.checked)}
-                    />
-                  </td>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">
-                        {w.investorName
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')}
-                      </span>
-                      <div>
-                        <div className="user-name">{w.investorName}</div>
-                        <div className="user-id">ID: {w.investorId}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">{w.amount}</div>
-                      <div className="amount-meta">{w.currency}</div>
-                    </div>
-                  </td>
-                  <td>
-                    <div
-                      className="table-wallet-copy-container"
-                      onClick={(e) => e.stopPropagation()}
-                      style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                    >
-                      <span className="code-value">{w.walletAddress.substring(0, 10)}...</span>
-                      <button
-                        className="btn-copy-mini"
-                        onClick={() => {
-                          navigator.clipboard.writeText(w.walletAddress);
-                          alert('Address copied to clipboard!');
-                        }}
-                        style={{ border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                      >
-                        <Copy size={12} className="copy-icon" style={{ color: 'var(--text-light)' }} />
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-time">
-                      <div className="time-relative">{w.timeRelative}</div>
-                      <div className="time-absolute">{w.timeAbsolute}</div>
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      className={`status-badge ${
-                        w.status === 'Pending'
-                          ? 'status-pending'
-                          : w.status === 'Approved'
-                          ? 'status-approved'
-                          : 'status-rejected'
-                      }`}
-                    >
-                      {w.status}
-                    </span>
-                  </td>
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <div className="action-cell">
-                      <button
-                        className="btn-approve"
-                        onClick={() => setActiveModalWithdrawal(w)}
-                      >
-                        Authorize
-                      </button>
-                      <button className="btn-more-options">
-                        <MoreVertical size={16} className="dots-icon" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredWithdrawals.length === 0 && (
+        ) : filtered.length === 0 ? (
+          <p style={{ textAlign: 'center', padding: '40px', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No withdrawal requests match current filter.</p>
+        ) : (
+          <div className="table-responsive">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                    No withdrawals matching current filters.
-                  </td>
+                  <th>Investor</th>
+                  <th>Requested</th>
+                  <th>Fee (12%)</th>
+                  <th>Net Payout</th>
+                  <th>Destination Wallet</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Table Pagination Footer */}
-        <footer className="table-footer">
-          <span className="pagination-count">
-            Showing 1 to {filteredWithdrawals.length} of {filteredWithdrawals.length} results
-          </span>
-          <div className="pagination-controls">
-            <button className="btn-page-nav" disabled>
-              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(90deg)' }} />
-            </button>
-            <button className="btn-page active">1</button>
-            <button className="btn-page" disabled>2</button>
-            <button className="btn-page" disabled>3</button>
-            <span className="pagination-ellipsis">...</span>
-            <button className="btn-page" disabled>248</button>
-            <button className="btn-page-nav" disabled>
-              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(-90deg)' }} />
-            </button>
+              </thead>
+              <tbody>
+                {filtered.map(wit => {
+                  const isPending = wit.status === 'PENDING';
+                  const isActioning = actioningId === wit.id;
+                  return (
+                    <tr key={wit.id}>
+                      <td>
+                        <div className="table-user">
+                          <span className="user-avatar">{initials(wit.user.fullName)}</span>
+                          <div>
+                            <div className="user-name">{wit.user.fullName}</div>
+                            <div className="user-id">{wit.user.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="table-amount">
+                          <div className="amount-val">{formatUSDT(wit.requestedAmount)}</div>
+                          <div className="amount-meta"><span className="currency-dot dot-usdt"></span>USDT</div>
+                        </div>
+                      </td>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{formatUSDT(wit.processingFee)}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--primary-accent)', fontSize: '0.9rem' }}>{formatUSDT(wit.netAmount)}</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <code style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                            {wit.walletAddress.slice(0, 8)}...{wit.walletAddress.slice(-6)}
+                          </code>
+                          <button
+                            onClick={() => handleCopyAddress(wit.walletAddress, wit.id)}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: '2px' }}
+                            title="Copy wallet address"
+                          >
+                            <Copy size={12} style={{ color: copiedId === wit.id ? '#059669' : undefined }} />
+                          </button>
+                        </div>
+                      </td>
+                      <td className="text-muted">{new Date(wit.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <span className={`status-badge status-${wit.status.toLowerCase()}`}>{wit.status}</span>
+                        {wit.rejectionReason && (
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={wit.rejectionReason}>
+                            {wit.rejectionReason}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {isPending ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '180px' }}>
+                            <button
+                              onClick={() => handleApprove(wit.id)}
+                              disabled={isActioning}
+                              style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#059669', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                            >
+                              {isActioning && actionType === 'approve' ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
+                              Approve & Pay
+                            </button>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <input
+                                type="text"
+                                placeholder="Rejection reason"
+                                onChange={e => setRejectReason(e.target.value)}
+                                style={{ flex: 1, padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--border-color)', fontSize: '0.75rem', outline: 'none' }}
+                              />
+                              <button
+                                onClick={() => handleRejectConfirm(wit.id)}
+                                disabled={isActioning}
+                                style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 10px', borderRadius: '6px', border: 'none', background: '#dc2626', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600, whiteSpace: 'nowrap' }}
+                              >
+                                {isActioning && actionType === 'reject' ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={12} />}
+                                Reject
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <div className="pagination-selector">
-            <select className="select-page-size" defaultValue="10 / page" disabled>
-              <option>10 / page</option>
-              <option>20 / page</option>
-              <option>50 / page</option>
-            </select>
-          </div>
-        </footer>
-      </section>
-
-      {/* Withdrawal Details Modal */}
-      {activeModalWithdrawal && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setActiveModalWithdrawal(null);
-            }
-          }}
-          style={{ display: 'flex' }}
-        >
-          <div className="modal-card">
-            <div className="modal-header">
-              <div>
-                <h3 className="modal-title">Withdrawal Authorization</h3>
-                <p className="modal-subtitle">Review compliance details and release payout.</p>
-              </div>
-              <button
-                className="btn-modal-close"
-                onClick={() => setActiveModalWithdrawal(null)}
-              >
-                <X size={18} className="close-icon" />
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <div className="modal-info-grid">
-                <div className="modal-info-col">
-                  <h4 className="info-group-title">Investor Details</h4>
-                  <div className="info-item">
-                    <span className="info-label">Name</span>
-                    <span className="info-value">{activeModalWithdrawal.investorName}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">User ID</span>
-                    <span className="info-value">ID: {activeModalWithdrawal.investorId}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Available Balance</span>
-                    <span className="info-value text-success text-bold">
-                      {activeModalWithdrawal.availableBalance} USDT
-                    </span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">KYC Compliance</span>
-                    <span className="info-value text-bold text-success">Verified</span>
-                  </div>
-                </div>
-
-                <div className="modal-info-col">
-                  <h4 className="info-group-title">Payout Specifications</h4>
-                  <div className="info-item">
-                    <span className="info-label">Requested Payout</span>
-                    <span className="info-value text-bold">
-                      {activeModalWithdrawal.amount} {activeModalWithdrawal.currency}
-                    </span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Network Protocol</span>
-                    <span className="info-value">{activeModalWithdrawal.network}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Requested At</span>
-                    <span className="info-value">{activeModalWithdrawal.timeAbsolute}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Withdrawal ID</span>
-                    <span className="info-value code-value">{activeModalWithdrawal.withdrawalId}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Full Wallet Address Section */}
-              <div className="receipt-preview-section">
-                <h4 className="info-group-title">Destination Wallet Address</h4>
-                <div
-                  className="receipt-placeholder"
-                  style={{
-                    backgroundColor: '#fafafa',
-                    border: '1px solid #e2e8f0',
-                    padding: '10px 16px',
-                    borderRadius: '6px',
-                  }}
-                >
-                  <Wallet size={18} className="doc-icon" style={{ color: '#64748b' }} />
-                  <div className="doc-meta" style={{ marginLeft: '10px' }}>
-                    <div
-                      style={{
-                        fontFamily: 'monospace',
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                        color: '#0f172a',
-                        wordBreak: 'break-all',
-                      }}
-                    >
-                      {activeModalWithdrawal.walletAddress}
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '1px' }}>
-                      Tether USD ({activeModalWithdrawal.network} Network)
-                    </div>
-                  </div>
-                  <button
-                    className="btn-secondary"
-                    onClick={() => {
-                      navigator.clipboard.writeText(activeModalWithdrawal.walletAddress);
-                      alert('Address copied!');
-                    }}
-                  >
-                    <span>Copy</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="notes-section">
-                <h4 className="info-group-title">Admin Review Notes</h4>
-                <textarea className="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-modal-reject" onClick={handleModalReject}>
-                Reject Payout
-              </button>
-              <button className="btn-modal-approve" onClick={handleModalApprove}>
-                Authorize Payout
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

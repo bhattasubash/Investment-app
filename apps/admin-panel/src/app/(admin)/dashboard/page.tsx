@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Calendar,
@@ -9,10 +9,88 @@ import {
   Plus,
   Minus,
   ChevronRight,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
+import { api } from '@/lib/api';
+import { formatUSDT } from '@investment-platform/shared-utils';
+
+interface DepositRow {
+  id: string;
+  amount: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+  transactionReference: string | null;
+  user: { fullName: string; email: string };
+}
+
+interface WithdrawalRow {
+  id: string;
+  requestedAmount: string;
+  netAmount: string;
+  walletAddress: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+  user: { fullName: string; email: string };
+}
+
+interface UserRow {
+  id: string;
+  fullName: string;
+  email: string;
+  accountStatus: string;
+  createdAt: string;
+}
 
 export default function DashboardPage() {
   const router = useRouter();
+
+  const [deposits, setDeposits] = useState<DepositRow[]>([]);
+  const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([]);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [lastRefreshed, setLastRefreshed] = useState(new Date());
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [deps, withs, usrs] = await Promise.all([
+        api.get<DepositRow[]>('/deposits'),
+        api.get<WithdrawalRow[]>('/withdrawals'),
+        api.get<UserRow[]>('/users'),
+      ]);
+      setDeposits(deps);
+      setWithdrawals(withs);
+      setUsers(usrs);
+      setLastRefreshed(new Date());
+    } catch (err) {
+      console.error('Failed to load dashboard data', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // Computed KPI metrics
+  const pendingDeposits = deposits.filter(d => d.status === 'PENDING');
+  const pendingWithdrawals = withdrawals.filter(w => w.status === 'PENDING');
+  
+  const totalDepositedApproved = deposits
+    .filter(d => d.status === 'APPROVED')
+    .reduce((sum, d) => sum + parseFloat(d.amount), 0);
+
+  const totalWithdrawn = withdrawals
+    .filter(w => w.status === 'APPROVED')
+    .reduce((sum, w) => sum + parseFloat(w.requestedAmount), 0);
+
+  // Last 5 items for quick preview tables
+  const recentDeposits = deposits.slice(0, 5);
+  const recentWithdrawals = withdrawals.slice(0, 5);
+
+  const initials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
     <div className="content-container">
@@ -22,479 +100,288 @@ export default function DashboardPage() {
           <h1 className="welcome-title">System Operations</h1>
           <p className="welcome-desc">Real-time overview of deposit approvals, withdrawal pipelines, and system metrics.</p>
         </div>
-        <div className="date-picker">
-          <Calendar size={15} className="date-icon" />
-          <span>May 24, 2025</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="date-picker">
+            <Calendar size={15} className="date-icon" />
+            <span>{lastRefreshed.toLocaleDateString()}</span>
+          </div>
+          <button
+            onClick={fetchData}
+            disabled={isLoading}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'white', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--text-secondary)' }}
+          >
+            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
         </div>
       </section>
 
-      {/* Top Metrics Cards Grid */}
-      <section className="metrics-grid">
-        {/* Metric 1: Total Users */}
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Total Users</span>
-          </div>
-          <div className="metric-value">12,482</div>
-          <div className="metric-footer text-success">
-            <ArrowUpRight size={14} className="trend-icon" />
-            <span>18.6%</span>
-            <span className="trend-meta">vs last 30d</span>
-          </div>
+      {isLoading ? (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '60px', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)' }}>
+          <Loader2 size={24} className="animate-spin" />
+          <span>Loading operational metrics...</span>
         </div>
-
-        {/* Metric 2: Total Deposits */}
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Total Deposits</span>
-          </div>
-          <div className="metric-value">$42.1M</div>
-          <div className="metric-footer text-success">
-            <ArrowUpRight size={14} className="trend-icon" />
-            <span>22.5%</span>
-            <span className="trend-meta">vs last 30d</span>
-          </div>
-        </div>
-
-        {/* Metric 3: Total Withdrawals */}
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Total Withdrawals</span>
-          </div>
-          <div className="metric-value">$8.4M</div>
-          <div className="metric-footer text-success">
-            <ArrowUpRight size={14} className="trend-icon" />
-            <span>9.7%</span>
-            <span className="trend-meta">vs last 30d</span>
-          </div>
-        </div>
-
-        {/* Metric 4: Company Profit */}
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Company Profit</span>
-          </div>
-          <div className="metric-value">$1.24M</div>
-          <div className="metric-footer text-success">
-            <ArrowUpRight size={14} className="trend-icon" />
-            <span>16.3%</span>
-            <span className="trend-meta">vs last 30d</span>
-          </div>
-        </div>
-
-        {/* Metric 5: Pending Deposits */}
-        <div
-          className="metric-card pending-action-card"
-          onClick={() => router.push('/deposits')}
-          style={{ cursor: 'pointer' }}
-        >
-          <div className="metric-header">
-            <span className="metric-label">Pending Deposits</span>
-          </div>
-          <div className="metric-value">12</div>
-          <div className="metric-footer text-warning">
-            <span>Requires approval</span>
-          </div>
-        </div>
-
-        {/* Metric 6: Pending Withdrawals */}
-        <div
-          className="metric-card pending-action-card"
-          onClick={() => router.push('/withdrawals')}
-          style={{ cursor: 'pointer' }}
-        >
-          <div className="metric-header">
-            <span className="metric-label">Pending Withdrawals</span>
-          </div>
-          <div className="metric-value">36</div>
-          <div className="metric-footer text-warning">
-            <span>Requires approval</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Two Column Section: Today's Activity & Pending Actions */}
-      <div className="dashboard-grid">
-        {/* Today's Activity Dashboard Card */}
-        <section className="card today-activity-card">
-          <div className="card-header">
-            <h2 className="card-title">Today&apos;s Activity</h2>
-          </div>
-          <div className="activity-metrics">
-            <div className="activity-metric">
-              <span className="activity-label">Deposit Today</span>
-              <span className="activity-value">$124,500</span>
-              <span className="activity-trend text-success">+12.5%</span>
-            </div>
-            <div className="activity-metric">
-              <span className="activity-label">Withdrawal Today</span>
-              <span className="activity-value">$32,000</span>
-              <span className="activity-trend text-danger">-4.3%</span>
-            </div>
-            <div className="activity-metric">
-              <span className="activity-label">New Users Today</span>
-              <span className="activity-value">142</span>
-              <span className="activity-trend text-success">+8.1%</span>
-            </div>
-            <div className="activity-metric">
-              <span className="activity-label">Referral Bonus</span>
-              <span className="activity-value">$4,250</span>
-              <span className="status-pill status-stable">Stable</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Pending Actions Quick List */}
-        <section className="card pending-actions-card">
-          <div className="card-header">
-            <h2 className="card-title">Pending Actions</h2>
-          </div>
-          <div className="actions-list">
-            <div className="action-item" onClick={() => router.push('/deposits')}>
-              <div className="action-info">
-                <span className="action-icon-wrap deposit-bg">
-                  <Plus size={16} className="action-icon" style={{ color: 'var(--primary-accent)' }} />
-                </span>
-                <div>
-                  <div className="action-name">Pending Deposits</div>
-                  <div className="action-desc">Requires compliance review</div>
-                </div>
+      ) : (
+        <>
+          {/* Top Metrics Cards Grid */}
+          <section className="metrics-grid">
+            {/* Metric 1: Total Users */}
+            <div className="metric-card">
+              <div className="metric-header">
+                <span className="metric-label">Total Users</span>
               </div>
-              <div className="action-count-wrap">
-                <span className="action-count">12</span>
-                <ChevronRight size={16} className="arrow-right-icon" />
+              <div className="metric-value">{users.length.toLocaleString()}</div>
+              <div className="metric-footer text-success">
+                <ArrowUpRight size={14} className="trend-icon" />
+                <span>{users.filter(u => u.accountStatus === 'ACTIVE').length} active</span>
               </div>
             </div>
 
-            <div className="action-item" onClick={() => router.push('/withdrawals')}>
-              <div className="action-info">
-                <span className="action-icon-wrap withdrawal-bg">
-                  <Minus size={16} className="action-icon" style={{ color: 'var(--danger)' }} />
-                </span>
-                <div>
-                  <div className="action-name">Pending Withdrawals</div>
-                  <div className="action-desc">Awaiting payout authorization</div>
-                </div>
+            {/* Metric 2: Total Deposits Approved */}
+            <div className="metric-card">
+              <div className="metric-header">
+                <span className="metric-label">Total Deposits (Approved)</span>
               </div>
-              <div className="action-count-wrap">
-                <span className="action-count">36</span>
-                <ChevronRight size={16} className="arrow-right-icon" />
+              <div className="metric-value">${totalDepositedApproved.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-footer text-success">
+                <ArrowUpRight size={14} className="trend-icon" />
+                <span>{deposits.filter(d => d.status === 'APPROVED').length} verified deposits</span>
               </div>
             </div>
-          </div>
-        </section>
-      </div>
 
-      {/* Trend Sparkline Charts Section */}
-      <section className="charts-row">
-        {/* Chart 1: Deposits */}
-        <div className="card chart-card">
-          <div className="chart-header">
-            <div>
-              <span className="chart-label">Deposits (Last 7 Days)</span>
-              <div className="chart-value">$5.72M</div>
+            {/* Metric 3: Total Withdrawals Approved */}
+            <div className="metric-card">
+              <div className="metric-header">
+                <span className="metric-label">Total Withdrawals (Approved)</span>
+              </div>
+              <div className="metric-value">${totalWithdrawn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-footer text-success">
+                <ArrowUpRight size={14} className="trend-icon" />
+                <span>{withdrawals.filter(w => w.status === 'APPROVED').length} processed</span>
+              </div>
             </div>
-            <span className="chart-trend text-success">
-              <ArrowUpRight size={14} className="trend-icon" />
-              18.2%
-            </span>
-          </div>
-          <div className="chart-visual">
-            <svg viewBox="0 0 300 100" className="sparkline-svg">
-              <defs>
-                <linearGradient id="gradient-blue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="rgba(67, 56, 202, 0.1)" />
-                  <stop offset="100%" stopColor="rgba(67, 56, 202, 0)" />
-                </linearGradient>
-              </defs>
-              <path d="M 0 80 Q 50 65 100 70 T 200 45 T 300 20 L 300 100 L 0 100 Z" fill="url(#gradient-blue)"/>
-              <path d="M 0 80 Q 50 65 100 70 T 200 45 T 300 20" fill="none" stroke="#4338ca" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </div>
-          <div className="chart-footer">
-            <span>May 18</span>
-            <span>May 21</span>
-            <span>May 24</span>
-          </div>
-        </div>
 
-        {/* Chart 2: Withdrawals */}
-        <div className="card chart-card">
-          <div className="chart-header">
-            <div>
-              <span className="chart-label">Withdrawals (Last 7 Days)</span>
-              <div className="chart-value">$1.12M</div>
+            {/* Metric 4: Net Platform AUM */}
+            <div className="metric-card">
+              <div className="metric-header">
+                <span className="metric-label">Net Platform AUM</span>
+              </div>
+              <div className="metric-value">${(totalDepositedApproved - totalWithdrawn).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-footer text-success">
+                <ArrowUpRight size={14} className="trend-icon" />
+                <span>Assets Under Management</span>
+              </div>
             </div>
-            <span className="chart-trend text-danger">
-              <ArrowDownRight size={14} className="trend-icon-down" />
-              6.4%
-            </span>
-          </div>
-          <div className="chart-visual">
-            <svg viewBox="0 0 300 100" className="sparkline-svg">
-              <defs>
-                <linearGradient id="gradient-red" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="rgba(220, 38, 38, 0.1)" />
-                  <stop offset="100%" stopColor="rgba(220, 38, 38, 0)" />
-                </linearGradient>
-              </defs>
-              <path d="M 0 40 Q 50 35 100 75 T 200 55 T 300 70 L 300 100 L 0 100 Z" fill="url(#gradient-red)"/>
-              <path d="M 0 40 Q 50 35 100 75 T 200 55 T 300 70" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </div>
-          <div className="chart-footer">
-            <span>May 18</span>
-            <span>May 21</span>
-            <span>May 24</span>
-          </div>
-        </div>
 
-        {/* Chart 3: User Growth */}
-        <div className="card chart-card">
-          <div className="chart-header">
-            <div>
-              <span className="chart-label">New Users (Last 7 Days)</span>
-              <div className="chart-value">980</div>
-            </div>
-            <span className="chart-trend text-success">
-              <ArrowUpRight size={14} className="trend-icon" />
-              14.8%
-            </span>
-          </div>
-          <div className="chart-visual">
-            <svg viewBox="0 0 300 100" className="sparkline-svg">
-              <defs>
-                <linearGradient id="gradient-green" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="rgba(5, 150, 105, 0.1)" />
-                  <stop offset="100%" stopColor="rgba(5, 150, 105, 0)" />
-                </linearGradient>
-              </defs>
-              <path d="M 0 85 Q 50 70 100 80 T 200 50 T 300 30 L 300 100 L 0 100 Z" fill="url(#gradient-green)"/>
-              <path d="M 0 85 Q 50 70 100 80 T 200 50 T 300 30" fill="none" stroke="#059669" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </div>
-          <div className="chart-footer">
-            <span>May 18</span>
-            <span>May 21</span>
-            <span>May 24</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Two Column Section: Recent Tables */}
-      <div className="dashboard-grid tables-row">
-        {/* Latest Deposits Table */}
-        <section className="card table-card">
-          <div className="card-header table-header-flex">
-            <h2 className="card-title">Latest Deposits</h2>
-            <span
+            {/* Metric 5: Pending Deposits */}
+            <div
+              className="metric-card pending-action-card"
               onClick={() => router.push('/deposits')}
-              className="view-all-link"
               style={{ cursor: 'pointer' }}
             >
-              View All
-            </span>
-          </div>
-          <div className="table-responsive">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Amount</th>
-                  <th>Method</th>
-                  <th>Time</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="row-hoverable" onClick={() => router.push('/deposits')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">JS</span>
-                      <div>
-                        <div className="user-name">John Smith</div>
-                        <div className="user-id">ID: FN89234</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$2,500.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-trc"></span>
-                        TRC20
-                      </div>
-                    </div>
-                  </td>
-                  <td>TRC20</td>
-                  <td className="text-muted">2 mins ago</td>
-                  <td>
-                    <span className="status-badge status-pending">Pending</span>
-                  </td>
-                </tr>
+              <div className="metric-header">
+                <span className="metric-label">Pending Deposits</span>
+              </div>
+              <div className="metric-value">{pendingDeposits.length}</div>
+              <div className="metric-footer text-warning">
+                <span>{pendingDeposits.length > 0 ? 'Requires approval' : 'All clear'}</span>
+              </div>
+            </div>
 
-                <tr className="row-hoverable" onClick={() => router.push('/deposits')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">MJ</span>
-                      <div>
-                        <div className="user-name">Mike Johnson</div>
-                        <div className="user-id">ID: FN75321</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$1,200.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-usdt"></span>
-                        USDT
-                      </div>
-                    </div>
-                  </td>
-                  <td>USDT</td>
-                  <td className="text-muted">15 mins ago</td>
-                  <td>
-                    <span className="status-badge status-pending">Pending</span>
-                  </td>
-                </tr>
-
-                <tr className="row-hoverable" onClick={() => router.push('/deposits')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">SW</span>
-                      <div>
-                        <div className="user-name">Sarah Williams</div>
-                        <div className="user-id">ID: FN66211</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$3,000.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-usdt"></span>
-                        USDT
-                      </div>
-                    </div>
-                  </td>
-                  <td>USDT</td>
-                  <td className="text-muted">30 mins ago</td>
-                  <td>
-                    <span className="status-badge status-approved">Approved</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* Latest Withdrawals Table */}
-        <section className="card table-card">
-          <div className="card-header table-header-flex">
-            <h2 className="card-title">Latest Withdrawals</h2>
-            <span
+            {/* Metric 6: Pending Withdrawals */}
+            <div
+              className="metric-card pending-action-card"
               onClick={() => router.push('/withdrawals')}
-              className="view-all-link"
               style={{ cursor: 'pointer' }}
             >
-              View All
-            </span>
-          </div>
-          <div className="table-responsive">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Amount</th>
-                  <th>Method</th>
-                  <th>Time</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="row-hoverable" onClick={() => router.push('/withdrawals')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">DB</span>
-                      <div>
-                        <div className="user-name">David Brown</div>
-                        <div className="user-id">ID: FN88221</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$1,500.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-usdt"></span>
-                        USDT
-                      </div>
-                    </div>
-                  </td>
-                  <td>USDT</td>
-                  <td className="text-muted">5 mins ago</td>
-                  <td>
-                    <span className="status-badge status-pending">Pending</span>
-                  </td>
-                </tr>
+              <div className="metric-header">
+                <span className="metric-label">Pending Withdrawals</span>
+              </div>
+              <div className="metric-value">{pendingWithdrawals.length}</div>
+              <div className="metric-footer text-warning">
+                <span>{pendingWithdrawals.length > 0 ? 'Requires approval' : 'All clear'}</span>
+              </div>
+            </div>
+          </section>
 
-                <tr className="row-hoverable" onClick={() => router.push('/withdrawals')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">ED</span>
-                      <div>
-                        <div className="user-name">Emily Davis</div>
-                        <div className="user-id">ID: FN77333</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$800.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-usdt"></span>
-                        USDT
-                      </div>
-                    </div>
-                  </td>
-                  <td>USDT</td>
-                  <td className="text-muted">18 mins ago</td>
-                  <td>
-                    <span className="status-badge status-pending">Pending</span>
-                  </td>
-                </tr>
+          {/* Two Column Section: Today's Activity & Pending Actions */}
+          <div className="dashboard-grid">
+            {/* Today's Activity Dashboard Card */}
+            <section className="card today-activity-card">
+              <div className="card-header">
+                <h2 className="card-title">Platform Snapshot</h2>
+              </div>
+              <div className="activity-metrics">
+                <div className="activity-metric">
+                  <span className="activity-label">Total Registered Users</span>
+                  <span className="activity-value">{users.length}</span>
+                  <span className="activity-trend text-success">{users.filter(u => u.accountStatus === 'ACTIVE').length} active</span>
+                </div>
+                <div className="activity-metric">
+                  <span className="activity-label">All-Time Deposit Requests</span>
+                  <span className="activity-value">{deposits.length}</span>
+                  <span className="activity-trend text-success">{deposits.filter(d => d.status === 'APPROVED').length} approved</span>
+                </div>
+                <div className="activity-metric">
+                  <span className="activity-label">All-Time Withdrawal Requests</span>
+                  <span className="activity-value">{withdrawals.length}</span>
+                  <span className="activity-trend text-danger">{withdrawals.filter(w => w.status === 'REJECTED').length} rejected</span>
+                </div>
+                <div className="activity-metric">
+                  <span className="activity-label">Suspended Accounts</span>
+                  <span className="activity-value">{users.filter(u => u.accountStatus === 'SUSPENDED').length}</span>
+                  <span className="status-pill status-stable">Review</span>
+                </div>
+              </div>
+            </section>
 
-                <tr className="row-hoverable" onClick={() => router.push('/withdrawals')} style={{ cursor: 'pointer' }}>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">AT</span>
-                      <div>
-                        <div className="user-name">Alex Thompson</div>
-                        <div className="user-id">ID: FN44122</div>
-                      </div>
+            {/* Pending Actions Quick List */}
+            <section className="card pending-actions-card">
+              <div className="card-header">
+                <h2 className="card-title">Pending Actions</h2>
+              </div>
+              <div className="actions-list">
+                <div className="action-item" onClick={() => router.push('/deposits')}>
+                  <div className="action-info">
+                    <span className="action-icon-wrap deposit-bg">
+                      <Plus size={16} className="action-icon" style={{ color: 'var(--primary-accent)' }} />
+                    </span>
+                    <div>
+                      <div className="action-name">Pending Deposits</div>
+                      <div className="action-desc">Requires compliance review</div>
                     </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">$2,200.00</div>
-                      <div className="amount-meta">
-                        <span className="currency-dot dot-usdt"></span>
-                        USDT
-                      </div>
+                  </div>
+                  <div className="action-count-wrap">
+                    <span className="action-count">{pendingDeposits.length}</span>
+                    <ChevronRight size={16} className="arrow-right-icon" />
+                  </div>
+                </div>
+
+                <div className="action-item" onClick={() => router.push('/withdrawals')}>
+                  <div className="action-info">
+                    <span className="action-icon-wrap withdrawal-bg">
+                      <Minus size={16} className="action-icon" style={{ color: 'var(--danger)' }} />
+                    </span>
+                    <div>
+                      <div className="action-name">Pending Withdrawals</div>
+                      <div className="action-desc">Awaiting payout authorization</div>
                     </div>
-                  </td>
-                  <td>USDT</td>
-                  <td className="text-muted">45 mins ago</td>
-                  <td>
-                    <span className="status-badge status-approved">Approved</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </div>
+                  <div className="action-count-wrap">
+                    <span className="action-count">{pendingWithdrawals.length}</span>
+                    <ChevronRight size={16} className="arrow-right-icon" />
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
+
+          {/* Two Column Section: Recent Tables */}
+          <div className="dashboard-grid tables-row">
+            {/* Latest Deposits Table */}
+            <section className="card table-card">
+              <div className="card-header table-header-flex">
+                <h2 className="card-title">Latest Deposit Requests</h2>
+                <span onClick={() => router.push('/deposits')} className="view-all-link" style={{ cursor: 'pointer' }}>
+                  View All
+                </span>
+              </div>
+              <div className="table-responsive">
+                {recentDeposits.length === 0 ? (
+                  <p style={{ textAlign: 'center', padding: '20px', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>No deposit requests found.</p>
+                ) : (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentDeposits.map(dep => (
+                        <tr key={dep.id} className="row-hoverable" onClick={() => router.push('/deposits')} style={{ cursor: 'pointer' }}>
+                          <td>
+                            <div className="table-user">
+                              <span className="user-avatar">{initials(dep.user.fullName)}</span>
+                              <div>
+                                <div className="user-name">{dep.user.fullName}</div>
+                                <div className="user-id">{dep.user.email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="table-amount">
+                              <div className="amount-val">{formatUSDT(dep.amount)}</div>
+                              <div className="amount-meta"><span className="currency-dot dot-trc"></span>TRC20</div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`status-badge status-${dep.status.toLowerCase()}`}>{dep.status}</span>
+                          </td>
+                          <td className="text-muted">{new Date(dep.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+
+            {/* Latest Withdrawals Table */}
+            <section className="card table-card">
+              <div className="card-header table-header-flex">
+                <h2 className="card-title">Latest Withdrawal Requests</h2>
+                <span onClick={() => router.push('/withdrawals')} className="view-all-link" style={{ cursor: 'pointer' }}>
+                  View All
+                </span>
+              </div>
+              <div className="table-responsive">
+                {recentWithdrawals.length === 0 ? (
+                  <p style={{ textAlign: 'center', padding: '20px', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>No withdrawal requests found.</p>
+                ) : (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentWithdrawals.map(wit => (
+                        <tr key={wit.id} className="row-hoverable" onClick={() => router.push('/withdrawals')} style={{ cursor: 'pointer' }}>
+                          <td>
+                            <div className="table-user">
+                              <span className="user-avatar">{initials(wit.user.fullName)}</span>
+                              <div>
+                                <div className="user-name">{wit.user.fullName}</div>
+                                <div className="user-id">{wit.user.email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="table-amount">
+                              <div className="amount-val">{formatUSDT(wit.requestedAmount)}</div>
+                              <div className="amount-meta"><span className="currency-dot dot-usdt"></span>USDT</div>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`status-badge status-${wit.status.toLowerCase()}`}>{wit.status}</span>
+                          </td>
+                          <td className="text-muted">{new Date(wit.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }

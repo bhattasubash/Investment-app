@@ -9,21 +9,37 @@ import {
   Loader2, 
   Send, 
   Lock, 
-  ShieldCheck 
+  ShieldCheck,
+  AlertCircle
 } from 'lucide-react';
+import { api } from '../../../lib/api';
+import { forgotPasswordSchema } from '@investment-platform/shared-validators';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSending(true);
+    setErrorMsg('');
 
-    // Simulate API call
-    setTimeout(() => {
+    // Input validation
+    const parsed = forgotPasswordSchema.safeParse({ email });
+    if (!parsed.success) {
+      setErrorMsg(parsed.error.errors[0].message);
+      setIsSending(false);
+      return;
+    }
+
+    try {
+      await api.post('/auth/forgot-password', { email });
       window.location.href = `/forgot-password/success?email=${encodeURIComponent(email)}`;
-    }, 1200);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to send reset link. Try again.');
+      setIsSending(false);
+    }
   };
 
   const handleBackToLogin = () => {
@@ -52,6 +68,13 @@ export default function ForgotPasswordPage() {
               Enter the email linked to your account and we&apos;ll send you a reset link.
             </p>
           </div>
+
+          {errorMsg && (
+            <div className={styles.errorBanner}>
+              <AlertCircle size={18} style={{ flexShrink: 0 }} />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           {/* Form */}
           <form className={styles.form} onSubmit={handleSubmit}>

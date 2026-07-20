@@ -8,7 +8,8 @@ services:
       POSTGRES_USER: app_user
       POSTGRES_PASSWORD: ${DB_PASSWORD:-dev_password_123}
     ports:
-      - "5432:5432"
+      # Map host port 5433 to container port 5432 to avoid conflicts with native host Postgres
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,27 +17,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  pgbouncer:
-    image: bitnami/pgbouncer:latest
-    container_name: inv_pgbouncer
-    restart: unless-stopped
-    environment:
-      POSTGRESQL_HOST: postgres
-      POSTGRESQL_PORT: 5432
-      POSTGRESQL_DATABASE: investment_platform
-      POSTGRESQL_USERNAME: app_user
-      POSTGRESQL_PASSWORD: ${DB_PASSWORD:-dev_password_123}
-      PGBOUNCER_POOL_MODE: transaction
-      PGBOUNCER_MAX_CLIENT_CONN: 1000
-      PGBOUNCER_DEFAULT_POOL_SIZE: 25
-      PGBOUNCER_MIN_POOL_SIZE: 5
-      PGBOUNCER_RESERVE_POOL_SIZE: 5
-    ports:
-      - "6432:6432"
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   redis:
     image: redis:7-alpine
@@ -49,7 +29,8 @@ services:
       --maxmemory-policy allkeys-lru
       --appendonly yes
     ports:
-      - "6379:6379"
+      # Map host port 6380 to container port 6379 to avoid conflicts with existing running Redis
+      - "6380:6379"
     volumes:
       - redis_data:/data
     healthcheck:

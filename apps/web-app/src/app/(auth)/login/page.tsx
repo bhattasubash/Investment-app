@@ -10,28 +10,43 @@ import {
   Eye, 
   EyeOff, 
   ArrowRight, 
-  Loader2 
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
+import { loginSchema } from '@investment-platform/shared-validators';
 
 export default function LoginPage() {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleTogglePassword = () => {
     setShowPassword(!showPassword);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate login API validation checkpoint (1.2s delay)
-    setTimeout(() => {
+    setErrorMsg('');
+
+    // Input validation
+    const parsed = loginSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setErrorMsg(parsed.error.errors[0].message);
       setIsLoading(false);
-      window.location.href = '/dashboard';
-    }, 1200);
+      return;
+    }
+    
+    try {
+      await login(email, password);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Login failed. Please verify credentials.');
+      setIsLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -52,6 +67,13 @@ export default function LoginPage() {
         <h2 className={styles.title}>Log in to your account</h2>
         <p className={styles.subtitle}>Access your portfolio anytime, anywhere.</p>
       </div>
+
+      {errorMsg && (
+        <div className={styles.errorBanner}>
+          <AlertCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{errorMsg}</span>
+        </div>
+      )}
 
       {/* Login Form */}
       <form className={styles.form} onSubmit={handleSubmit}>

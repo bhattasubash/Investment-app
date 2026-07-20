@@ -8,6 +8,7 @@ export interface User {
   accountStatus: AccountStatus;
   currentRank: number;
   kycStatus: KycStatus;
+  totpEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 }

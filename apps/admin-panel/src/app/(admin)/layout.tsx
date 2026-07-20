@@ -14,9 +14,10 @@ import {
   X,
   Bell,
   Search,
+  ShieldCheck
 } from 'lucide-react';
-
 import { getCookie, eraseCookie } from '@investment-platform/shared-utils';
+import { api } from '@/lib/api';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -29,11 +30,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (session !== 'active') {
       router.replace('/login');
     } else {
-      // Defer state update to next frame to satisfy set-state-in-effect ESLint rules
       setTimeout(() => {
         setIsAuthenticated(true);
       }, 0);
     }
+  }, [router]);
+
+  // Intercept 401 Unauthorized API failures to log user out instantly
+  useEffect(() => {
+    const handleUnauthorized = (e: Event) => {
+      eraseCookie('admin_session');
+      router.replace('/login');
+    };
+    window.addEventListener('unauthorized-api-call', handleUnauthorized);
+    return () => window.removeEventListener('unauthorized-api-call', handleUnauthorized);
   }, [router]);
 
   // Close mobile sidebar on route change
@@ -43,10 +53,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }, 0);
   }, [pathname]);
 
-  const handleLogout = (e: React.MouseEvent) => {
+  const handleLogout = async (e: React.MouseEvent) => {
     e.preventDefault();
-    eraseCookie('admin_session');
-    router.replace('/login');
+    try {
+      await api.post('/auth/logout');
+    } catch (err) {
+      console.warn('Backend administrative logout ignored or failed', err);
+    } finally {
+      eraseCookie('admin_session');
+      router.replace('/login');
+    }
   };
 
   const navItems = [
@@ -75,12 +91,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       href: '/referrals',
       icon: <Share2 className="nav-icon" />,
     },
+    {
+      name: 'Audit Logs',
+      href: '/audit',
+      icon: <ShieldCheck className="nav-icon" />,
+    },
   ];
 
   if (isAuthenticated === null) {
     return (
       <div style={{ display: 'flex', width: '100vw', height: '100vh', backgroundColor: '#f8fafc', alignItems: 'center', justifyContent: 'center', fontFamily: 'sans-serif', color: '#64748b' }}>
-        <span>Verifying credentials...</span>
+        <span>Verifying administrative session...</span>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { DashboardLayout } from '../../../components/layout/DashboardLayout';
 import { SYSTEM_CONFIG } from '../../../config/system.config';
@@ -11,13 +11,40 @@ import {
   Coins, 
   PlusCircle, 
   ArrowUpRight,
-  Lock
+  Lock,
+  Loader2
 } from 'lucide-react';
 import { formatUSDT } from '@investment-platform/shared-utils';
+import { api } from '../../../lib/api';
+
+interface DashboardMetrics {
+  walletBalance: string;
+  totalDeposited: string;
+  totalWithdrawn: string;
+  compoundedGrowth: string;
+  pendingReferralEarnings: string;
+  totalReferralEarned: string;
+  lockDaysRemaining: number;
+}
 
 export default function DashboardPage() {
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
-  const [lockDaysRemaining] = useState(84);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        const data = await api.get<{ summary: DashboardMetrics }>('/user/dashboard');
+        setMetrics(data.summary);
+      } catch (error) {
+        console.error('Failed to load dashboard metrics', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchMetrics();
+  }, []);
 
   const handleToggleBalance = () => {
     setIsBalanceVisible(!isBalanceVisible);
@@ -88,6 +115,16 @@ export default function DashboardPage() {
     },
   ];
 
+  if (isLoading) {
+    return (
+      <DashboardLayout title="Dashboard">
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+          <Loader2 size={36} className="animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout title="Dashboard">
       <div className={styles.container}>
@@ -101,7 +138,7 @@ export default function DashboardPage() {
                   <p className={styles.balanceLabel}>My Wallet Balance</p>
                   <div className={styles.balanceRow}>
                     <h2 className={styles.balanceText}>
-                      {isBalanceVisible ? formatUSDT('12540.00') : '••••••••'}
+                      {isBalanceVisible ? formatUSDT(metrics?.walletBalance || '0.00') : '••••••••'}
                     </h2>
                     <button className={styles.visibilityBtn} onClick={handleToggleBalance}>
                       {isBalanceVisible ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -112,21 +149,21 @@ export default function DashboardPage() {
               </div>
 
               <div className={styles.referralSection}>
-                <p className={styles.referralLabel}>Referral Balance</p>
+                <p className={styles.referralLabel}>Referral Balance (Pending / Settled)</p>
                 <h3 className={styles.referralText}>
-                  {isBalanceVisible ? formatUSDT('1240.00') : '••••••••'}
+                  {isBalanceVisible ? `${formatUSDT(metrics?.pendingReferralEarnings || '0')} / ${formatUSDT(metrics?.totalReferralEarned || '0')}` : '••••••••'}
                 </h3>
               </div>
 
               <div className={styles.profitSection}>
-                <p className={styles.profitLabel}>Daily Profit Balance</p>
+                <p className={styles.profitLabel}>Daily Compounded Growth</p>
                 <h3 className={styles.profitText}>
-                  {isBalanceVisible ? formatUSDT('124.00') : '••••••••'}
+                  {isBalanceVisible ? formatUSDT(metrics?.compoundedGrowth || '0.00') : '••••••••'}
                 </h3>
               </div>
 
               {/* LOCK PERIOD COUNTDOWN DISPLAY */}
-              {lockDaysRemaining > 0 && (
+              {metrics && metrics.lockDaysRemaining > 0 && (
                 <div style={{
                   marginTop: '24px',
                   padding: '14px 16px',
@@ -157,7 +194,7 @@ export default function DashboardPage() {
                       Withdrawal Lock Period ({SYSTEM_CONFIG.withdrawalLockDays} Days)
                     </p>
                     <p style={{ margin: '2px 0 0', fontSize: '0.9rem', fontWeight: 700 }}>
-                      {lockDaysRemaining} Days Remaining until Release
+                      {metrics.lockDaysRemaining} Days Remaining until Release
                     </p>
                   </div>
                 </div>
@@ -198,8 +235,8 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <p className={asset.assetSymbol}>{asset.name}</p>
-                      <p className={asset.assetPair}>{asset.pair}</p>
+                      <p className={styles.assetSymbol}>{asset.name}</p>
+                      <p className={styles.assetPair}>{asset.pair}</p>
                     </div>
                   </div>
                   <div className={styles.priceCol}>

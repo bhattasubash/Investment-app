@@ -1,0 +1,341 @@
+// ─────────────────────────────────────────────────────────
+// Investment Platform — Prisma Schema
+// PostgreSQL via PgBouncer (transaction pooling)
+// ─────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum DepositStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  COMPOUNDING
+  REFERRAL_SETTLEMENT
+  MANUAL_ADJUSTMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  FAILED
+}
+
+enum ReferralStatus {
+  PENDING
+  SETTLED
+}
+
+enum NotificationType {
+  ACCOUNT
+  DEPOSIT
+  WITHDRAWAL
+  REFERRAL
+  INVESTMENT
+  SECURITY
+  ANNOUNCEMENT
+  SYSTEM
+}
+
+enum DeliveryChannel {
+  PUSH
+  EMAIL
+  BOTH
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum AdminStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AuditResult {
+  SUCCESS
+  FAILURE
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+/// Stores user authentication, identity, and 2FA information.
+/// KYC is out of scope for V1 — no KYC model or status field exists.
+model User {
+  id            String        @id @default(uuid()) @db.Uuid
+  fullName      String        @db.VarChar(100)
+  email         String        @unique @db.VarChar(255)
+  phone         String        @db.VarChar(20)
+  passwordHash  String        @db.VarChar(255)
+  referralCode  String        @unique @db.VarChar(20)
+  referredBy    String?       @db.Uuid
+  accountStatus AccountStatus @default(ACTIVE)
+  currentRank   Int           @default(1)
+
+  // ── 2FA (TOTP / Google Authenticator) ──
+  // totpSecret is AES-256-GCM encrypted at the application layer using
+  // TOTP_ENCRYPTION_KEY from environment. Never stored in plaintext.
+  totpSecret    String?       @db.Text
+  totpEnabled   Boolean       @default(false)
+  // JSON array of bcrypt-hashed one-time recovery codes, issued at 2FA setup.
+  // Each code is single-use; once consumed it is removed from the array.
+  recoveryCodes String?       @db.Text
+
+  createdAt     DateTime      @default(now()) @db.Timestamptz
+  updatedAt     DateTime      @updatedAt @db.Timestamptz
+
+  // ── Relations ──
+  referrer          User?              @relation("UserReferrals", fields: [referredBy], references: [id], onDelete: SetNull)
+  referredUsers     User[]             @relation("UserReferrals")
+  wallet            Wallet?
+  deposits          Deposit[]
+  withdrawals       Withdrawal[]
+  transactions      Transaction[]
+  referralsMade     Referral[]         @relation("ReferrerReferrals")
+  referralsReceived Referral[]         @relation("ReferredReferrals")
+  notifications     Notification[]
+  compoundings      DailyCompounding[]
+
+  @@index([referredBy])
+  @@index([accountStatus])
+  @@index([createdAt])
+  @@map("users")
+}
+
+/// Single wallet per user. All financial amounts use Decimal(20,8) for precision.
+/// WARNING: A CHECK constraint ("currentBalance" >= 0) is enforced at the database level
+/// via custom SQL migration (see migration 20260719162455_init). Do NOT run `prisma db push`
+/// as it will silently drop this DB-level check constraint. Always use `migrate dev`/`deploy`.
+model Wallet {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @unique @db.Uuid
+  currentBalance      Decimal   @default(0) @db.Decimal(20, 8)
+  totalDeposited      Decimal   @default(0) @db.Decimal(20, 8)
+  totalWithdrawn      Decimal   @default(0) @db.Decimal(20, 8)
+  totalReferralEarned Decimal   @default(0) @db.Decimal(20, 8)
+  pendingReferral     Decimal   @default(0) @db.Decimal(20, 8)
+  lastCompoundDate    DateTime? @db.Timestamptz
+  createdAt           DateTime  @default(now()) @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+/// Investment deposit requests requiring admin approval.
+model Deposit {
+  id                   String        @id @default(uuid()) @db.Uuid
+  userId               String        @db.Uuid
+  amount               Decimal       @db.Decimal(20, 8)
+  transactionReference String?       @db.VarChar(255)
+  txid                 String?       @unique @db.VarChar(128)
+  proofUrl             String?       @db.Text
+  status               DepositStatus @default(PENDING)
+  approvedBy           String?       @db.Uuid
+  approvalDate         DateTime?     @db.Timestamptz
+  rejectionReason      String?       @db.Text
+  createdAt            DateTime      @default(now()) @db.Timestamptz
+
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approver AdminUser? @relation("DepositApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("deposits")
+}
+
+/// Withdrawal requests with TOTP verification, 12% fee, 90-day lock, $3K daily limit.
+/// Creation flow (check balance + reserve amount) MUST run inside a Prisma $transaction
+/// with row-level locking to prevent concurrent over-withdrawal.
+model Withdrawal {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @db.Uuid
+  requestedAmount Decimal          @db.Decimal(20, 8)
+  processingFee   Decimal          @db.Decimal(20, 8)
+  netAmount       Decimal          @db.Decimal(20, 8)
+  walletAddress   String           @db.VarChar(50)
+  status          WithdrawalStatus @default(PENDING)
+  totpVerified    Boolean          @default(false)
+  approvedBy      String?          @db.Uuid
+  approvalDate    DateTime?        @db.Timestamptz
+  rejectionReason String?          @db.Text
+  createdAt       DateTime         @default(now()) @db.Timestamptz
+
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approver AdminUser? @relation("WithdrawalApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("withdrawals")
+}
+
+/// Immutable financial ledger. Records are never updated or deleted.
+model Transaction {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @db.Uuid
+  type            TransactionType
+  amount          Decimal           @db.Decimal(20, 8)
+  balanceBefore   Decimal           @db.Decimal(20, 8)
+  balanceAfter    Decimal           @db.Decimal(20, 8)
+  status          TransactionStatus @default(COMPLETED)
+  description     String?           @db.Text
+  referenceNumber String?           @db.VarChar(100)
+  createdAt       DateTime          @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@index([referenceNumber])
+  @@map("transactions")
+}
+
+/// Daily 1% compound interest execution records.
+/// Unique constraint on (userId, executionDate) prevents double-compounding.
+model DailyCompounding {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  previousBalance Decimal  @db.Decimal(20, 8)
+  growthRate      Decimal  @db.Decimal(10, 8) // e.g. 0.01000000 for 1%
+  interestAmount  Decimal  @db.Decimal(20, 8)
+  newBalance      Decimal  @db.Decimal(20, 8)
+  executionDate   DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, executionDate])
+  @@index([executionDate])
+  @@map("daily_compoundings")
+}
+
+/// Referral commission records. Created when a referred user's deposit is approved.
+/// Settlement: on the 5th of every month, PENDING referrals are batched, credited
+/// to the referrer's wallet, and marked SETTLED — all inside a single $transaction.
+model Referral {
+  id               String         @id @default(uuid()) @db.Uuid
+  referrerUserId   String         @db.Uuid
+  referredUserId   String         @db.Uuid
+  investmentAmount Decimal        @db.Decimal(20, 8)
+  commissionAmount Decimal        @db.Decimal(20, 8)
+  status           ReferralStatus @default(PENDING)
+  settlementDate   DateTime?      @db.Timestamptz
+  createdAt        DateTime       @default(now()) @db.Timestamptz
+
+  referrer User @relation("ReferrerReferrals", fields: [referrerUserId], references: [id], onDelete: Cascade)
+  referred User @relation("ReferredReferrals", fields: [referredUserId], references: [id], onDelete: Cascade)
+
+  @@index([referrerUserId])
+  @@index([referredUserId])
+  @@index([status])
+  @@index([settlementDate])
+  @@map("referrals")
+}
+
+/// User notifications triggered by system events.
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(255)
+  message   String           @db.Text
+  channel   DeliveryChannel  @default(BOTH)
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+/// Administrator accounts with RBAC roles.
+model AdminUser {
+  id           String      @id @default(uuid()) @db.Uuid
+  name         String      @db.VarChar(100)
+  email        String      @unique @db.VarChar(255)
+  passwordHash String      @db.VarChar(255)
+  role         AdminRole   @default(ADMIN)
+  status       AdminStatus @default(ACTIVE)
+  lastLogin    DateTime?   @db.Timestamptz
+  createdAt    DateTime    @default(now()) @db.Timestamptz
+
+  auditLogs           AuditLog[]
+  approvedDeposits    Deposit[]    @relation("DepositApprover")
+  approvedWithdrawals Withdrawal[] @relation("WithdrawalApprover")
+
+  @@index([role])
+  @@map("admin_users")
+}
+
+/// Immutable security and activity audit log. Records are never updated or deleted.
+/// Immutability is enforced at the application layer (service rejects update/delete).
+model AuditLog {
+  id          String      @id @default(uuid()) @db.Uuid
+  eventType   String      @db.VarChar(100)
+  userId      String?     @db.Uuid
+  adminId     String?     @db.Uuid
+  description String      @db.Text
+  ipAddress   String?     @db.VarChar(45) // IPv6-compatible
+  device      String?     @db.Text
+  result      AuditResult @default(SUCCESS)
+  remarks     String?     @db.Text
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([eventType])
+  @@index([userId])
+  @@index([adminId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+/// Configurable business parameters (compounding rate, lock period, fees, etc.).
+/// Table is created and seeded with defaults but NOT yet wired to business logic —
+/// services currently use hardcoded values from env/config. Admin read/write
+/// endpoints will be connected in a future phase.
+model SystemSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(100)
+  value       String   @db.Text
+  description String?  @db.Text
+  updatedAt   DateTime @updatedAt @db.Timestamptz
+
+  @@map("system_settings")
+}

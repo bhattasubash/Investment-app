@@ -1,0 +1,87 @@
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  message: string;
+  data?: T;
+  errorCode?: string;
+}
+
+export class ApiError extends Error {
+  errorCode?: string;
+  constructor(message: string, errorCode?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.errorCode = errorCode;
+  }
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  // Ensure the route hits /api/admin/...
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const route = cleanEndpoint.startsWith('/admin') ? cleanEndpoint : `/admin${cleanEndpoint}`;
+  const url = `${BASE_URL}${route}`;
+
+  const headers = new Headers(options.headers);
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const config: RequestInit = {
+    ...options,
+    headers,
+    credentials: 'include', // Share JWT cookies
+  };
+
+  try {
+    const response = await fetch(url, config);
+    const contentType = response.headers.get('content-type');
+    let result: ApiResponse;
+
+    if (contentType && contentType.includes('application/json')) {
+      result = await response.json();
+    } else {
+      const text = await response.text();
+      result = {
+        success: response.ok,
+        message: text || response.statusText,
+      };
+    }
+
+    if (!response.ok || !result.success) {
+      if (response.status === 401 && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('unauthorized-api-call'));
+      }
+      throw new ApiError(result.message || 'Administrative API processing failure', result.errorCode);
+    }
+
+    return result.data as T;
+  } catch (error: any) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    throw new ApiError(error.message || 'Administrative service network connection error.');
+  }
+}
+
+export const api = {
+  get: <T>(endpoint: string, options?: RequestInit) => 
+    request<T>(endpoint, { ...options, method: 'GET' }),
+    
+  post: <T>(endpoint: string, body?: any, options?: RequestInit) => 
+    request<T>(endpoint, { 
+      ...options, 
+      method: 'POST', 
+      body: body instanceof FormData ? body : JSON.stringify(body) 
+    }),
+    
+  put: <T>(endpoint: string, body?: any, options?: RequestInit) => 
+    request<T>(endpoint, { 
+      ...options, 
+      method: 'PUT', 
+      body: body instanceof FormData ? body : JSON.stringify(body) 
+    }),
+    
+  delete: <T>(endpoint: string, options?: RequestInit) => 
+    request<T>(endpoint, { ...options, method: 'DELETE' }),
+};

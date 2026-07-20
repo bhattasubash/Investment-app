@@ -1,514 +1,305 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Download,
   RefreshCw,
   Search,
-  Calendar,
-  ChevronDown,
-  SlidersHorizontal,
-  MoreVertical,
   X,
   FileText,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  Eye,
 } from 'lucide-react';
+import { api } from '@/lib/api';
+import { formatUSDT } from '@investment-platform/shared-utils';
 
 interface DepositRow {
-  investorName: string;
-  investorId: string;
+  id: string;
+  userId: string;
   amount: string;
-  currency: string;
-  network: string;
-  timeRelative: string;
-  timeAbsolute: string;
-  status: 'Pending' | 'Approved' | 'Rejected';
-  txHash: string;
-  sponsor: string;
+  transactionReference: string | null;
+  txid: string | null;
+  proofUrl: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
+  createdAt: string;
+  user: { fullName: string; email: string };
 }
 
 export default function DepositsPage() {
-  const initialDeposits: DepositRow[] = [
-    {
-      investorName: 'John Smith',
-      investorId: 'FN89234',
-      amount: '$2,500.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '2 mins ago',
-      timeAbsolute: 'May 24, 2025 10:24 AM',
-      status: 'Pending',
-      txHash: '0x74a...83f12',
-      sponsor: 'Sarah Connor',
-    },
-    {
-      investorName: 'Mike Johnson',
-      investorId: 'FN75321',
-      amount: '$1,200.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '15 mins ago',
-      timeAbsolute: 'May 24, 2025 10:11 AM',
-      status: 'Pending',
-      txHash: '0x18e...29c42',
-      sponsor: 'None',
-    },
-    {
-      investorName: 'Sarah Williams',
-      investorId: 'FN66211',
-      amount: '$3,000.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '30 mins ago',
-      timeAbsolute: 'May 24, 2025 09:45 AM',
-      status: 'Approved',
-      txHash: '0x94f...64d21',
-      sponsor: 'Sarah Connor',
-    },
-    {
-      investorName: 'Emily Davis',
-      investorId: 'FN73333',
-      amount: '$4,500.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '1 hour ago',
-      timeAbsolute: 'May 24, 2025 09:12 AM',
-      status: 'Rejected',
-      txHash: '0x53d...22a45',
-      sponsor: 'Sarah Connor',
-    },
-    {
-      investorName: 'David Brown',
-      investorId: 'FN88221',
-      amount: '$1,500.00',
-      currency: 'USDT',
-      network: 'TRC20',
-      timeRelative: '2 hours ago',
-      timeAbsolute: 'May 24, 2025 08:21 AM',
-      status: 'Pending',
-      txHash: '0x12a...74f32',
-      sponsor: 'None',
-    },
-  ];
+  const [deposits, setDeposits] = useState<DepositRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
 
-  const [deposits, setDeposits] = useState<DepositRow[]>(initialDeposits);
-  const [selectedStatus, setSelectedStatus] = useState<string>('All Status');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+  // Action state
+  const [actioningId, setActioningId] = useState<string | null>(null);
+  const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // Modal State
-  const [activeModalDeposit, setActiveModalDeposit] = useState<DepositRow | null>(null);
-
-  // Filter calculations
-  const filteredDeposits = deposits.filter((d) => {
-    let matchesStatus = true;
-    if (selectedStatus === 'Pending') {
-      matchesStatus = d.status === 'Pending';
-    } else if (selectedStatus === 'Approved') {
-      matchesStatus = d.status === 'Approved';
-    } else if (selectedStatus === 'Rejected') {
-      matchesStatus = d.status === 'Rejected';
+  const fetchDeposits = async () => {
+    setIsLoading(true);
+    try {
+      const data = await api.get<DepositRow[]>('/deposits');
+      setDeposits(data);
+    } catch (err) {
+      console.error('Failed to load deposits', err);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    const matchesSearch =
-      d.investorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.investorId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.txHash.toLowerCase().includes(searchQuery.toLowerCase());
+  useEffect(() => { fetchDeposits(); }, []);
 
-    return matchesStatus && matchesSearch;
+  const filtered = deposits.filter(dep => {
+    const matchesSearch = searchQuery === '' ||
+      dep.user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      dep.user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (dep.transactionReference && dep.transactionReference.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      dep.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = filterStatus === 'ALL' || dep.status === filterStatus;
+    return matchesSearch && matchesStatus;
   });
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      const allIds = filteredDeposits.map((d) => d.investorId);
-      setSelectedRows(new Set(allIds));
-    } else {
-      setSelectedRows(new Set());
+  const handleApprove = async (depositId: string) => {
+    setActioningId(depositId);
+    setActionType('approve');
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.put(`/deposits/${depositId}/approve`);
+      setSuccessMsg('Deposit approved and balance credited successfully.');
+      await fetchDeposits();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Deposit approval failed.');
+    } finally {
+      setActioningId(null);
+      setActionType(null);
     }
   };
 
-  const handleSelectRow = (investorId: string, checked: boolean) => {
-    const updated = new Set(selectedRows);
-    if (checked) {
-      updated.add(investorId);
-    } else {
-      updated.delete(investorId);
+  const handleRejectConfirm = async (depositId: string) => {
+    if (!rejectReason.trim()) {
+      setErrorMsg('Please provide a rejection reason.');
+      return;
     }
-    setSelectedRows(updated);
-  };
-
-  const handleModalApprove = () => {
-    if (activeModalDeposit) {
-      setDeposits((prev) =>
-        prev.map((d) =>
-          d.investorId === activeModalDeposit.investorId ? { ...d, status: 'Approved' } : d
-        )
-      );
-      setActiveModalDeposit(null);
-      alert('Deposit approved successfully.');
-    }
-  };
-
-  const handleModalReject = () => {
-    if (activeModalDeposit) {
-      setDeposits((prev) =>
-        prev.map((d) =>
-          d.investorId === activeModalDeposit.investorId ? { ...d, status: 'Rejected' } : d
-        )
-      );
-      setActiveModalDeposit(null);
-      alert('Deposit rejected successfully.');
+    setActioningId(depositId);
+    setActionType('reject');
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.put(`/deposits/${depositId}/reject`, { reason: rejectReason });
+      setSuccessMsg('Deposit rejected and user notified.');
+      setRejectReason('');
+      await fetchDeposits();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Deposit rejection failed.');
+    } finally {
+      setActioningId(null);
+      setActionType(null);
     }
   };
 
-  const isAllSelected =
-    filteredDeposits.length > 0 && filteredDeposits.every((d) => selectedRows.has(d.investorId));
+  const initials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
     <div className="content-container">
       {/* Page Header */}
       <section className="welcome-header">
         <div>
-          <h1 className="welcome-title">Deposit Pipeline</h1>
-          <p className="welcome-desc">Verify incoming wire receipts, TRC20 hashes, and process pending investor credits.</p>
+          <h1 className="welcome-title">Deposit Management</h1>
+          <p className="welcome-desc">Review and approve investor deposit requests with proof-of-payment verification.</p>
         </div>
-        <div className="header-buttons">
-          <button className="btn-secondary">
-            <Download size={14} className="btn-icon" />
-            <span>Export CSV</span>
-          </button>
-          <button className="btn-secondary" onClick={() => setDeposits(initialDeposits)}>
-            <RefreshCw size={14} className="btn-icon" />
-            <span>Refresh</span>
-          </button>
-        </div>
+        <button
+          onClick={fetchDeposits}
+          disabled={isLoading}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'white', cursor: 'pointer', fontSize: '0.875rem' }}
+        >
+          <RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} />
+          Refresh
+        </button>
       </section>
 
-      {/* Operational Summary */}
-      <section className="operational-summary-grid">
-        {/* Card 1: Pending Deposits */}
-        <div className="summary-card pending-summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Pending Deposits</span>
-          </div>
-          <div className="summary-value">
-            {deposits.filter((d) => d.status === 'Pending').length}
-          </div>
-          <div className="summary-footer text-warning">
-            <span>$82,450.00</span>
-            <span className="summary-meta">requires verification</span>
-          </div>
+      {/* Alerts */}
+      {successMsg && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#ecfdf5', border: '1px solid #d1fae5', color: '#059669', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem' }}>
+          <CheckCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{successMsg}</span>
+          <button onClick={() => setSuccessMsg('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#059669' }}><X size={16} /></button>
         </div>
-
-        {/* Card 2: Today's Deposits */}
-        <div className="summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Today&apos;s Deposits</span>
-          </div>
-          <div className="summary-value">$124,500.00</div>
-          <div className="summary-footer">
-            <span className="footer-count">8 deposits processed</span>
-          </div>
+      )}
+      {errorMsg && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: '#fef2f2', border: '1px solid #fee2e2', color: '#dc2626', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem' }}>
+          <XCircle size={18} style={{ flexShrink: 0 }} />
+          <span>{errorMsg}</span>
+          <button onClick={() => setErrorMsg('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626' }}><X size={16} /></button>
         </div>
+      )}
 
-        {/* Card 3: Today's Deposit Volume */}
-        <div className="summary-card">
-          <div className="summary-header">
-            <span className="summary-label">Total Deposit Value Today</span>
+      {/* Filters & Search */}
+      <div className="card" style={{ padding: '16px 24px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '220px', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '8px 14px', background: 'var(--bg-secondary)' }}>
+            <Search size={16} style={{ color: 'var(--text-secondary)' }} />
+            <input
+              type="text"
+              placeholder="Search by name, email, or TxID..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.875rem', width: '100%' }}
+            />
           </div>
-          <div className="summary-value">$124,500.00</div>
-          <div className="summary-footer">
-            <span className="footer-count">8 deposits processed</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Search & Filters Container */}
-      <section className="filters-container">
-        <div className="filter-search-box">
-          <Search size={15} className="search-icon-small" />
-          <input
-            type="text"
-            placeholder="Search by user ID, name or transaction hash..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-group">
-          {['All Status', 'Pending', 'Approved', 'Rejected'].map((status) => (
+          {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map(status => (
             <button
               key={status}
-              onClick={() => setSelectedStatus(status)}
-              className={`filter-pill ${selectedStatus === status ? 'active' : ''}`}
+              onClick={() => setFilterStatus(status)}
+              style={{
+                padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-color)',
+                background: filterStatus === status ? 'var(--primary-accent)' : 'white',
+                color: filterStatus === status ? 'white' : 'var(--text-secondary)',
+                cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600,
+              }}
             >
-              {status !== 'All Status' && (
-                <span
-                  className={`dot ${
-                    status === 'Pending'
-                      ? 'dot-warning'
-                      : status === 'Approved'
-                      ? 'dot-success'
-                      : 'dot-danger'
-                  }`}
-                ></span>
-              )}
               {status}
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="filter-dropdown-group">
-          <div className="dropdown-trigger">
-            <Calendar size={14} className="filter-icon" />
-            <span>Last 7 Days</span>
-            <ChevronDown size={14} className="chevron-down-icon" />
+      {/* Deposits Table */}
+      <div className="card">
+        {isLoading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)' }}>
+            <Loader2 size={22} className="animate-spin" />
+            <span>Loading deposits...</span>
           </div>
-
-          <button className="btn-filter-trigger">
-            <SlidersHorizontal size={14} className="filter-icon" />
-            <span>Filters</span>
-          </button>
-        </div>
-      </section>
-
-      {/* Deposit Queue Table */}
-      <section className="card table-card">
-        <div className="table-responsive">
-          <table className="data-table deposit-table">
-            <thead>
-              <tr>
-                <th style={{ width: '40px' }} className="th-checkbox">
-                  <input
-                    type="checkbox"
-                    className="custom-checkbox select-all"
-                    checked={isAllSelected}
-                    onChange={handleSelectAll}
-                  />
-                </th>
-                <th>Investor</th>
-                <th>Amount</th>
-                <th>Network</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>Receipt</th>
-                <th style={{ width: '140px' }} className="text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredDeposits.map((d) => (
-                <tr
-                  key={d.investorId}
-                  className="row-hoverable"
-                  onClick={() => setActiveModalDeposit(d)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      className="custom-checkbox"
-                      checked={selectedRows.has(d.investorId)}
-                      onChange={(e) => handleSelectRow(d.investorId, e.target.checked)}
-                    />
-                  </td>
-                  <td>
-                    <div className="table-user">
-                      <span className="user-avatar">
-                        {d.investorName
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')}
-                      </span>
-                      <div>
-                        <div className="user-name">{d.investorName}</div>
-                        <div className="user-id">ID: {d.investorId}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="table-amount">
-                      <div className="amount-val">{d.amount}</div>
-                      <div className="amount-meta">{d.currency}</div>
-                    </div>
-                  </td>
-                  <td>{d.network}</td>
-                  <td>
-                    <div className="table-time">
-                      <div className="time-relative">{d.timeRelative}</div>
-                      <div className="time-absolute">{d.timeAbsolute}</div>
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      className={`status-badge ${
-                        d.status === 'Pending'
-                          ? 'status-pending'
-                          : d.status === 'Approved'
-                          ? 'status-approved'
-                          : 'status-rejected'
-                      }`}
-                    >
-                      {d.status}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="receipt-link">receipt.png</span>
-                  </td>
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <div className="action-cell">
-                      <button
-                        className="btn-approve"
-                        onClick={() => setActiveModalDeposit(d)}
-                      >
-                        Review
-                      </button>
-                      <button className="btn-more-options">
-                        <MoreVertical size={16} className="dots-icon" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredDeposits.length === 0 && (
+        ) : filtered.length === 0 ? (
+          <p style={{ textAlign: 'center', padding: '40px', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No deposit requests match current filter.</p>
+        ) : (
+          <div className="table-responsive">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                    No deposits matching current filters.
-                  </td>
+                  <th>Investor</th>
+                  <th>Amount</th>
+                  <th>Reference TxID</th>
+                  <th>Payment Proof</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Table Pagination Footer */}
-        <footer className="table-footer">
-          <span className="pagination-count">
-            Showing 1 to {filteredDeposits.length} of {filteredDeposits.length} results
-          </span>
-          <div className="pagination-controls">
-            <button className="btn-page-nav" disabled>
-              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(90deg)' }} />
-            </button>
-            <button className="btn-page active">1</button>
-            <button className="btn-page" disabled>2</button>
-            <button className="btn-page" disabled>3</button>
-            <span className="pagination-ellipsis">...</span>
-            <button className="btn-page" disabled>248</button>
-            <button className="btn-page-nav" disabled>
-              <ChevronDown size={14} className="page-nav-icon" style={{ transform: 'rotate(-90deg)' }} />
-            </button>
+              </thead>
+              <tbody>
+                {filtered.map(dep => {
+                  const isPending = dep.status === 'PENDING';
+                  const isActioning = actioningId === dep.id;
+                  return (
+                    <tr key={dep.id}>
+                      <td>
+                        <div className="table-user">
+                          <span className="user-avatar">{initials(dep.user.fullName)}</span>
+                          <div>
+                            <div className="user-name">{dep.user.fullName}</div>
+                            <div className="user-id">{dep.user.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="table-amount">
+                          <div className="amount-val">{formatUSDT(dep.amount)}</div>
+                          <div className="amount-meta"><span className="currency-dot dot-trc"></span>TRC20</div>
+                        </div>
+                      </td>
+                      <td>
+                        <div style={{ fontFamily: 'sans-serif', fontSize: '0.8rem' }}>
+                          {dep.txid ? (
+                            <>
+                              <div style={{ fontWeight: 600, color: '#059669', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', backgroundColor: '#059669', borderRadius: '50%' }}></span>
+                                Verified On-Chain
+                              </div>
+                              <a
+                                href={`https://tronscan.org/#/transaction/${dep.txid}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ color: 'var(--primary-accent)', textDecoration: 'underline', display: 'block', marginTop: '4px', wordBreak: 'break-all', fontFamily: 'monospace' }}
+                              >
+                                {dep.txid.slice(0, 8)}...{dep.txid.slice(-8)}
+                              </a>
+                            </>
+                          ) : (
+                            <span style={{ color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
+                              {dep.transactionReference || 'No Reference'}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        {dep.proofUrl ? (
+                          <a href={dep.proofUrl} target="_blank" rel="noreferrer"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--primary-accent)', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600 }}>
+                            <Eye size={14} />
+                            View Proof
+                          </a>
+                        ) : (
+                          <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>None uploaded</span>
+                        )}
+                      </td>
+                      <td className="text-muted">{new Date(dep.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <span className={`status-badge status-${dep.status.toLowerCase()}`}>{dep.status}</span>
+                        {dep.rejectionReason && (
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={dep.rejectionReason}>
+                            {dep.rejectionReason}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {isPending ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '180px' }}>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <button
+                                onClick={() => handleApprove(dep.id)}
+                                disabled={isActioning}
+                                style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#059669', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                              >
+                                {isActioning && actionType === 'approve' ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
+                                Approve
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <input
+                                type="text"
+                                placeholder="Rejection reason"
+                                onChange={e => setRejectReason(e.target.value)}
+                                style={{ flex: 1, padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--border-color)', fontSize: '0.75rem', outline: 'none' }}
+                              />
+                              <button
+                                onClick={() => handleRejectConfirm(dep.id)}
+                                disabled={isActioning}
+                                style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 10px', borderRadius: '6px', border: 'none', background: '#dc2626', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                              >
+                                {isActioning && actionType === 'reject' ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={12} />}
+                                Reject
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <div className="pagination-selector">
-            <select className="select-page-size" defaultValue="10 / page" disabled>
-              <option>10 / page</option>
-              <option>20 / page</option>
-              <option>50 / page</option>
-            </select>
-          </div>
-        </footer>
-      </section>
-
-      {/* Deposit Details Modal */}
-      {activeModalDeposit && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setActiveModalDeposit(null);
-            }
-          }}
-          style={{ display: 'flex' }}
-        >
-          <div className="modal-card">
-            <div className="modal-header">
-              <div>
-                <h3 className="modal-title">Deposit Details</h3>
-                <p className="modal-subtitle">Review transaction receipt and user details.</p>
-              </div>
-              <button
-                className="btn-modal-close"
-                onClick={() => setActiveModalDeposit(null)}
-              >
-                <X size={18} className="close-icon" />
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <div className="modal-info-grid">
-                <div className="modal-info-col">
-                  <h4 className="info-group-title">Investor Information</h4>
-                  <div className="info-item">
-                    <span className="info-label">Name</span>
-                    <span className="info-value">{activeModalDeposit.investorName}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">User ID</span>
-                    <span className="info-value">ID: {activeModalDeposit.investorId}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Sponsor</span>
-                    <span className="info-value">{activeModalDeposit.sponsor}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Previous Deposits</span>
-                    <span className="info-value">14 approved ($35,200.00 total)</span>
-                  </div>
-                </div>
-
-                <div className="modal-info-col">
-                  <h4 className="info-group-title">Transaction Details</h4>
-                  <div className="info-item">
-                    <span className="info-label">Deposit Amount</span>
-                    <span className="info-value text-bold">
-                      {activeModalDeposit.amount} {activeModalDeposit.currency}
-                    </span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Network</span>
-                    <span className="info-value">{activeModalDeposit.network}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Submitted At</span>
-                    <span className="info-value">{activeModalDeposit.timeAbsolute}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Tx Hash</span>
-                    <span className="info-value code-value">{activeModalDeposit.txHash}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="receipt-preview-section">
-                <h4 className="info-group-title">Transaction Receipt</h4>
-                <div className="receipt-placeholder">
-                  <FileText size={20} className="doc-icon" style={{ color: 'var(--primary-accent)' }} />
-                  <div className="doc-meta">
-                    <div className="doc-name">receipt_{activeModalDeposit.investorId}_{activeModalDeposit.currency}.png</div>
-                    <div className="doc-size">PNG Image • 1.2 MB</div>
-                  </div>
-                  <button className="btn-secondary btn-doc-download" onClick={() => alert('Download started.')}>
-                    <Download size={14} className="btn-icon" />
-                    <span>Download</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="notes-section">
-                <h4 className="info-group-title">Admin Review Notes</h4>
-                <textarea className="notes-textarea" placeholder="Add custom review note (optional)..."></textarea>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-modal-reject" onClick={handleModalReject}>
-                Reject Deposit
-              </button>
-              <button className="btn-modal-approve" onClick={handleModalApprove}>
-                Approve Deposit
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect } from 'react';
 import { DashboardLayout } from '../../../components/layout/DashboardLayout';
 import { SYSTEM_CONFIG } from '../../../config/system.config';
 import styles from './ReferralPage.module.css';
@@ -9,52 +8,88 @@ import {
   Copy, 
   Check, 
   Download, 
-  Landmark 
+  Landmark,
+  Loader2,
+  UserCheck
 } from 'lucide-react';
 import { formatUSDT } from '@investment-platform/shared-utils';
+import { api } from '../../../lib/api';
+
+interface ReferralSummary {
+  referralCode: string;
+  referralLink: string;
+  totalInvited: number;
+  verifiedUsers: number;
+  activeInvestors: number;
+  pendingEarnings: string;
+  totalCreditedEarnings: string;
+  nextSettlementDate: string;
+}
+
+interface ReferralRecord {
+  id: string;
+  referredUserName: string;
+  referredUserEmail: string;
+  investmentAmount: string;
+  commissionAmount: string;
+  status: 'PENDING' | 'SETTLED';
+  settlementDate: string | null;
+  createdAt: string;
+}
 
 export default function ReferralPage() {
   const [copied, setCopied] = useState(false);
-  const referralCode = 'FUNDNEST-VIP-2026';
+  const [copiedLink, setCopiedLink] = useState(false);
+  
+  // Data loading states
+  const [summary, setSummary] = useState<ReferralSummary | null>(null);
+  const [history, setHistory] = useState<ReferralRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(referralCode);
+  useEffect(() => {
+    const fetchReferralData = async () => {
+      try {
+        const sumData = await api.get<ReferralSummary>('/referral');
+        setSummary(sumData);
+
+        const histData = await api.get<ReferralRecord[]>('/referral/history');
+        setHistory(histData);
+      } catch (err) {
+        console.error('Failed to load referral details', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchReferralData();
+  }, []);
+
+  const handleCopyCode = () => {
+    if (!summary) return;
+    navigator.clipboard.writeText(summary.referralCode);
     setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyLink = () => {
+    if (!summary) return;
+    navigator.clipboard.writeText(summary.referralLink);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const handleWithdrawEarnings = () => {
     window.location.href = '/withdraw';
   };
 
-  const referrals = [
-    {
-      name: 'Marcus Sterling',
-      email: 'm.sterling@example.com',
-      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDgy8c21TMhTpZH7GvX-TXf3oyXFKvHcRRSRiX4BF0pHTsGpX_CMJNrbAFKT7rP_aQeGxt-aObRTSsU8Z8odiXe9PByrzezQf4mQX2Y4-AVJONEJsjMrBAyxn1kWwJtwwszyvyJxRtbs3bCcMBIHuZNr8vwIDBTrDL6_GmZlpG1MDjMRKahvgoWHDrrazQHbQ01Q2A-ykuNF0Ygl5HHKAfYe5JwzYqhVMnQJCKLtZHay--pwOAdb-Iw',
-      dateJoined: 'Oct 12, 2023',
-      status: 'Active',
-      reward: '250.00',
-    },
-    {
-      name: 'Elena Rodriguez',
-      email: 'elena.rod@finanz.io',
-      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA7Np6y_HXFVlAOzCK1E3o2wVcEL93KVxcbm-jh5nkCJOP3lrXZsv63Ew57PpTOIKZkXt8WFrq6uN-jQl6oj7srM4c3fZrYf8zcS6CiagQzbDcDlvOejjVhgNvpSElE0wq5hiLTp9mRE5oN3iS6AqlnYEpg3cNa_2IPZiPnX0fEIn0Z55chXKmimP9jOgjLf_QvidCsoxm9kZSgN0UbGZKwcqFdapuRsvIURrQGf_iBiU6NIOgrXpnP',
-      dateJoined: 'Nov 05, 2023',
-      status: 'Pending',
-      reward: '0.00',
-    },
-    {
-      name: 'Arthur Chen',
-      email: 'arthur.chen@global.com',
-      avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCi4hmRxoD3CymSjqVqprh0oFEy9rOv35t_4YEJIDnD_g-qSdNmbYTqVqmHMFGP-xJveNfo9Ofpa3329kIYq3_uGBHOTlK4zRHlKdWxv83quGRZhtft4WJq0SavzjZvLtFQxbrqwMBtnqnFE3mGEhU-OxnPtDSE-OxpNhxjKNvWOxDgrSAhz_Qu3vKHlcBWYR9TJ1shc3eEYwYMGTAWEy-7znws1TrOQb12pQCGJ5M2FQAsHcbaMla7',
-      dateJoined: 'Dec 20, 2023',
-      status: 'Active',
-      reward: '250.00',
-    },
-  ];
+  if (isLoading) {
+    return (
+      <DashboardLayout title="Referrals">
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+          <Loader2 size={36} className="animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout title="Referrals">
@@ -69,16 +104,29 @@ export default function ReferralPage() {
                 Share the exclusivity of FUNDNEST with your network. Earn a {SYSTEM_CONFIG.referralCommissionPercent}% referral commission on your friend&apos;s deposited amount through your referral code.
               </p>
             </div>
-            <div className={styles.codeContainerCol}>
+            <div className={styles.codeContainerCol} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div className={styles.codeCard}>
                 <div className={styles.codeRow}>
                   <div>
                     <span className={styles.codeLabel}>Your Unique Code</span>
-                    <span className={styles.codeText}>{referralCode}</span>
+                    <span className={styles.codeText}>{summary?.referralCode || '...'}</span>
                   </div>
-                  <button className={styles.btnCopy} onClick={handleCopy} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button className={styles.btnCopy} onClick={handleCopyCode} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     {copied ? <Check size={16} /> : <Copy size={16} />}
                     <span>{copied ? 'Copied!' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+              
+              <div className={styles.codeCard} style={{ marginTop: 0 }}>
+                <div className={styles.codeRow}>
+                  <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '170px' }}>
+                    <span className={styles.codeLabel}>Your Referral Link</span>
+                    <span className={styles.codeText} style={{ fontSize: '0.8rem', opacity: 0.8 }}>{summary?.referralLink || '...'}</span>
+                  </div>
+                  <button className={styles.btnCopy} onClick={handleCopyLink} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {copiedLink ? <Check size={16} /> : <Copy size={16} />}
+                    <span>{copiedLink ? 'Copied!' : 'Copy'}</span>
                   </button>
                 </div>
               </div>
@@ -100,50 +148,56 @@ export default function ReferralPage() {
               </div>
 
               <div className={styles.tableWrapper}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr className={styles.tableHeaderRow}>
-                      <th className={styles.th}>Client</th>
-                      <th className={styles.th}>Date Joined</th>
-                      <th className={styles.th}>Status</th>
-                      <th className={`${styles.th} ${styles.thRight}`}>Reward</th>
-                    </tr>
-                  </thead>
-                  <tbody className={styles.tableBody}>
-                    {referrals.map((ref, idx) => (
-                      <tr key={idx} className={styles.tr}>
-                        <td className={styles.tdClient}>
-                          <div className={styles.avatar}>
-                            <Image
-                              src={ref.avatar}
-                              alt={ref.name}
-                              width={40}
-                              height={40}
-                              className={styles.avatarImg}
-                            />
-                          </div>
-                          <div>
-                            <div className={styles.clientName}>{ref.name}</div>
-                            <div className={styles.clientEmail}>{ref.email}</div>
-                          </div>
-                        </td>
-                        <td className={styles.tdJoined}>{ref.dateJoined}</td>
-                        <td className={styles.td}>
-                          <span
-                            className={
-                              ref.status === 'Active'
-                                ? styles.badgeActive
-                                : styles.badgePending
-                            }
-                          >
-                            {ref.status}
-                          </span>
-                        </td>
-                        <td className={styles.tdReward}>{formatUSDT(ref.reward)}</td>
+                {history.length === 0 ? (
+                  <p style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+                    You have not referred any users yet.
+                  </p>
+                ) : (
+                  <table className={styles.table}>
+                    <thead>
+                      <tr className={styles.tableHeaderRow}>
+                        <th className={styles.th}>Client Name</th>
+                        <th className={styles.th}>Date Referred</th>
+                        <th className={styles.th}>Calculated Reward</th>
+                        <th className={styles.th}>Settle Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className={styles.tableBody}>
+                      {history.map((ref) => (
+                        <tr key={ref.id} className={styles.tr}>
+                          <td className={styles.tdClient}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--color-background-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <UserCheck size={16} style={{ color: 'var(--color-primary)' }} />
+                              </div>
+                              <div>
+                                <div className={styles.clientName}>{ref.referredUserName}</div>
+                                <div className={styles.clientEmail} style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{ref.referredUserEmail}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className={styles.tdJoined}>
+                            {new Date(ref.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className={styles.tdReward}>
+                            {formatUSDT(ref.commissionAmount)}
+                          </td>
+                          <td className={styles.td}>
+                            <span
+                              className={
+                                ref.status === 'SETTLED'
+                                  ? styles.badgeActive
+                                  : styles.badgePending
+                              }
+                            >
+                              {ref.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           </div>
@@ -160,13 +214,18 @@ export default function ReferralPage() {
 
               <div className={styles.earningsStack}>
                 <div className={styles.earningBox}>
-                  <span className={styles.earningLabel}>Total Referral Money</span>
-                  <span className={styles.earningValue}>{formatUSDT('1500.00')}</span>
+                  <span className={styles.earningLabel}>Total Settled Commission</span>
+                  <span className={styles.earningValue}>{formatUSDT(summary?.totalCreditedEarnings || '0.00')}</span>
                 </div>
                 <div className={styles.earningBox}>
-                  <span className={styles.earningLabel}>Pending Referral Money</span>
-                  <span className={styles.earningValue}>{formatUSDT('250.00')}</span>
+                  <span className={styles.earningLabel}>Pending Next Cycle</span>
+                  <span className={styles.earningValue}>{formatUSDT(summary?.pendingEarnings || '0.00')}</span>
                 </div>
+                {summary && summary.pendingEarnings !== '0' && (
+                  <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', display: 'block', marginTop: '8px' }}>
+                    Next settlement release: <strong>{new Date(summary.nextSettlementDate).toLocaleDateString()}</strong>
+                  </div>
+                )}
               </div>
 
               <button className={styles.btnWithdraw} onClick={handleWithdrawEarnings}>
