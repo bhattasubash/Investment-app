@@ -121,6 +121,48 @@ export class AdminService {
   }
 
   /**
+   * Resets a user's password administratively.
+   * Evicts active sessions to force re-login.
+   */
+  async resetUserPassword(userId: string, newPassword: string) {
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          eventType: 'ADMIN_PASSWORD_RESET',
+          userId,
+          description: 'Administrator reset user password.',
+          result: 'SUCCESS',
+        },
+      });
+    });
+
+    await this.redisService.del(`user:session:${userId}`);
+  }
+
+  /**
+   * Forcefully evicts/revokes a user's active session.
+   */
+  async forceLogoutUser(userId: string) {
+    await this.prisma.auditLog.create({
+      data: {
+        eventType: 'ADMIN_FORCE_LOGOUT',
+        userId,
+        description: 'Administrator forced session termination.',
+        result: 'SUCCESS',
+      },
+    });
+
+    await this.redisService.del(`user:session:${userId}`);
+  }
+
+  /**
    * Lists pending deposits requiring administrative verification.
    */
   async getPendingDeposits() {

@@ -16,7 +16,6 @@ export class TotpController {
       message: '2FA setup initiated successfully.',
       data: {
         otpauthUrl: setupData.otpauthUrl,
-        recoveryCodes: setupData.recoveryCodes,
       },
     };
   }
@@ -30,10 +29,13 @@ export class TotpController {
       throw new BadRequestException('Verification code is required.');
     }
     
-    await this.totpService.verifySetup(userId, body.code);
+    const verifyResult = await this.totpService.verifySetup(userId, body.code);
     return {
       success: true,
       message: '2FA has been successfully configured and activated.',
+      data: {
+        recoveryCodes: verifyResult.recoveryCodes,
+      },
     };
   }
 

@@ -11,11 +11,14 @@ import { api } from '@/lib/api';
 
 interface AuditLogEntry {
   id: string;
-  adminId: string;
-  action: string;
-  entityType: string;
-  entityId: string | null;
+  eventType: string;
+  userId: string | null;
+  adminId: string | null;
   description: string;
+  ipAddress: string | null;
+  device: string | null;
+  result: 'SUCCESS' | 'FAILURE';
+  remarks: string | null;
   createdAt: string;
   admin: { name: string; email: string };
 }
@@ -42,16 +45,18 @@ export default function AuditLogsPage() {
   useEffect(() => { fetchLogs(); }, []);
 
   const filtered = logs.filter(log => {
-    const actionStr = log.action || log.eventType || '';
+    const eventTypeStr = log.eventType || '';
     const adminName = log.admin?.name || '';
     const description = log.description || '';
-    const entityType = log.entityType || '';
+    const ipAddressStr = log.ipAddress || '';
+    const resultStr = log.result || '';
     return (
       searchQuery === '' ||
-      actionStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      eventTypeStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
       adminName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entityType.toLowerCase().includes(searchQuery.toLowerCase())
+      ipAddressStr.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      resultStr.toLowerCase().includes(searchQuery.toLowerCase())
     );
   });
 
@@ -124,8 +129,8 @@ export default function AuditLogsPage() {
                   <th>Timestamp</th>
                   <th>Administrator</th>
                   <th>Action</th>
-                  <th>Entity Type</th>
-                  <th>Entity ID</th>
+                  <th>Result</th>
+                  <th>IP Address</th>
                   <th>Description</th>
                 </tr>
               </thead>
@@ -154,24 +159,26 @@ export default function AuditLogsPage() {
                         borderRadius: '9999px',
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        background: `${actionColor(log.action || log.eventType)}20`,
-                        color: actionColor(log.action || log.eventType),
+                        background: `${actionColor(log.eventType)}20`,
+                        color: actionColor(log.eventType),
                         fontFamily: 'monospace',
                       }}>
-                        {log.action || log.eventType}
+                        {log.eventType}
                       </span>
                     </td>
                     <td>
                       <span style={{
                         padding: '3px 8px', borderRadius: '4px', fontSize: '0.75rem',
-                        fontWeight: 600, background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1',
+                        fontWeight: 600,
+                        background: log.result === 'SUCCESS' ? 'rgba(5, 150, 105, 0.1)' : 'rgba(220, 38, 38, 0.1)',
+                        color: log.result === 'SUCCESS' ? '#059669' : '#dc2626',
                       }}>
-                        {log.entityType}
+                        {log.result}
                       </span>
                     </td>
                     <td>
                       <code style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                        {log.entityId ? `${log.entityId.slice(0, 8)}...` : 'N/A'}
+                        {log.ipAddress || 'N/A'}
                       </code>
                     </td>
                     <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '260px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}

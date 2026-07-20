@@ -7,6 +7,8 @@ import * as bcrypt from 'bcrypt';
 import { RegisterInput, LoginInput } from '@investment-platform/shared-validators';
 import { randomUUID } from 'crypto';
 
+import { MailService } from '../common/mail/mail.service';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -14,6 +16,7 @@ export class AuthService {
     @Inject(RedisService) private redisService: RedisService,
     @Inject(JwtService) private jwtService: JwtService,
     @Inject(ConfigService) private configService: ConfigService,
+    @Inject(MailService) private mailService: MailService,
   ) {}
 
   /**
@@ -250,12 +253,22 @@ export class AuthService {
     // Cache reset token in Redis with a 15-minute expiration
     await this.redisService.set(`password-reset:${resetToken}`, user.id, 15 * 60);
 
-    // Stubbed notification: log the token instead of using SMTP
-    console.log('--------------------------------------------------');
-    console.log(`[STUBBED SMTP] Password reset link for ${email}:`);
-    console.log(`Reset Token: ${resetToken}`);
-    console.log(`URL: ${this.configService.get('WEB_APP_URL')}/reset-password?token=${resetToken}`);
-    console.log('--------------------------------------------------');
+    // Send password reset email using SMTP
+    const resetUrl = `${this.configService.get('WEB_APP_URL')}/reset-password?token=${resetToken}`;
+    
+    await this.mailService.sendStyledMail({
+      to: email,
+      subject: 'Reset Your Password — Investment Platform',
+      title: 'Password Reset Request',
+      bodyContent: `
+        <p>Hello ${user.fullName},</p>
+        <p>We received a request to reset the password associated with your account on the Investment Platform.</p>
+        <p>To proceed, please click the button below to configure your new credentials. This secure link is valid for <strong>15 minutes</strong>.</p>
+      `,
+      text: `Hello ${user.fullName},\n\nWe received a request to reset your password on the Investment Platform. Please use the following link to reset your password:\n\n${resetUrl}\n\nThis link is valid for 15 minutes.`,
+      buttonText: 'Reset Password',
+      buttonUrl: resetUrl,
+    });
   }
 
   /**

@@ -57,7 +57,6 @@ export class TotpService {
 
     return {
       otpauthUrl,
-      recoveryCodes, // Kept to display to user once during setup
     };
   }
 
@@ -122,6 +121,10 @@ export class TotpService {
 
     // Delete setup session cache from Redis
     await this.redisService.del(`2fa-setup:${userId}`);
+
+    return {
+      recoveryCodes,
+    };
   }
 
   /**

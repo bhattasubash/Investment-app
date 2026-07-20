@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException, Inject } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationType } from '@investment-platform/shared-types';
+import { MailService } from '../common/mail/mail.service';
 
 @Injectable()
 export class NotificationService {
-  constructor(@Inject(PrismaService) private prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private prisma: PrismaService,
+    @Inject(MailService) private mailService: MailService,
+  ) {}
 
   /**
    * Helper utility to create and persist user notifications on system events.
@@ -15,6 +19,11 @@ export class NotificationService {
     title: string,
     message: string,
   ) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, fullName: true },
+    });
+
     const notification = await this.prisma.notification.create({
       data: {
         userId,
@@ -25,6 +34,22 @@ export class NotificationService {
         isRead: false,
       },
     });
+
+    if (user && user.email) {
+      // Send real transactional email on background thread
+      this.mailService.sendStyledMail({
+        to: user.email,
+        subject: `${title} — Investment Platform`,
+        title: title,
+        bodyContent: `
+          <p>Hello ${user.fullName},</p>
+          <p>${message}</p>
+        `,
+        text: `Hello ${user.fullName},\n\n${message}`,
+      }).catch((err) => {
+        console.error(`[MailService] Failed to dispatch transactional email alert to ${user.email}:`, err.message || err);
+      });
+    }
 
     return notification;
   }

@@ -10,6 +10,8 @@ import {
   Loader2,
   UserCheck,
   UserX,
+  KeyRound,
+  LogOut,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -35,6 +37,57 @@ export default function UsersPage() {
   const [actioningId, setActioningId] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Modal states
+  const [resettingUser, setResettingUser] = useState<UserRow | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [isResetSubmitting, setIsResetSubmitting] = useState(false);
+
+  const handleForceLogout = async (userId: string) => {
+    setActioningId(userId);
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.post(`/users/${userId}/force-logout`);
+      setSuccessMsg('User session successfully terminated.');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to terminate user session.');
+    } finally {
+      setActioningId(null);
+    }
+  };
+
+  const handleResetPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resettingUser) return;
+    if (newPassword.length < 8) {
+      setErrorMsg('Password must be at least 8 characters long.');
+      return;
+    }
+
+    setIsResetSubmitting(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      await api.put(`/users/${resettingUser.id}/reset-password`, { password: newPassword });
+      setSuccessMsg(`Password for ${resettingUser.fullName} reset successfully.`);
+      setResettingUser(null);
+      setNewPassword('');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Password reset failed.');
+    } finally {
+      setIsResetSubmitting(false);
+    }
+  };
+
+  const generateTempPassword = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()';
+    let pass = '';
+    for (let i = 0; i < 12; i++) {
+      pass += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewPassword(pass);
+  };
 
   const fetchUsers = async () => {
     setIsLoading(true);
@@ -226,26 +279,48 @@ export default function UsersPage() {
                         </span>
                       </td>
                       <td>
-                        {isActive && (
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          {isActive && (
+                            <button
+                              onClick={() => handleSuspend(user.id)}
+                              disabled={isActioning}
+                              style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#dc2626', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                              title="Suspend Account"
+                            >
+                              {isActioning ? <Loader2 size={12} className="animate-spin" /> : <UserX size={12} />}
+                              Suspend
+                            </button>
+                          )}
+                          {isSuspended && (
+                            <button
+                              onClick={() => handleActivate(user.id)}
+                              disabled={isActioning}
+                              style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#059669', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                              title="Activate Account"
+                            >
+                              {isActioning ? <Loader2 size={12} className="animate-spin" /> : <UserCheck size={12} />}
+                              Activate
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleSuspend(user.id)}
+                            onClick={() => setResettingUser(user)}
                             disabled={isActioning}
-                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#dc2626', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'white', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                            title="Reset Password"
                           >
-                            {isActioning ? <Loader2 size={12} className="animate-spin" /> : <UserX size={12} />}
-                            Suspend
+                            <KeyRound size={12} />
+                            Reset PW
                           </button>
-                        )}
-                        {isSuspended && (
                           <button
-                            onClick={() => handleActivate(user.id)}
+                            onClick={() => handleForceLogout(user.id)}
                             disabled={isActioning}
-                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: 'none', background: '#059669', color: 'white', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', border: '1px solid #fee2e2', background: '#fef2f2', color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                            title="Force Session Logout"
                           >
-                            {isActioning ? <Loader2 size={12} className="animate-spin" /> : <UserCheck size={12} />}
-                            Activate
+                            <LogOut size={12} />
+                            Logout
                           </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -255,6 +330,63 @@ export default function UsersPage() {
           </div>
         )}
       </div>
+
+      {/* RESET PASSWORD MODAL OVERLAY */}
+      {resettingUser && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid var(--border-color)', width: '100%', maxWidth: '440px', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Reset Password</h3>
+              <button onClick={() => { setResettingUser(null); setNewPassword(''); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>
+            </div>
+            
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: '0 0 20px 0', lineHeight: 1.5 }}>
+              Enter a new temporary password for <strong>{resettingUser.fullName}</strong> ({resettingUser.email}). The user's active login sessions will be immediately terminated.
+            </p>
+
+            <form onSubmit={handleResetPasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', marginBottom: '8px' }}>New Password</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Min 8 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.9rem', outline: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={generateTempPassword}
+                    style={{ padding: '0 16px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}
+                  >
+                    Generate
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => { setResettingUser(null); setNewPassword(''); }}
+                  style={{ flex: 1, height: '44px', borderRadius: '8px', border: '1px solid var(--border-color)', background: 'transparent', cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isResetSubmitting || newPassword.length < 8}
+                  style={{ flex: 1, height: '44px', borderRadius: '8px', border: 'none', background: 'var(--primary-accent)', color: 'white', cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                >
+                  {isResetSubmitting && <Loader2 size={16} className="animate-spin" />}
+                  Save Password
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

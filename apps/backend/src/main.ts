@@ -23,14 +23,33 @@ async function bootstrap() {
 
   // Configure CORS to support secure credentials and cookie sharing across local subdomains
   app.enableCors({
-    origin: [
-      configService.get<string>('LANDING_URL') || 'http://localhost:3000',
-      configService.get<string>('WEB_APP_URL') || 'http://localhost:3001',
-      configService.get<string>('ADMIN_PANEL_URL') || 'http://localhost:3002',
-    ],
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      
+      const isLocalhost = /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      if (isLocalhost) {
+        callback(null, true);
+        return;
+      }
+
+      const allowedOrigins = [
+        configService.get<string>('LANDING_URL'),
+        configService.get<string>('WEB_APP_URL'),
+        configService.get<string>('ADMIN_PANEL_URL'),
+      ].filter(Boolean);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders: 'Content-Type, Accept, Authorization',
+    allowedHeaders: 'Content-Type, Accept, Authorization, Cookie',
   });
 
   const port = configService.get<number>('BACKEND_PORT') || 4000;

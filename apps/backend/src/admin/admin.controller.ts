@@ -111,6 +111,37 @@ export class AdminController {
     };
   }
 
+  @Put('users/:id/reset-password')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @UseInterceptors(AuditLogInterceptor)
+  async resetUserPassword(
+    @Param('id') userId: string,
+    @Body() body: { password?: string },
+  ) {
+    if (!body.password || body.password.length < 8) {
+      throw new BadRequestException('Password must be at least 8 characters long.');
+    }
+
+    await this.adminService.resetUserPassword(userId, body.password);
+    return {
+      success: true,
+      message: 'User password has been reset successfully.',
+    };
+  }
+
+  @Post('users/:id/force-logout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @UseInterceptors(AuditLogInterceptor)
+  async forceLogoutUser(@Param('id') userId: string) {
+    await this.adminService.forceLogoutUser(userId);
+    return {
+      success: true,
+      message: 'User session has been revoked and forced to logout.',
+    };
+  }
+
   @Get('deposits')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'SUPER_ADMIN')

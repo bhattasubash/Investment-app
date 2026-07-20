@@ -14,6 +14,14 @@ export const envSchema = z.object({
   BACKEND_API_URL: z.string().url().default('http://localhost:4000'),
   STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
   TOTP_ENCRYPTION_KEY: z.string().optional(),
+  
+  // ---- SMTP ----
+  SMTP_HOST: z.string().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: z.string().email(),
+  SMTP_PASSWORD: z.string().min(1, 'SMTP_PASSWORD is required'),
+  SMTP_FROM_EMAIL: z.string().email().default('mismatch2026@gmail.com'),
+  SMTP_FROM_NAME: z.string().default('Investment Platform'),
 }).refine((data) => {
   if (data.NODE_ENV === 'production' && !data.TOTP_ENCRYPTION_KEY) {
     return false;

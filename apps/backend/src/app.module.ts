@@ -6,6 +6,7 @@ import { ConfigModule } from './config/config.module';
 import { RedisModule } from './redis/redis.module';
 import { RedisService } from './redis/redis.service';
 import { StorageModule } from './common/storage/storage.module';
+import { MailModule } from './common/mail/mail.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { WalletModule } from './wallet/wallet.module';
@@ -26,6 +27,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     PrismaModule,
     RedisModule,
     StorageModule,
+    MailModule,
     ScheduleModule.forRoot(), // Enable NestJS Cron scheduling engine
     ThrottlerModule.forRootAsync({
       imports: [RedisModule],
