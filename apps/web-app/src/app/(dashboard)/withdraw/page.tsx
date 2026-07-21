@@ -72,10 +72,11 @@ export default function WithdrawPage() {
       setEligibility(eligRes);
 
       const histRes = await api.get<{ withdrawals: WithdrawalRecord[] }>('/withdraw/history');
-      setHistoryList(histRes.withdrawals);
+      setHistoryList(histRes.withdrawals || []);
     } catch (err: any) {
       console.error('Failed to load withdrawal details', err);
       setValidationError('Failed to load withdrawal limits or history. Please reload the page.');
+      setHistoryList([]); // Ensure historyList is always an array
     } finally {
       setIsLoadingElig(false);
       setIsLoadingHistory(false);
@@ -355,7 +356,7 @@ export default function WithdrawPage() {
             <div style={{ display: 'flex', justifyContent: 'center', padding: '24px' }}>
               <Loader2 size={24} className="animate-spin text-primary" />
             </div>
-          ) : historyList.length === 0 ? (
+          ) : !historyList || historyList.length === 0 ? (
             <p style={{ textAlign: 'center', padding: '24px 0', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
               No withdrawal records found.
             </p>

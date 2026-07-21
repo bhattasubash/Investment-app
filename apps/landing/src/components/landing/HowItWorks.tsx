@@ -18,18 +18,18 @@ export const HowItWorks: React.FC = () => {
     },
     {
       num: '02',
-      title: 'Complete KYC',
-      description: 'Quick verification to ensure your security and regulatory compliance.',
-    },
-    {
-      num: '03',
       title: 'Invest ($100 min)',
       description: 'Fund your account with as little as $100 using your preferred payment method.',
     },
     {
-      num: '04',
+      num: '03',
       title: 'We Manage It For You',
       description: 'Sit back as our experts optimize your portfolio for sustainable growth.',
+    },
+    {
+      num: '04',
+      title: 'Earn Rewards',
+      description: 'Receive daily compounding returns and participate in our referral program.',
     },
   ];
 

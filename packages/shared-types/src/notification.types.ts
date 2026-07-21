@@ -1,4 +1,4 @@
-export type NotificationType = 'ACCOUNT' | 'KYC' | 'DEPOSIT' | 'WITHDRAWAL' | 'REFERRAL' | 'INVESTMENT' | 'SECURITY' | 'ANNOUNCEMENT' | 'SYSTEM';
+export type NotificationType = 'ACCOUNT' | 'DEPOSIT' | 'WITHDRAWAL' | 'REFERRAL' | 'INVESTMENT' | 'SECURITY' | 'ANNOUNCEMENT' | 'SYSTEM';
 export type DeliveryChannel = 'PUSH' | 'EMAIL' | 'BOTH';
 
 export interface Notification {

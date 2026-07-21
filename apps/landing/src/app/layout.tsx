@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="antialiased overflow-x-hidden">{children}</body>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning={true}>
+      <body className="antialiased overflow-x-hidden" suppressHydrationWarning={true}>{children}</body>
     </html>
   );
 }

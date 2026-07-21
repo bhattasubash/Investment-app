@@ -29,7 +29,6 @@ export interface DashboardStats {
   activeInvestors: number;
   todayDeposits: string;
   todayWithdrawals: string;
-  pendingKyc: number;
   pendingDeposits: number;
   pendingWithdrawals: number;
   todayWalletGrowth: string;

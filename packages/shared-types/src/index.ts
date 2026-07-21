@@ -5,6 +5,5 @@ export * from './transaction.types';
 export * from './deposit.types';
 export * from './withdrawal.types';
 export * from './referral.types';
-export * from './kyc.types';
 export * from './notification.types';
 export * from './admin.types';

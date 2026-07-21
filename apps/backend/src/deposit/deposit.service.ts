@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateDepositInput } from '@investment-platform/shared-validators';
 import { StorageService } from '../common/storage/storage.interface';
 import { ConfigService } from '@nestjs/config';
+import { Prisma } from '@prisma/client';
 
 const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
@@ -61,8 +62,11 @@ export class DepositService {
       const ourWalletAddress = this.configService.get<string>('DEPOSIT_WALLET_ADDRESS') 
         || 'TXpA6k4t4n8k1Z5n2M1p8k4t4n8k1Z5n2M';
       
+      // Use Decimal for precise fixed-decimal arithmetic, even in stub mode
+      const decimalAmount = new Prisma.Decimal(mockAmount);
+      
       return {
-        amount: parseFloat(mockAmount).toFixed(2),
+        amount: decimalAmount.toString(),
         recipient: base58ToTvmHex(ourWalletAddress),
       };
     }
@@ -126,8 +130,11 @@ export class DepositService {
       const rawAmountHex = data.substring(72, 136);
       const rawAmount = BigInt('0x' + rawAmountHex);
       
-      // USDT uses 6 decimals
-      const amountDecimal = (Number(rawAmount) / 1000000).toFixed(6);
+      // USDT uses 6 decimals — use fixed-decimal arithmetic via Prisma.Decimal
+      // Convert BigInt to string, then to Decimal to avoid precision loss from Number conversion
+      const amountInSmallestUnit = new Prisma.Decimal(rawAmount.toString());
+      const divisor = new Prisma.Decimal('1000000');
+      const amountDecimal = amountInSmallestUnit.dividedBy(divisor).toString();
 
       return {
         amount: amountDecimal,
@@ -177,11 +184,14 @@ export class DepositService {
     }
 
     // 4. Validate Min deposit amount using the on-chain amount
-    const verifiedAmountFloat = parseFloat(verifiedTx.amount);
-    const minDeposit = parseFloat(this.configService.get<string>('DEFAULT_MIN_INVESTMENT_USDT') || '100');
-    if (verifiedAmountFloat < minDeposit) {
+    // Use Decimal for precise comparison, never floating-point arithmetic
+    const verifiedAmountDecimal = new Prisma.Decimal(verifiedTx.amount);
+    const minDepositStr = this.configService.get<string>('DEFAULT_MIN_INVESTMENT_USDT') || '100';
+    const minDepositDecimal = new Prisma.Decimal(minDepositStr);
+    
+    if (verifiedAmountDecimal.lessThan(minDepositDecimal)) {
       throw new BadRequestException({
-        message: `Minimum deposit amount is ${minDeposit} USDT. On-chain transaction has only ${verifiedTx.amount} USDT.`,
+        message: `Minimum deposit amount is ${minDepositDecimal.toString()} USDT. On-chain transaction has only ${verifiedTx.amount} USDT.`,
         errorCode: 'ERR_DEP_MIN_AMOUNT',
       });
     }

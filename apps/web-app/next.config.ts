@@ -8,9 +8,6 @@ const nextConfig: NextConfig = {
     "@investment-platform/shared-utils",
     "@investment-platform/shared-constants"
   ],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     remotePatterns: [
       {

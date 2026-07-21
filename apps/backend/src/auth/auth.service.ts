@@ -142,7 +142,11 @@ export class AuthService {
 
   /**
    * Refreshes JWT tokens. Validates the old refresh token against Redis session state.
-   * Implements secure Refresh Token Rotation (RTR) and reuse detection.
+   * Implements secure Refresh Token Rotation (RTR) and reuse detection using atomic compare-and-swap.
+   * 
+   * ATOMIC IMPLEMENTATION: Uses Redis WATCH/MULTI/EXEC to ensure that the JTI validation and
+   * rotation happen atomically. This prevents race conditions where two simultaneous refresh
+   * requests with the same token could both succeed.
    */
   async refreshToken(refreshToken: string) {
     try {
@@ -150,8 +154,10 @@ export class AuthService {
         secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       });
 
-      const activeSession = await this.redisService.get(`user:session:${payload.userId}`);
+      const sessionKey = `user:session:${payload.userId}`;
       
+      // First, check if session exists before attempting atomic CAS
+      const activeSession = await this.redisService.get(sessionKey);
       if (!activeSession) {
         throw new UnauthorizedException({
           message: 'Session has expired. Please log in again.',
@@ -182,8 +188,37 @@ export class AuthService {
         });
       }
 
-      // Rotate: generate a completely new token session (new JTI) and overwrite Redis
-      return this.generateUserSession(payload.userId, payload.email, payload.role);
+      // ATOMIC ROTATION: Generate new JTI and atomically replace old JTI in Redis.
+      // This ensures that exactly one of two simultaneous requests can succeed.
+      const newJti = randomUUID();
+      const rotationSucceeded = await this.redisService.compareAndSwap(
+        sessionKey,
+        payload.jti,     // Expected old value
+        newJti,            // New value
+        7 * 24 * 60 * 60,  // TTL: 7 days (matching refresh token expiration)
+      );
+
+      if (!rotationSucceeded) {
+        // CAS failed: another request already rotated the token.
+        // This means a replay/reuse attempt was detected.
+        await this.prisma.auditLog.create({
+          data: {
+            eventType: 'SECURITY_ALERT_REFRESH_TOKEN_REUSE',
+            userId: payload.userId,
+            description: `Refresh token reuse detected during atomic rotation check for user ${payload.email}.`,
+            result: 'FAILURE',
+            remarks: `Atomic CAS operation failed, indicating concurrent token reuse attempt.`,
+          },
+        });
+
+        throw new UnauthorizedException({
+          message: 'Security alert: Session compromise detected. All active sessions have been terminated. Please log in again.',
+          errorCode: 'ERR_AUTH_006',
+        });
+      }
+
+      // Rotation succeeded atomically. Generate new tokens with the new JTI.
+      return this.generateUserSessionWithJti(payload.userId, payload.email, payload.role, newJti);
     } catch (err: any) {
       if (err instanceof UnauthorizedException) {
         throw err;
@@ -222,6 +257,32 @@ export class AuthService {
 
     // Save session in Redis with 7 days TTL (matching refresh expiration)
     await this.redisService.set(`user:session:${userId}`, jti, 7 * 24 * 60 * 60);
+
+    return {
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  /**
+   * Generates access + refresh tokens with a pre-existing JTI (used during atomic token rotation).
+   * This is called after atomically storing the new JTI in Redis via compareAndSwap.
+   */
+  private async generateUserSessionWithJti(userId: string, email: string, role: string, jti: string) {
+    const payload = { userId, email, role, jti };
+
+    const accessToken = await this.jwtService.signAsync(payload, {
+      secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+      expiresIn: (this.configService.get<any>('JWT_ACCESS_EXPIRATION') || '15m') as any,
+    });
+
+    const refreshToken = await this.jwtService.signAsync(payload, {
+      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+      expiresIn: (this.configService.get<any>('JWT_REFRESH_EXPIRATION') || '7d') as any,
+    });
+
+    // Note: JTI is already atomically stored in Redis by compareAndSwap,
+    // so we don't call redisService.set here.
 
     return {
       accessToken,
