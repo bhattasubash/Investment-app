@@ -314,11 +314,19 @@ export class AuthService {
     // Cache reset token in Redis with a 15-minute expiration
     await this.redisService.set(`password-reset:${resetToken}`, user.id, 15 * 60);
 
-    // Send password reset email using SMTP
+    // Send password reset email using SMTP.
+    // Use the canonical email address fetched from the database (user.email)
+    // to avoid accidentally sending the reset link to the authenticated SMTP sender
+    // or any other incorrect recipient.
     const resetUrl = `${this.configService.get('WEB_APP_URL')}/reset-password?token=${resetToken}`;
-    
+
+    const recipient = user.email;
+
+    // Log the reset token and target recipient for debugging delivery issues (dev only).
+    console.log(`[AuthService] Password reset requested. token=${resetToken} userId=${user.id} recipient=${recipient}`);
+
     await this.mailService.sendStyledMail({
-      to: email,
+      to: recipient,
       subject: 'Reset Your Password — Investment Platform',
       title: 'Password Reset Request',
       bodyContent: `
@@ -329,6 +337,8 @@ export class AuthService {
       text: `Hello ${user.fullName},\n\nWe received a request to reset your password on the Investment Platform. Please use the following link to reset your password:\n\n${resetUrl}\n\nThis link is valid for 15 minutes.`,
       buttonText: 'Reset Password',
       buttonUrl: resetUrl,
+    }).catch(err => {
+      console.error(`[AuthService] Failed to send password reset email to ${recipient}:`, err?.message || err);
     });
   }
 

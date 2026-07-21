@@ -118,9 +118,15 @@ export class MailService implements OnModuleInit {
       return;
     }
 
+    // Defensive: ensure 'to' is explicitly provided and not empty. Fall back to the
+    // configured fromEmail only if no recipient is available (should not happen).
+    const toAddress = options.to && options.to.trim() !== '' ? options.to : this.fromEmail;
+
+    console.log(`[MailService] Dispatching email. from=${this.fromEmail} to=${toAddress} subject=${options.subject}`);
+
     await this.transporter.sendMail({
       from: `"${this.fromName}" <${this.fromEmail}>`,
-      to: options.to,
+      to: toAddress,
       subject: options.subject,
       text: options.text,
       html: options.html,
