@@ -15,7 +15,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { getCookie, setCookie } from '@investment-platform/shared-utils';
-import { api } from '../../lib/api';
+import { api, healthCheck } from '../../lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -42,6 +42,34 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setErrorMessage('');
+
+    // Quick health-check: if backend is unreachable, poll a few times before giving up.
+    const BACKEND_RETRY_ATTEMPTS = 6;
+    const BACKEND_RETRY_INTERVAL_MS = 2000;
+
+    const backendAlive = await healthCheck(1500);
+    if (!backendAlive) {
+      setErrorMessage('Backend unavailable — retrying...');
+      let available = false;
+      for (let attempt = 1; attempt <= BACKEND_RETRY_ATTEMPTS; attempt++) {
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((res) => setTimeout(res, BACKEND_RETRY_INTERVAL_MS));
+        // eslint-disable-next-line no-await-in-loop
+        if (await healthCheck(1500)) {
+          available = true;
+          break;
+        }
+        setErrorMessage(`Backend unavailable — retrying (attempt ${attempt + 1}/${BACKEND_RETRY_ATTEMPTS})...`);
+      }
+
+      if (!available) {
+        setIsLoading(false);
+        setErrorMessage('Backend unavailable. Ensure the backend is running and try again.');
+        return;
+      }
+      // Clear interim message and continue to attempt login
+      setErrorMessage('');
+    }
 
     try {
       await api.post('/auth/login', {

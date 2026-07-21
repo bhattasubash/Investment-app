@@ -97,3 +97,19 @@ export const api = {
   delete: <T>(endpoint: string, options?: RequestInit) => 
     request<T>(endpoint, { ...options, method: 'DELETE' }),
 };
+
+// Lightweight health check used by the frontend to detect backend availability.
+export async function healthCheck(timeoutMs = 2000): Promise<boolean> {
+  const url = `${BASE_URL}/health`;
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { method: 'GET', signal: controller.signal, credentials: 'include' });
+    return res.ok;
+  } catch (err) {
+    console.warn('[admin-panel][api] healthCheck failed for', url, err instanceof Error ? err.message : err);
+    return false;
+  } finally {
+    clearTimeout(id);
+  }
+}
