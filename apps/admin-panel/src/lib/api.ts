@@ -57,10 +57,22 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
     return result.data as T;
   } catch (error: any) {
+    // Surface the URL and original error in logs to aid debugging of network/CORS issues.
+    // Keep the thrown error concise but actionable for the UI.
+    console.error('[admin-panel][api] Network/request error for', url, error);
     if (error instanceof ApiError) {
       throw error;
     }
-    throw new ApiError(error.message || 'Administrative service network connection error.');
+
+    const message = error && error.message && typeof error.message === 'string'
+      ? error.message
+      : 'Administrative service network connection error.';
+
+    if (message.toLowerCase().includes('failed to fetch') || message.toLowerCase().includes('network')) {
+      throw new ApiError(`Network error: unable to reach administrative API at ${url}. Ensure the backend is running and CORS is configured correctly.`, 'ERR_NETWORK');
+    }
+
+    throw new ApiError(message);
   }
 }
 
