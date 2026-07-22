@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
-const backendApiUrl = process.env.BACKEND_API_URL;
+const configuredApiUrl = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL;
+const backendApiUrl = configuredApiUrl?.replace(/\/$/, '').replace(/\/api$/, '');
 
 if (process.env.VERCEL && (!backendApiUrl || /localhost|127\.0\.0\.1|\.vercel\.app/i.test(backendApiUrl))) {
-  throw new Error('BACKEND_API_URL must be a public backend origin when building on Vercel.');
+  throw new Error('Set BACKEND_API_URL (or NEXT_PUBLIC_API_URL) to the public origin of the deployed NestJS backend in Vercel.');
 }
 
 const nextConfig: NextConfig = {
