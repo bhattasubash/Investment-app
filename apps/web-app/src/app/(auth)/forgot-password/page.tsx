@@ -34,8 +34,9 @@ export default function ForgotPasswordPage() {
     }
 
     try {
-      await api.post('/auth/forgot-password', { email });
-      window.location.href = `/forgot-password/success?email=${encodeURIComponent(email)}`;
+      const normalizedEmail = email.trim().toLowerCase();
+      await api.post('/auth/forgot-password', { email: normalizedEmail });
+      window.location.href = `/forgot-password/success?email=${encodeURIComponent(normalizedEmail)}`;
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to send reset link. Try again.');
       setIsSending(false);

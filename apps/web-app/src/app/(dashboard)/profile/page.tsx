@@ -158,7 +158,7 @@ export default function ProfilePage() {
     setTotpError('');
     try {
       const data = await api.post<{ recoveryCodes: string[] }>('/user/2fa/verify', {
-        otp: verificationCode,
+        code: verificationCode,
       });
       setRecoveryCodes(data.recoveryCodes);
       await refreshProfile();

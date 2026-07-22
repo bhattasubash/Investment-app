@@ -23,13 +23,14 @@ export class TotpController {
   @Post('verify')
   async verifySetup(
     @CurrentUser('userId') userId: string,
-    @Body() body: { code: string },
+    @Body() body: { code?: string; otp?: string },
   ) {
-    if (!body.code) {
+    const code = body.code || body.otp;
+    if (!code) {
       throw new BadRequestException('Verification code is required.');
     }
     
-    const verifyResult = await this.totpService.verifySetup(userId, body.code);
+    const verifyResult = await this.totpService.verifySetup(userId, code);
     return {
       success: true,
       message: '2FA has been successfully configured and activated.',

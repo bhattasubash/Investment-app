@@ -32,7 +32,7 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, title }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -56,8 +56,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, titl
     }
   };
 
-  const handleLogout = () => {
-    window.location.href = '/login';
+  const handleLogout = async () => {
+    await logout();
   };
 
   const navItems = [

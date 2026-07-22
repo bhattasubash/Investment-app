@@ -75,9 +75,11 @@ export class JwtAuthGuard implements CanActivate {
         })
       );
       
-      // Allow extracting access token from both user web-app or admin-panel cookies
-      if (parsedCookies['access_token']) {
-        return parsedCookies['access_token'];
+      // Keep admin and investor sessions independent when both apps share a host.
+      const isAdminRoute = request.originalUrl?.startsWith('/api/admin/') || request.url?.startsWith('/api/admin/');
+      const cookieName = isAdminRoute ? 'admin_access_token' : 'access_token';
+      if (parsedCookies[cookieName]) {
+        return parsedCookies[cookieName];
       }
     }
 

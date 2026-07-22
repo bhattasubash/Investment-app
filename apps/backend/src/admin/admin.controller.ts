@@ -17,7 +17,7 @@ export class AdminController {
     const isProduction = process.env.NODE_ENV === 'production';
     
     // Admins use a separate 2-hour session expiry
-    res.cookie('access_token', accessToken, {
+    res.cookie('admin_access_token', accessToken, {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
@@ -28,7 +28,7 @@ export class AdminController {
 
   private clearTokenCookies(res: express.Response) {
     const isProduction = process.env.NODE_ENV === 'production';
-    res.cookie('access_token', '', {
+    res.cookie('admin_access_token', '', {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',

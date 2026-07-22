@@ -302,7 +302,7 @@ export class AuthService {
    */
   async forgotPassword(email: string) {
     const user = await this.prisma.user.findUnique({
-      where: { email },
+      where: { email: email.trim().toLowerCase() },
     });
 
     if (!user) {
@@ -325,21 +325,28 @@ export class AuthService {
     // Log the reset token and target recipient for debugging delivery issues (dev only).
     console.log(`[AuthService] Password reset requested. token=${resetToken} userId=${user.id} recipient=${recipient}`);
 
-    await this.mailService.sendStyledMail({
-      to: recipient,
-      subject: 'Reset Your Password — Investment Platform',
-      title: 'Password Reset Request',
-      bodyContent: `
-        <p>Hello ${user.fullName},</p>
-        <p>We received a request to reset the password associated with your account on the Investment Platform.</p>
-        <p>To proceed, please click the button below to configure your new credentials. This secure link is valid for <strong>15 minutes</strong>.</p>
-      `,
-      text: `Hello ${user.fullName},\n\nWe received a request to reset your password on the Investment Platform. Please use the following link to reset your password:\n\n${resetUrl}\n\nThis link is valid for 15 minutes.`,
-      buttonText: 'Reset Password',
-      buttonUrl: resetUrl,
-    }).catch(err => {
+    try {
+      await this.mailService.sendStyledMail({
+        to: recipient,
+        subject: 'Reset Your Password — Investment Platform',
+        title: 'Password Reset Request',
+        bodyContent: `
+          <p>Hello ${user.fullName},</p>
+          <p>We received a request to reset the password associated with your account on the Investment Platform.</p>
+          <p>To proceed, please click the button below to configure your new credentials. This secure link is valid for <strong>15 minutes</strong>.</p>
+        `,
+        text: `Hello ${user.fullName},\n\nWe received a request to reset your password on the Investment Platform. Please use the following link to reset your password:\n\n${resetUrl}\n\nThis link is valid for 15 minutes.`,
+        buttonText: 'Reset Password',
+        buttonUrl: resetUrl,
+      });
+    } catch (err: any) {
+      await this.redisService.del(`password-reset:${resetToken}`);
       console.error(`[AuthService] Failed to send password reset email to ${recipient}:`, err?.message || err);
-    });
+      throw new BadRequestException({
+        message: 'The reset email could not be delivered. Please try again later.',
+        errorCode: 'ERR_AUTH_EMAIL_DELIVERY',
+      });
+    }
   }
 
   /**

@@ -26,10 +26,10 @@ async function apiCall(method, path, body = null, cookie = '') {
   const setCookie = res.headers.get('set-cookie');
   let newCookie = cookie;
   if (setCookie) {
-    const access = setCookie.match(/access_token=([^;]+)/);
+    const access = setCookie.match(/((?:admin_)?access_token)=([^;]+)/);
     const refresh = setCookie.match(/refresh_token=([^;]+)/);
     let parts = [];
-    if (access) parts.push(`access_token=${access[1]}`);
+    if (access) parts.push(`${access[1]}=${access[2]}`);
     if (refresh) parts.push(`refresh_token=${refresh[1]}`);
     if (parts.length > 0) newCookie = parts.join('; ');
   }

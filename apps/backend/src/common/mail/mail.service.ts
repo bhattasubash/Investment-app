@@ -124,13 +124,18 @@ export class MailService implements OnModuleInit {
 
     console.log(`[MailService] Dispatching email. from=${this.fromEmail} to=${toAddress} subject=${options.subject}`);
 
-    await this.transporter.sendMail({
+    const delivery = await this.transporter.sendMail({
       from: `"${this.fromName}" <${this.fromEmail}>`,
       to: toAddress,
       subject: options.subject,
       text: options.text,
       html: options.html,
     });
+
+    console.log(
+      `[MailService] SMTP delivery accepted=${delivery.accepted.join(',') || 'none'} ` +
+      `rejected=${delivery.rejected.join(',') || 'none'} messageId=${delivery.messageId}`,
+    );
   }
 
   /**
