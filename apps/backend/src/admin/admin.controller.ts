@@ -241,4 +241,51 @@ export class AdminController {
       data: logs,
     };
   }
+
+  @Post('announcements/broadcast')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  @UseInterceptors(AuditLogInterceptor)
+  async broadcastAnnouncement(
+    @CurrentUser('userId') adminId: string,
+    @Body() body: { title: string; message: string },
+  ) {
+    const result = await this.adminService.broadcastAnnouncement(adminId, body.title, body.message);
+    return {
+      success: true,
+      message: `Announcement broadcasted to ${result.totalUsersNotified} users via in-app notifications and email.`,
+      data: result,
+    };
+  }
+
+  @Post('investments/bulk-preview')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  async bulkPreviewInvestments(
+    @CurrentUser('userId') adminId: string,
+    @Body() body: { rawCsv?: string; rows?: Array<{ email?: string; userId?: string; amount?: number; description?: string }> },
+  ) {
+    const preview = await this.adminService.bulkPreviewInvestments(adminId, body);
+    return {
+      success: true,
+      message: `Bulk update preview generated: ${preview.summary.validCount} valid rows, ${preview.summary.invalidCount} invalid rows.`,
+      data: preview,
+    };
+  }
+
+  @Post('investments/bulk-confirm')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @UseInterceptors(AuditLogInterceptor)
+  async bulkConfirmInvestments(
+    @CurrentUser('userId') adminId: string,
+    @Body('previewToken') previewToken: string,
+  ) {
+    const result = await this.adminService.bulkConfirmInvestments(adminId, previewToken);
+    return {
+      success: true,
+      message: `Bulk wallet updates confirmed & executed: ${result.successCount} wallets credited with ${result.totalCreditedUsdt} USDT.`,
+      data: result,
+    };
+  }
 }

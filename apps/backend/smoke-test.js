@@ -135,6 +135,7 @@ async function runTests() {
     },
     body: JSON.stringify({
       amount: '1000.00000000',
+      txid: 'e2e' + '0'.repeat(57) + '1000',
       transactionReference: 'TX-REF- smoke-test',
     }),
   });

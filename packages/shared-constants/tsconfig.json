@@ -1,6 +1,8 @@
 {
   "extends": "@investment-platform/config-typescript/base.json",
   "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "node",
     "outDir": "./dist"
   },
   "include": ["src"]

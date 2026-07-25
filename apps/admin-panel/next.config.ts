@@ -9,6 +9,9 @@ if (process.env.VERCEL && (!backendApiUrl || /localhost|127\.0\.0\.1|\.vercel\.a
 
 const nextConfig: NextConfig = {
   async rewrites() {
+    if (process.env.VERCEL && !backendApiUrl) {
+      return [];
+    }
     return [
       {
         source: '/api/:path*',

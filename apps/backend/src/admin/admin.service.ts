@@ -5,6 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { ReferralService } from '../referral/referral.service';
 import { NotificationService } from '../notification/notification.service';
+import { MailService } from '../common/mail/mail.service';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { Prisma } from '@prisma/client';
@@ -18,6 +19,7 @@ export class AdminService {
     @Inject(ConfigService) private configService: ConfigService,
     @Inject(ReferralService) private referralService: ReferralService,
     @Inject(NotificationService) private notificationService: NotificationService,
+    @Inject(MailService) private mailService: MailService,
   ) {}
 
   /**
@@ -531,5 +533,323 @@ export class AdminService {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  /**
+   * Broadcasts a system announcement to all active users via in-app notifications and SMTP emails (FR-ANN-001..006).
+   */
+  /**
+   * Broadcasts a system announcement to all active users (FR-ANN-001..006).
+   * Uses Expo Push Notifications as the primary delivery channel, and dispatches email alerts.
+   * Personal Gmail SMTP bulk sending is gated by default to protect against account rate-limiting/suspension.
+   */
+  async broadcastAnnouncement(adminId: string, title: string, message: string) {
+    if (!title || !message) {
+      throw new BadRequestException('Announcement title and message body are required.');
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: { accountStatus: 'ACTIVE' },
+      select: { id: true, email: true, fullName: true },
+    });
+
+    const userIds = users.map((u) => u.id);
+
+    // 1. Create in-app notifications
+    for (const user of users) {
+      await this.prisma.notification.create({
+        data: {
+          userId: user.id,
+          type: 'ANNOUNCEMENT',
+          title,
+          message,
+          channel: 'BOTH',
+          isRead: false,
+        },
+      });
+    }
+
+    // 2. Primary Channel: Dispatch Expo Push Notifications to all active user devices
+    const pushResult = await this.notificationService.sendPushNotifications(
+      userIds,
+      `📢 ${title}`,
+      message,
+      { type: 'ANNOUNCEMENT' },
+    );
+
+    // 3. Secondary Channel: Email Delivery (gated if using personal Gmail without explicit override)
+    const smtpHost = this.configService.get<string>('SMTP_HOST') || '';
+    const allowGmailBulk = this.configService.get<string>('ALLOW_GMAIL_BULK_BROADCAST') === 'true';
+    const isGmailSmtp = smtpHost.includes('gmail.com');
+
+    let emailSentCount = 0;
+    if (isGmailSmtp && !allowGmailBulk) {
+      console.warn(
+        `⚠️ [AdminService] Personal Gmail SMTP detected (${smtpHost}). Email broadcast to ${users.length} users GATED by default to prevent Gmail account suspension. ` +
+        `Set ALLOW_GMAIL_BULK_BROADCAST=true or configure a dedicated transactional provider (Resend/SendGrid/SES). ` +
+        `Push notifications were successfully delivered to ${pushResult.sentCount} devices.`,
+      );
+    } else {
+      for (const user of users) {
+        if (user.email) {
+          this.mailService.sendStyledMail({
+            to: user.email,
+            subject: `📢 ${title} — Investment Platform`,
+            title: title,
+            bodyContent: `
+              <p>Hello ${user.fullName},</p>
+              <p>${message}</p>
+            `,
+            text: `Hello ${user.fullName},\n\n${message}`,
+          }).catch((err) => {
+            console.error(`[AdminService] Failed to send announcement email to ${user.email}:`, err.message || err);
+          });
+          emailSentCount++;
+        }
+      }
+    }
+
+    await this.prisma.auditLog.create({
+      data: {
+        eventType: 'EVENT_ANNOUNCEMENT_BROADCAST',
+        adminId,
+        description: `Broadcasted announcement "${title}" to ${users.length} users. Push sent: ${pushResult.sentCount} devices. Email sent: ${emailSentCount}.`,
+        result: 'SUCCESS',
+      },
+    });
+
+    return {
+      totalUsersNotified: users.length,
+      pushSentCount: pushResult.sentCount,
+      emailSentCount,
+      gmailGated: isGmailSmtp && !allowGmailBulk,
+    };
+  }
+
+  /**
+   * Step 1 of Bulk Wallet Tool: Parses CSV/Input lines, validates users and amounts,
+   * separates valid and invalid rows, and issues a 10-minute preview token (FR-INV-ADM-004..006).
+   * NO balance changes are performed during preview.
+   */
+  async bulkPreviewInvestments(
+    adminId: string,
+    payload: { rawCsv?: string; rows?: Array<{ email?: string; userId?: string; amount?: number; description?: string }> },
+  ) {
+    let parsedRows: Array<{ email?: string; userId?: string; amount?: number; description?: string }> = [];
+
+    if (payload.rawCsv && typeof payload.rawCsv === 'string') {
+      const lines = payload.rawCsv.trim().split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith('#') || line.startsWith('email,')) continue;
+
+        const parts = line.split(',').map((p) => p.trim().replace(/^["']|["']$/g, ''));
+        if (parts.length >= 2) {
+          const identifier = parts[0];
+          const amountNum = parseFloat(parts[1]);
+          const desc = parts[2] || 'Batch administrative wallet balance adjustment';
+          parsedRows.push({
+            email: identifier.includes('@') ? identifier : undefined,
+            userId: !identifier.includes('@') ? identifier : undefined,
+            amount: amountNum,
+            description: desc,
+          });
+        }
+      }
+    } else if (Array.isArray(payload.rows)) {
+      parsedRows = payload.rows;
+    }
+
+    if (parsedRows.length === 0) {
+      throw new BadRequestException('No data rows found in upload payload.');
+    }
+
+    const validRows: Array<{
+      rowNumber: number;
+      userId: string;
+      email: string;
+      fullName: string;
+      amount: number;
+      currentBalance: string;
+      newBalance: string;
+      description: string;
+    }> = [];
+
+    const invalidRows: Array<{
+      rowNumber: number;
+      identifier: string;
+      amount: any;
+      reason: string;
+    }> = [];
+
+    let totalAmountToCredit = new Prisma.Decimal(0);
+
+    for (let idx = 0; idx < parsedRows.length; idx++) {
+      const row = parsedRows[idx];
+      const rowNum = idx + 1;
+      const identifier = row.email || row.userId || 'Unknown';
+
+      if (row.amount === undefined || isNaN(Number(row.amount)) || Number(row.amount) <= 0) {
+        invalidRows.push({
+          rowNumber: rowNum,
+          identifier,
+          amount: row.amount,
+          reason: 'Amount must be a positive number greater than 0.',
+        });
+        continue;
+      }
+
+      const user = await this.prisma.user.findFirst({
+        where: {
+          OR: [
+            row.userId ? { id: row.userId } : undefined,
+            row.email ? { email: row.email.trim().toLowerCase() } : undefined,
+          ].filter(Boolean) as any,
+        },
+        include: { wallet: true },
+      });
+
+      if (!user || !user.wallet) {
+        invalidRows.push({
+          rowNumber: rowNum,
+          identifier,
+          amount: row.amount,
+          reason: `No registered user wallet found matching "${identifier}".`,
+        });
+        continue;
+      }
+
+      const amountDec = new Prisma.Decimal(row.amount);
+      const currentBal = user.wallet.currentBalance;
+      const newBal = currentBal.add(amountDec);
+
+      validRows.push({
+        rowNumber: rowNum,
+        userId: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        amount: Number(row.amount),
+        currentBalance: currentBal.toString(),
+        newBalance: newBal.toString(),
+        description: row.description || 'Batch wallet balance adjustment',
+      });
+
+      totalAmountToCredit = totalAmountToCredit.add(amountDec);
+    }
+
+    const previewToken = randomUUID();
+    const previewData = {
+      adminId,
+      previewToken,
+      validRows,
+      invalidRows,
+      summary: {
+        totalRows: parsedRows.length,
+        validCount: validRows.length,
+        invalidCount: invalidRows.length,
+        totalAmountToCredit: totalAmountToCredit.toString(),
+      },
+      createdAt: new Date().toISOString(),
+    };
+
+    // Cache preview session in Redis for 10 minutes (600s)
+    await this.redisService.set(`bulk-preview:${previewToken}`, JSON.stringify(previewData), 600);
+
+    return previewData;
+  }
+
+  /**
+   * Step 2 of Bulk Wallet Tool: Requires explicit confirmation of previewToken,
+   * executing balance credits ONLY for validated rows in database transaction (FR-INV-ADM-004..006).
+   */
+  async bulkConfirmInvestments(adminId: string, previewToken: string) {
+    if (!previewToken) {
+      throw new BadRequestException('previewToken is required for bulk confirmation.');
+    }
+
+    const rawData = await this.redisService.get(`bulk-preview:${previewToken}`);
+    if (!rawData) {
+      throw new BadRequestException({
+        message: 'Bulk update preview session has expired or is invalid. Please re-upload and preview the file.',
+        errorCode: 'ERR_BULK_EXPIRED',
+      });
+    }
+
+    const preview = JSON.parse(rawData);
+    const validRows = preview.validRows || [];
+
+    if (validRows.length === 0) {
+      throw new BadRequestException('Preview contains 0 valid rows to process.');
+    }
+
+    let successCount = 0;
+    let totalCredited = new Prisma.Decimal(0);
+
+    for (const item of validRows) {
+      const addedDecimal = new Prisma.Decimal(item.amount);
+
+      await this.prisma.$transaction(async (tx) => {
+        // Lock row pessimistic update
+        await tx.$executeRaw`SELECT * FROM wallets WHERE "userId" = ${item.userId}::uuid FOR UPDATE`;
+
+        const wallet = await tx.wallet.findUnique({ where: { userId: item.userId } });
+        if (!wallet) return;
+
+        const balanceBefore = wallet.currentBalance;
+        const balanceAfter = balanceBefore.add(addedDecimal);
+
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: {
+            currentBalance: balanceAfter,
+            totalDeposited: wallet.totalDeposited.add(addedDecimal),
+          },
+        });
+
+        await tx.transaction.create({
+          data: {
+            userId: item.userId,
+            type: 'MANUAL_ADJUSTMENT',
+            amount: addedDecimal,
+            balanceBefore,
+            balanceAfter,
+            status: 'COMPLETED',
+            description: item.description || 'Batch wallet balance adjustment by Administrator.',
+          },
+        });
+
+        await tx.notification.create({
+          data: {
+            userId: item.userId,
+            type: 'INVESTMENT',
+            title: 'Wallet Balance Adjusted',
+            message: `Your investment wallet balance has been updated by ${addedDecimal.toString()} USDT.`,
+            channel: 'BOTH',
+            isRead: false,
+          },
+        });
+
+        successCount++;
+        totalCredited = totalCredited.add(addedDecimal);
+      });
+    }
+
+    // Record audit trail
+    await this.prisma.auditLog.create({
+      data: {
+        eventType: 'EVENT_BULK_INVESTMENT_UPDATE',
+        adminId,
+        description: `Executed confirmed bulk wallet update: ${successCount} user wallets credited, total ${totalCredited.toString()} USDT.`,
+        result: 'SUCCESS',
+      },
+    });
+
+    // Invalidate preview token
+    await this.redisService.del(`bulk-preview:${previewToken}`);
+
+    return {
+      successCount,
+      totalCreditedUsdt: totalCredited.toString(),
+    };
   }
 }

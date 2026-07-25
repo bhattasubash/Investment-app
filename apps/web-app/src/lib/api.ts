@@ -81,9 +81,12 @@ async function request<T>(
       result = await response.json();
     } else {
       const text = await response.text();
+      const isUnconfiguredBackend = response.status === 404 || text.includes('DNS_HOSTNAME_RESOLVED_PRIVATE') || text.includes('The page could not be found');
       result = {
         success: response.ok,
-        message: text || response.statusText,
+        message: isUnconfiguredBackend
+          ? 'Backend API is unavailable. Ensure BACKEND_API_URL is configured in your Vercel project settings.'
+          : (text || response.statusText),
       };
     }
 

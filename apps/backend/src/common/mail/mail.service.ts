@@ -16,7 +16,8 @@ export class MailService implements OnModuleInit {
 
   private initTransporter() {
     const host = this.configService.get<string>('SMTP_HOST') || 'smtp.gmail.com';
-    const port = this.configService.get<number>('SMTP_PORT') || 587;
+    const portRaw = this.configService.get<any>('SMTP_PORT') || 587;
+    const port = Number(portRaw);
     const user = this.configService.get<string>('SMTP_USER');
     const pass = this.configService.get<string>('SMTP_PASSWORD');
 
@@ -28,6 +29,9 @@ export class MailService implements OnModuleInit {
       port,
       secure: port === 465,
       auth: user && pass ? { user, pass } : undefined,
+      tls: {
+        rejectUnauthorized: false,
+      },
     });
   }
 

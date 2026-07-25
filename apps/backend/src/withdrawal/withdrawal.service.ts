@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TotpService } from '../totp/totp.service';
 import { ConfigService } from '@nestjs/config';
 import { CreateWithdrawalInput } from '@investment-platform/shared-validators';
+import { WITHDRAWAL_FEE_PERCENT, LOCK_PERIOD_DAYS, MAX_DAILY_WITHDRAWAL_LIMIT_USDT } from '@investment-platform/shared-constants';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
@@ -67,7 +68,7 @@ export class WithdrawalService {
     }
 
     // Calculate fees (12% of requested amount) and net payout
-    const feePercent = parseFloat(this.configService.get<string>('DEFAULT_WITHDRAWAL_FEE_PERCENT') || '12');
+    const feePercent = parseFloat(this.configService.get<string>('DEFAULT_WITHDRAWAL_FEE_PERCENT') || String(WITHDRAWAL_FEE_PERCENT));
     const feeRatio = new Prisma.Decimal(feePercent).div(100);
     const processingFee = amountVal.mul(feeRatio);
     const netAmount = amountVal.sub(processingFee);
@@ -105,7 +106,7 @@ export class WithdrawalService {
         });
       }
 
-      const lockPeriodDays = parseInt(this.configService.get<string>('DEFAULT_WITHDRAWAL_LOCK_DAYS') || '90', 10);
+      const lockPeriodDays = parseInt(this.configService.get<string>('DEFAULT_WITHDRAWAL_LOCK_DAYS') || String(LOCK_PERIOD_DAYS), 10);
       const lockExpiryDate = new Date(firstApprovedDeposit.approvalDate);
       lockExpiryDate.setDate(lockExpiryDate.getDate() + lockPeriodDays);
 

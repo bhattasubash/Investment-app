@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "FUNDNEST Mobile",
+    "slug": "investment-platform",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.minuszero.fundnest"
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false,
+      "package": "com.minuszero.fundnest"
+    }
+  }
+}

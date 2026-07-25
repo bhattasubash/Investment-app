@@ -14,6 +14,7 @@ import {
   X,
   Bell,
   Search,
+  Megaphone,
   ShieldCheck
 } from 'lucide-react';
 import { getCookie, eraseCookie } from '@investment-platform/shared-utils';
@@ -95,6 +96,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       name: 'Audit Logs',
       href: '/audit',
       icon: <ShieldCheck className="nav-icon" />,
+    },
+    {
+      name: 'Announcements & Bulk',
+      href: '/announcements',
+      icon: <Megaphone className="nav-icon" />,
     },
   ];
 

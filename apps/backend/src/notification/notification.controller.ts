@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Body, UseGuards, BadRequestException, Inject } from '@nestjs/common';
+import { Controller, Get, Put, Post, Body, UseGuards, BadRequestException, Inject } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -40,6 +40,40 @@ export class NotificationController {
     return {
       success: true,
       message: 'All notifications marked as read.',
+    };
+  }
+
+  @Post('push-token')
+  async registerPushToken(
+    @CurrentUser('userId') userId: string,
+    @Body() body: { token: string; deviceType?: string },
+  ) {
+    if (!body.token) {
+      throw new BadRequestException('Expo push token string is required.');
+    }
+
+    const deviceToken = await this.notificationService.registerDeviceToken(
+      userId,
+      body.token,
+      body.deviceType,
+    );
+
+    return {
+      success: true,
+      message: 'Device push token registered successfully.',
+      data: deviceToken,
+    };
+  }
+
+  @Post('push-token/unregister')
+  async unregisterPushToken(@Body('token') token: string) {
+    if (!token) {
+      throw new BadRequestException('Token string is required.');
+    }
+    await this.notificationService.removeDeviceToken(token);
+    return {
+      success: true,
+      message: 'Device push token unregistered successfully.',
     };
   }
 }

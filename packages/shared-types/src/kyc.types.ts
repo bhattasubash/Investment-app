@@ -1,9 +1,11 @@
+export type KycStatus = 'NOT_STARTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export type KycDocumentType = 'PASSPORT' | 'NATIONAL_ID' | 'DRIVING_LICENSE';
 
 export interface KycSubmission {
   id: string;
   userId: string;
-  status: import('./user.types').KycStatus;
+  status: KycStatus;
   documentType: KycDocumentType | null;
   documentUrl: string | null;
   selfieUrl: string | null;

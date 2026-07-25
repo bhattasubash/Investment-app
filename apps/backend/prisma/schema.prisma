@@ -124,6 +124,7 @@ model User {
   referralsReceived Referral[]         @relation("ReferredReferrals")
   notifications     Notification[]
   compoundings      DailyCompounding[]
+  deviceTokens      DeviceToken[]
 
   @@index([referredBy])
   @@index([accountStatus])
@@ -338,4 +339,19 @@ model SystemSetting {
   updatedAt   DateTime @updatedAt @db.Timestamptz
 
   @@map("system_settings")
+}
+
+/// Stores Expo push tokens registered by user mobile devices.
+model DeviceToken {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  token      String   @unique @db.VarChar(255)
+  deviceType String?  @db.VarChar(50)
+  createdAt  DateTime @default(now()) @db.Timestamptz
+  updatedAt  DateTime @updatedAt @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
 }

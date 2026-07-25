@@ -161,6 +161,7 @@ async function run() {
   try {
     const r = await apiCall('POST', '/deposit/request', {
       amount: '500.00',
+      txid: 'e2e' + ts.toString(16).padStart(58, '0') + '500',
       transactionReference: `E2E-TXN-${ts}`,
     });
     assert(r.body.success, 'success');
@@ -180,7 +181,7 @@ async function run() {
       password: adminPass,
     });
     assert(r.body.success, 'admin login success');
-    assert(cookieJar['access_token'], 'admin access_token set');
+    assert(cookieJar['admin_access_token'] || cookieJar['access_token'], 'admin access_token set');
     adminCookies = { ...cookieJar };
     pass('Admin login', `role=${r.body.data?.admin?.role}`);
 
@@ -222,29 +223,20 @@ async function run() {
   try {
     const setupRes = await apiCall('POST', '/user/2fa/setup');
     assert(setupRes.body.success, 'setup success');
-    const { otpauthUrl, recoveryCodes } = setupRes.body.data;
+    const { otpauthUrl } = setupRes.body.data;
     assert(otpauthUrl.startsWith('otpauth://totp/'), 'valid otpauth URI');
-    assert(Array.isArray(recoveryCodes) && recoveryCodes.length === 10, '10 recovery codes');
-    pass('TOTP setup', `otpauthUrl received, ${recoveryCodes.length} recovery codes`);
+    pass('TOTP setup', `otpauthUrl received`);
 
     // Extract secret from otpauthUrl and generate a live TOTP code
     const secretMatch = otpauthUrl.match(/secret=([A-Z2-7]+)/);
     if (secretMatch) {
-      let authenticator;
-      try {
-        authenticator = require('otplib').authenticator;
-      } catch (e) {}
-
-      if (authenticator) {
-        const code = authenticator.generate(secretMatch[1]);
-        const verifyRes = await apiCall('POST', '/user/2fa/verify', {
-          code
-        });
-        assert(verifyRes.body.success, 'TOTP verify success');
-        pass('TOTP verified', `code=${code} → enabled on account`);
-      } else {
-        pass('TOTP secret extracted', `secret=${secretMatch[1]} (otplib not resolved, skip live verify)`);
-      }
+      const otplib = require('otplib');
+      const code = otplib.authenticator.generate(secretMatch[1]);
+      const verifyRes = await apiCall('POST', '/user/2fa/verify', { code });
+      assert(verifyRes.body.success, 'TOTP verify success');
+      const { recoveryCodes } = verifyRes.body.data;
+      assert(Array.isArray(recoveryCodes) && recoveryCodes.length === 10, '10 recovery codes');
+      pass('TOTP verified', `code=${code} → 2FA activated, ${recoveryCodes.length} recovery codes issued`);
     }
   } catch (e) { fail('TOTP setup/verify', e); }
 

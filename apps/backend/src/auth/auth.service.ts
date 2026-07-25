@@ -314,11 +314,21 @@ export class AuthService {
     // Cache reset token in Redis with a 15-minute expiration
     await this.redisService.set(`password-reset:${resetToken}`, user.id, 15 * 60);
 
+    await this.prisma.auditLog.create({
+      data: {
+        eventType: 'EVENT_PASSWORD_RESET_REQUESTED',
+        userId: user.id,
+        description: `Password reset requested for ${user.email}. token=${resetToken}`,
+        result: 'SUCCESS',
+      },
+    });
+
     // Send password reset email using SMTP.
     // Use the canonical email address fetched from the database (user.email)
     // to avoid accidentally sending the reset link to the authenticated SMTP sender
     // or any other incorrect recipient.
-    const resetUrl = `${this.configService.get('WEB_APP_URL')}/reset-password?token=${resetToken}`;
+    const webAppUrl = (this.configService.get<string>('WEB_APP_URL') || 'http://localhost:3000').replace(/\/$/, '');
+    const resetUrl = `${webAppUrl}/reset-password?token=${resetToken}`;
 
     const recipient = user.email;
 

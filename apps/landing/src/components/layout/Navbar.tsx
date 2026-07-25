@@ -6,11 +6,8 @@ import { Button } from '@investment-platform/ui';
 import styles from './Navbar.module.css';
 
 export const Navbar: React.FC = () => {
-  const handleScrollToDownload = () => {
-    const element = document.getElementById('download-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleDownloadAndroid = () => {
+    window.location.href = 'https://expo.dev/artifacts/eas/_JU-G2MYoxAXysdkoSGM1Ws7tLAcrWA_HWn5FW_3o5M.apk';
   };
 
   const handleLaunchWebApp = () => {
@@ -46,7 +43,7 @@ export const Navbar: React.FC = () => {
           <Button
             variant="gradient"
             size="sm"
-            onClick={handleScrollToDownload}
+            onClick={handleDownloadAndroid}
           >
             Download App
           </Button>

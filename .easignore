@@ -1,0 +1,9 @@
+# EAS Build Ignore
+node_modules
+.git
+.next
+dist
+apps/admin-panel
+apps/web-app
+apps/landing
+apps/backend

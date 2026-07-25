@@ -74,6 +74,10 @@ export class AuthController {
       message: 'Registration completed successfully.',
       data: {
         user: result.user,
+        tokens: {
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+        },
       },
     };
   }
@@ -92,6 +96,10 @@ export class AuthController {
       message: 'Login completed successfully.',
       data: {
         user: result.user,
+        tokens: {
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+        },
       },
     };
   }
@@ -114,6 +122,7 @@ export class AuthController {
   async refreshToken(@Req() req: express.Request, @Res({ passthrough: true }) res: express.Response) {
     let token: string | undefined;
 
+    // 1. Check cookies (web client)
     const rawCookie = req.headers.cookie;
     if (rawCookie) {
       const parsedCookies = Object.fromEntries(
@@ -125,9 +134,17 @@ export class AuthController {
       token = parsedCookies['refresh_token'];
     }
 
+    // 2. Check request body or Authorization header (mobile / non-browser client)
+    if (!token && req.body?.refreshToken) {
+      token = req.body.refreshToken;
+    }
+    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
     if (!token) {
       throw new UnauthorizedException({
-        message: 'Refresh token is missing from cookies.',
+        message: 'Refresh token is missing from request.',
         errorCode: 'ERR_AUTH_006',
       });
     }
@@ -138,6 +155,12 @@ export class AuthController {
     return {
       success: true,
       message: 'Tokens refreshed successfully.',
+      data: {
+        tokens: {
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+        },
+      },
     };
   }
 

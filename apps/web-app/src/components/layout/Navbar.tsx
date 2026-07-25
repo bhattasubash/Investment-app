@@ -12,6 +12,10 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  const handleDownloadAndroid = () => {
+    window.location.href = 'https://expo.dev/artifacts/eas/_JU-G2MYoxAXysdkoSGM1Ws7tLAcrWA_HWn5FW_3o5M.apk';
+  };
+
   const handleLaunchWebApp = () => {
     window.location.href = '/login';
   };

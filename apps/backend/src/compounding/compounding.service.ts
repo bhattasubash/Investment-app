@@ -4,6 +4,7 @@ import { RedisService } from '../redis/redis.service';
 import { Cron } from '@nestjs/schedule';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { DAILY_COMPOUNDING_RATE_RATIO } from '@investment-platform/shared-constants';
 
 @Injectable()
 export class CompoundingService {
@@ -49,7 +50,7 @@ export class CompoundingService {
     let successCount = 0;
     let failCount = 0;
 
-    const rate = new Prisma.Decimal('0.01'); // 1% daily interest
+    const rate = new Prisma.Decimal(String(DAILY_COMPOUNDING_RATE_RATIO)); // 1% daily interest
 
     for (const wallet of wallets) {
       try {

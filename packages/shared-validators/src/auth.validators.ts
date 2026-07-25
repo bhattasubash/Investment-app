@@ -1,24 +1,24 @@
 import { z } from 'zod';
 
 export const registerSchema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().regex(/^\+?[1-9]\d{7,14}$/, 'Invalid phone number'),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
+  phone: z.string().trim().regex(/^\+?[1-9]\d{7,14}$/, 'Invalid phone number'),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-  referralCode: z.string().optional(),
+  referralCode: z.string().trim().optional(),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
 });
 
 export const resetPasswordSchema = z.object({
-  token: z.string().min(1),
+  token: z.string().trim().min(1),
   newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
   confirmPassword: z.string().min(1),
 }).refine((data) => data.newPassword === data.confirmPassword, {
@@ -27,8 +27,8 @@ export const resetPasswordSchema = z.object({
 });
 
 export const verifyOtpSchema = z.object({
-  email: z.string().email(),
-  otp: z.string().length(6, 'OTP must be 6 digits'),
+  email: z.string().trim().toLowerCase().email(),
+  otp: z.string().trim().length(6, 'OTP must be 6 digits'),
 });
 
 export const changePasswordSchema = z.object({

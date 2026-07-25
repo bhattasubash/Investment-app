@@ -6,11 +6,8 @@ import { Button } from '@investment-platform/ui';
 import styles from './Hero.module.css';
 
 export const Hero: React.FC = () => {
-  const handleScrollToDownload = () => {
-    const element = document.getElementById('download-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleDownloadAndroid = () => {
+    window.location.href = '/assets/downloads/fundnest.apk';
   };
 
   const handleLaunchWebApp = () => {
@@ -33,7 +30,7 @@ export const Hero: React.FC = () => {
               variant="gradient"
               size="lg"
               icon="android"
-              onClick={handleScrollToDownload}
+              onClick={handleDownloadAndroid}
               className={styles.downloadBtn}
             >
               Download for Android
