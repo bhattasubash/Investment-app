@@ -6,12 +6,11 @@ import styles from './CTA.module.css';
 
 export const CTA: React.FC = () => {
   const handleDownloadAndroid = () => {
-    // APK private private download endpoint
-    window.location.href = '/assets/downloads/fundnest.apk';
+    window.location.href = 'https://expo.dev/artifacts/eas/C63cE-VQmhTzZ-yx3NIOg3x4oEv0w3g7gC-PMyJDsEI.apk';
   };
 
   const handleLaunchWebApp = () => {
-    window.location.href = 'http://localhost:3001/login';
+    window.location.href = process.env.NEXT_PUBLIC_WEB_APP_URL || 'http://localhost:3001/login';
   };
 
   return (
