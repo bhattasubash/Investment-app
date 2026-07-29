@@ -73,7 +73,7 @@ sudo systemctl start fail2ban
 git clone https://github.com/noreply1fundnest-pixel/fundnest.git /var/www/fundnest
 cd /var/www/fundnest
 
-# Checkout Release Candidate tag
+# IMPORTANT: Always checkout the exact Release Candidate tag for staging
 git checkout v1.0.0-rc1
 
 # Configure Environment Variables
