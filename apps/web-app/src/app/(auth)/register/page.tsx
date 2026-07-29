@@ -59,6 +59,7 @@ function RegisterForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [activeModal, setActiveModal] = useState<null | 'agreement' | 'complaint' | 'conflict' | 'risk' | 'privacy'>(null);
 
   // Auto-fill referral code from URL search param if present (e.g. ?ref=CODE)
   useEffect(() => {
@@ -125,6 +126,39 @@ function RegisterForm() {
     window.location.href = '/login';
   };
 
+  const openModal = (type: 'agreement' | 'complaint' | 'conflict' | 'risk' | 'privacy') => {
+    setActiveModal(type);
+  };
+
+  const closeModal = () => {
+    setActiveModal(null);
+  };
+
+  const modalContent = {
+    agreement: {
+      title: 'Client Agreement',
+      body: 'By creating an account, you agree to comply with our platform terms, use the services responsibly, and provide accurate registration information. You also acknowledge that any investment activity is subject to our internal approval and risk controls.',
+    },
+    complaint: {
+      title: 'Complaint Handling Policy',
+      body: 'Clients may raise concerns through the support channel. We review complaints promptly, document the outcome, and communicate any resolution in line with our customer support policy.',
+    },
+    conflict: {
+      title: 'Conflict of Interest',
+      body: 'The platform may receive compensation linked to certain products or partner promotions. These conflicts are disclosed to users where applicable and are managed through internal governance controls.',
+    },
+    risk: {
+      title: 'Risk Acknowledgement',
+      body: 'Investing in financial products carries material risk, including the potential loss of capital. You confirm that you understand these risks and that you are making an informed decision.',
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      body: 'We use your provided information to create and maintain your account, process transactions, communicate service updates, and meet legal and security obligations. Your data is protected according to our privacy practices and applicable regulations.',
+    },
+  };
+
+  const selectedModal = activeModal ? modalContent[activeModal] : null;
+
   return (
     <main className={styles.mainCard}>
       {/* Brand Header */}
@@ -151,6 +185,20 @@ function RegisterForm() {
         <div className={styles.errorBanner}>
           <AlertCircle size={18} style={{ flexShrink: 0 }} />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {selectedModal && (
+        <div className={styles.modalOverlay} role="dialog" aria-modal="true" onClick={closeModal}>
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>{selectedModal.title}</h3>
+              <button type="button" className={styles.modalCloseBtn} onClick={closeModal} aria-label="Close document" >
+                ×
+              </button>
+            </div>
+            <p className={styles.modalBody}>{selectedModal.body}</p>
+          </div>
         </div>
       )}
 
@@ -319,25 +367,25 @@ function RegisterForm() {
             />
             <p className={styles.complianceText}>
               I have read and agree to the{' '}
-              <a className={styles.link} href="#">
+              <button type="button" className={styles.link} onClick={() => openModal('agreement')}>
                 Client Agreement
-              </a>
+              </button>
               ,{' '}
-              <a className={styles.link} href="#">
+              <button type="button" className={styles.link} onClick={() => openModal('complaint')}>
                 Complaint Handling Policy
-              </a>
+              </button>
               ,{' '}
-              <a className={styles.link} href="#">
+              <button type="button" className={styles.link} onClick={() => openModal('conflict')}>
                 Conflict of Interest
-              </a>
+              </button>
               ,{' '}
-              <a className={styles.link} href="#">
+              <button type="button" className={styles.link} onClick={() => openModal('risk')}>
                 Risk Acknowledgement
-              </a>
+              </button>
               , and{' '}
-              <a className={styles.link} href="#">
+              <button type="button" className={styles.link} onClick={() => openModal('privacy')}>
                 Privacy Policy
-              </a>
+              </button>
               .
             </p>
           </div>
@@ -389,9 +437,9 @@ function RegisterForm() {
 
       {/* Footer */}
       <footer className={styles.footer}>
-        <a className={styles.footerLink} href="#">
+        <button type="button" className={styles.footerLink} onClick={() => openModal('risk')}>
           Investing involves risk
-        </a>
+        </button>
       </footer>
     </main>
   );

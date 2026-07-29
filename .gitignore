@@ -50,3 +50,12 @@ ios/
 
 # Prisma
 prisma/*.db
+
+# Scratch Test Scripts & Backups
+backups/
+test-*.js
+test-*.ts
+query
+start
+stop
+setup-db.sql

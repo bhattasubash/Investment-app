@@ -1,6 +1,6 @@
-import { Controller, Post, Get, Body, Req, Res, UseGuards, UnauthorizedException, Inject } from '@nestjs/common';
+import { Controller, Post, Get, Body, Req, Res, UseGuards, UnauthorizedException, Inject, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { RegisterInput, LoginInput, registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from '@investment-platform/shared-validators';
+import { RegisterInput, LoginInput, registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, ChangePasswordInput } from '@investment-platform/shared-validators';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -184,6 +184,21 @@ export class AuthController {
     return {
       success: true,
       message: 'Password reset completed successfully.',
+    };
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async changePassword(
+    @CurrentUser('userId') userId: string,
+    @Body(new ZodValidationPipe(changePasswordSchema)) input: ChangePasswordInput,
+  ) {
+    await this.authService.changePassword(userId, input.currentPassword, input.newPassword);
+    return {
+      success: true,
+      message: 'Password changed successfully. All sessions have been terminated — please log in again.',
     };
   }
 

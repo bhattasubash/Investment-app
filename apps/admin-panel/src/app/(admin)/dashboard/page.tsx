@@ -11,6 +11,8 @@ import {
   ChevronRight,
   Loader2,
   RefreshCw,
+  AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatUSDT } from '@investment-platform/shared-utils';
@@ -51,22 +53,49 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState(new Date());
 
+  const [stats, setStats] = useState<{
+    totalUsers: number;
+    activeInvestors: number;
+    totalDeposits: string;
+    todayDeposits: string;
+    pendingDeposits: number;
+    totalWithdrawals: string;
+    todayWithdrawals: string;
+    pendingWithdrawals: number;
+    totalWalletGrowth: string;
+    todayWalletGrowth: string;
+  } | null>(null);
+
+  const [health, setHealth] = useState<{
+    database: 'healthy' | 'degraded';
+    redis: 'healthy' | 'degraded';
+    mail: 'healthy' | 'degraded';
+    checkedAt: string;
+  } | null>(null);
+  const [healthLoading, setHealthLoading] = useState(true);
+
   const fetchData = async () => {
     setIsLoading(true);
+    setHealthLoading(true);
     try {
-      const [deps, withs, usrs] = await Promise.all([
+      const [deps, withs, usrs, statsRes, healthRes] = await Promise.all([
         api.get<DepositRow[]>('/deposits'),
         api.get<WithdrawalRow[]>('/withdrawals'),
         api.get<UserRow[]>('/users'),
+        api.get<any>('/stats').catch(() => null),
+        api.get<any>('/health').catch(() => null),
       ]);
       setDeposits(deps);
       setWithdrawals(withs);
       setUsers(usrs);
+      if (statsRes) setStats(statsRes);
+      if (healthRes?.data) setHealth(healthRes.data);
       setLastRefreshed(new Date());
     } catch (err) {
       console.error('Failed to load dashboard data', err);
     } finally {
       setIsLoading(false);
+      setHealthLoading(false);
     }
   };
 
@@ -116,6 +145,39 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* ── Service Health Banner ─────────────────────────────────────── */}
+      {!healthLoading && health && (
+        (health.database === 'degraded' || health.redis === 'degraded' || health.mail === 'degraded') ? (
+          <div style={{
+            display: 'flex', alignItems: 'flex-start', gap: '12px',
+            padding: '14px 18px', marginBottom: '24px',
+            background: '#fff7ed', border: '1px solid #fdba74',
+            borderRadius: '10px', color: '#c2410c',
+          }}>
+            <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: '0.92rem' }}>⚠️ Service Degradation Detected</p>
+              <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: '#9a3412' }}>
+                {health.database === 'degraded' && <span style={{ display: 'block' }}>● <strong>Database</strong>: degraded — check PostgreSQL connectivity</span>}
+                {health.redis === 'degraded' && <span style={{ display: 'block' }}>● <strong>Redis</strong>: degraded — check Redis connection and password</span>}
+                {health.mail === 'degraded' && <span style={{ display: 'block' }}>● <strong>SMTP Mail</strong>: degraded — email delivery is unavailable. Check SMTP credentials or Gmail app password.</span>}
+              </p>
+              <p style={{ margin: '6px 0 0', fontSize: '0.76rem', color: '#9a3412' }}>Last checked: {new Date(health.checkedAt).toLocaleTimeString()}</p>
+            </div>
+          </div>
+        ) : (
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            padding: '10px 16px', marginBottom: '20px',
+            background: '#f0fdf4', border: '1px solid #86efac',
+            borderRadius: '10px', color: '#15803d', fontSize: '0.84rem',
+          }}>
+            <CheckCircle2 size={16} />
+            <span>All services healthy — Database, Redis, and SMTP are operational. Checked at {new Date(health.checkedAt).toLocaleTimeString()}</span>
+          </div>
+        )
+      )}
+
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '60px', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)' }}>
           <Loader2 size={24} className="animate-spin" />
@@ -130,10 +192,10 @@ export default function DashboardPage() {
               <div className="metric-header">
                 <span className="metric-label">Total Users</span>
               </div>
-              <div className="metric-value">{users.length.toLocaleString()}</div>
+              <div className="metric-value">{(stats?.totalUsers ?? users.length).toLocaleString()}</div>
               <div className="metric-footer text-success">
                 <ArrowUpRight size={14} className="trend-icon" />
-                <span>{users.filter(u => u.accountStatus === 'ACTIVE').length} active</span>
+                <span>{stats?.activeInvestors ?? users.filter(u => u.accountStatus === 'ACTIVE').length} active investors</span>
               </div>
             </div>
 
@@ -142,10 +204,10 @@ export default function DashboardPage() {
               <div className="metric-header">
                 <span className="metric-label">Total Deposits (Approved)</span>
               </div>
-              <div className="metric-value">${totalDepositedApproved.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-value">${parseFloat(stats?.totalDeposits ?? String(totalDepositedApproved)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               <div className="metric-footer text-success">
                 <ArrowUpRight size={14} className="trend-icon" />
-                <span>{deposits.filter(d => d.status === 'APPROVED').length} verified deposits</span>
+                <span>+${parseFloat(stats?.todayDeposits ?? '0').toLocaleString('en-US', { minimumFractionDigits: 2 })} today</span>
               </div>
             </div>
 
@@ -154,22 +216,22 @@ export default function DashboardPage() {
               <div className="metric-header">
                 <span className="metric-label">Total Withdrawals (Approved)</span>
               </div>
-              <div className="metric-value">${totalWithdrawn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-value">${parseFloat(stats?.totalWithdrawals ?? String(totalWithdrawn)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               <div className="metric-footer text-success">
                 <ArrowUpRight size={14} className="trend-icon" />
-                <span>{withdrawals.filter(w => w.status === 'APPROVED').length} processed</span>
+                <span>+${parseFloat(stats?.todayWithdrawals ?? '0').toLocaleString('en-US', { minimumFractionDigits: 2 })} today</span>
               </div>
             </div>
 
-            {/* Metric 4: Net Platform AUM */}
+            {/* Metric 4: Total Compounding Growth */}
             <div className="metric-card">
               <div className="metric-header">
-                <span className="metric-label">Net Platform AUM</span>
+                <span className="metric-label">Total Compounded Interest</span>
               </div>
-              <div className="metric-value">${(totalDepositedApproved - totalWithdrawn).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div className="metric-value">${parseFloat(stats?.totalWalletGrowth ?? '0').toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               <div className="metric-footer text-success">
                 <ArrowUpRight size={14} className="trend-icon" />
-                <span>Assets Under Management</span>
+                <span>+${parseFloat(stats?.todayWalletGrowth ?? '0').toLocaleString('en-US', { minimumFractionDigits: 2 })} today (1% cron)</span>
               </div>
             </div>
 
@@ -182,9 +244,9 @@ export default function DashboardPage() {
               <div className="metric-header">
                 <span className="metric-label">Pending Deposits</span>
               </div>
-              <div className="metric-value">{pendingDeposits.length}</div>
+              <div className="metric-value">{stats?.pendingDeposits ?? pendingDeposits.length}</div>
               <div className="metric-footer text-warning">
-                <span>{pendingDeposits.length > 0 ? 'Requires approval' : 'All clear'}</span>
+                <span>{(stats?.pendingDeposits ?? pendingDeposits.length) > 0 ? 'Requires approval' : 'All clear'}</span>
               </div>
             </div>
 
@@ -197,9 +259,9 @@ export default function DashboardPage() {
               <div className="metric-header">
                 <span className="metric-label">Pending Withdrawals</span>
               </div>
-              <div className="metric-value">{pendingWithdrawals.length}</div>
+              <div className="metric-value">{stats?.pendingWithdrawals ?? pendingWithdrawals.length}</div>
               <div className="metric-footer text-warning">
-                <span>{pendingWithdrawals.length > 0 ? 'Requires approval' : 'All clear'}</span>
+                <span>{(stats?.pendingWithdrawals ?? pendingWithdrawals.length) > 0 ? 'Requires approval' : 'All clear'}</span>
               </div>
             </div>
           </section>
@@ -213,24 +275,24 @@ export default function DashboardPage() {
               </div>
               <div className="activity-metrics">
                 <div className="activity-metric">
-                  <span className="activity-label">Total Registered Users</span>
-                  <span className="activity-value">{users.length}</span>
-                  <span className="activity-trend text-success">{users.filter(u => u.accountStatus === 'ACTIVE').length} active</span>
+                  <span className="activity-label">Today's Deposit Inflow</span>
+                  <span className="activity-value">${parseFloat(stats?.todayDeposits ?? '0').toFixed(2)}</span>
+                  <span className="activity-trend text-success">Approved today</span>
                 </div>
                 <div className="activity-metric">
-                  <span className="activity-label">All-Time Deposit Requests</span>
-                  <span className="activity-value">{deposits.length}</span>
-                  <span className="activity-trend text-success">{deposits.filter(d => d.status === 'APPROVED').length} approved</span>
+                  <span className="activity-label">Today's Withdrawal Outflow</span>
+                  <span className="activity-value">${parseFloat(stats?.todayWithdrawals ?? '0').toFixed(2)}</span>
+                  <span className="activity-trend text-danger">Approved today</span>
                 </div>
                 <div className="activity-metric">
-                  <span className="activity-label">All-Time Withdrawal Requests</span>
-                  <span className="activity-value">{withdrawals.length}</span>
-                  <span className="activity-trend text-danger">{withdrawals.filter(w => w.status === 'REJECTED').length} rejected</span>
+                  <span className="activity-label">Today's Compounded Growth</span>
+                  <span className="activity-value">${parseFloat(stats?.todayWalletGrowth ?? '0').toFixed(2)}</span>
+                  <span className="activity-trend text-success">Daily 1% credited</span>
                 </div>
                 <div className="activity-metric">
-                  <span className="activity-label">Suspended Accounts</span>
-                  <span className="activity-value">{users.filter(u => u.accountStatus === 'SUSPENDED').length}</span>
-                  <span className="status-pill status-stable">Review</span>
+                  <span className="activity-label">Active Investors</span>
+                  <span className="activity-value">{stats?.activeInvestors ?? 0}</span>
+                  <span className="status-pill status-stable">Balance &gt; 0</span>
                 </div>
               </div>
             </section>

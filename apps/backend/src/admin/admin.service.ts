@@ -852,4 +852,113 @@ export class AdminService {
       totalCreditedUsdt: totalCredited.toString(),
     };
   }
+
+  /**
+   * Retrieves high-level dashboard statistics and summary metrics for admins.
+   */
+  async getDashboardStats() {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    const [
+      totalUsers,
+      activeInvestors,
+      totalDepositAgg,
+      todayDepositAgg,
+      pendingDepositCount,
+      totalWithdrawalAgg,
+      todayWithdrawalAgg,
+      pendingWithdrawalCount,
+      totalGrowthAgg,
+      todayGrowthAgg,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.wallet.count({ where: { currentBalance: { gt: 0 } } }),
+      this.prisma.deposit.aggregate({
+        where: { status: 'APPROVED' },
+        _sum: { amount: true },
+      }),
+      this.prisma.deposit.aggregate({
+        where: { status: 'APPROVED', createdAt: { gte: today } },
+        _sum: { amount: true },
+      }),
+      this.prisma.deposit.count({ where: { status: 'PENDING' } }),
+      this.prisma.withdrawal.aggregate({
+        where: { status: 'APPROVED' },
+        _sum: { requestedAmount: true },
+      }),
+      this.prisma.withdrawal.aggregate({
+        where: { status: 'APPROVED', createdAt: { gte: today } },
+        _sum: { requestedAmount: true },
+      }),
+      this.prisma.withdrawal.count({ where: { status: 'PENDING' } }),
+      this.prisma.dailyCompounding.aggregate({
+        _sum: { interestAmount: true },
+      }),
+      this.prisma.dailyCompounding.aggregate({
+        where: { executionDate: { gte: today } },
+        _sum: { interestAmount: true },
+      }),
+    ]);
+
+    return {
+      totalUsers,
+      activeInvestors,
+      totalDeposits: (totalDepositAgg._sum.amount || 0).toString(),
+      todayDeposits: (todayDepositAgg._sum.amount || 0).toString(),
+      pendingDeposits: pendingDepositCount,
+      totalWithdrawals: (totalWithdrawalAgg._sum.requestedAmount || 0).toString(),
+      todayWithdrawals: (todayWithdrawalAgg._sum.requestedAmount || 0).toString(),
+      pendingWithdrawals: pendingWithdrawalCount,
+      totalWalletGrowth: (totalGrowthAgg._sum.interestAmount || 0).toString(),
+      todayWalletGrowth: (todayGrowthAgg._sum.interestAmount || 0).toString(),
+    };
+  }
+
+  /**
+   * Checks the live connectivity of database, Redis, and SMTP mail.
+   * Each check is independent — one failing does not affect the others.
+   * Returns 'healthy' | 'degraded' for each service, plus a timestamp.
+   */
+  async getHealthStatus(): Promise<{
+    database: 'healthy' | 'degraded';
+    redis: 'healthy' | 'degraded';
+    mail: 'healthy' | 'degraded';
+    checkedAt: string;
+  }> {
+    // ── Database (PostgreSQL) ───────────────────────────────────────────────
+    let database: 'healthy' | 'degraded' = 'degraded';
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+      database = 'healthy';
+    } catch (err: any) {
+      console.error('[HealthCheck] Database check failed:', err?.message || err);
+    }
+
+    // ── Redis ───────────────────────────────────────────────────────────────
+    let redis: 'healthy' | 'degraded' = 'degraded';
+    try {
+      const pong = await this.redisService.getClient().ping();
+      if (pong === 'PONG') redis = 'healthy';
+    } catch (err: any) {
+      console.error('[HealthCheck] Redis check failed:', err?.message || err);
+    }
+
+    // ── SMTP Mail ────────────────────────────────────────────────────────────
+    let mail: 'healthy' | 'degraded' = 'degraded';
+    try {
+      await this.mailService.verifyTransporter();
+      mail = 'healthy';
+    } catch (err: any) {
+      console.error('[HealthCheck] Mail check failed:', err?.message || err);
+    }
+
+    return {
+      database,
+      redis,
+      mail,
+      checkedAt: new Date().toISOString(),
+    };
+  }
 }
+

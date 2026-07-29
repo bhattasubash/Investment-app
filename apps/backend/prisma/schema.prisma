@@ -99,7 +99,14 @@ model User {
   referralCode  String        @unique @db.VarChar(20)
   referredBy    String?       @db.Uuid
   accountStatus AccountStatus @default(ACTIVE)
-  currentRank   Int           @default(1)
+
+  // ── Rank fields (maintained by the RankService cron — do NOT update manually) ──
+  // 0 = unranked (no qualification met), 1–7 = achieved rank level.
+  currentRank          Int @default(0)
+  // Count of directly-referred users who have ≥1 APPROVED deposit (qualifying members).
+  directQualifyingCount Int @default(0)
+  // Total qualifying investors in the entire downline at any depth.
+  totalTeamSize        Int @default(0)
 
   // ── 2FA (TOTP / Google Authenticator) ──
   // totpSecret is AES-256-GCM encrypted at the application layer using
@@ -125,9 +132,11 @@ model User {
   notifications     Notification[]
   compoundings      DailyCompounding[]
   deviceTokens      DeviceToken[]
+  rankHistory       RankHistory[]
 
   @@index([referredBy])
   @@index([accountStatus])
+  @@index([currentRank])
   @@index([createdAt])
   @@map("users")
 }
@@ -354,4 +363,23 @@ model DeviceToken {
 
   @@index([userId])
   @@map("device_tokens")
+}
+
+/// Immutable rank change history per user.
+/// Written by RankService each time a user's rank changes (upgrade or downgrade).
+/// Never updated or deleted — provides full audit trail for FR-RANK-ADM-005.
+model RankHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  previousRank  Int      // rank before this change
+  newRank       Int      // rank after this change
+  changeReason  String   @db.VarChar(20) // "UPGRADE" | "DOWNGRADE" | "INIT"
+  triggeredBy   String   @db.VarChar(20) // "CRON" | "MANUAL_ADMIN"
+  createdAt     DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("rank_history")
 }

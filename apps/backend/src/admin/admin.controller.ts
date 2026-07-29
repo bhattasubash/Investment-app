@@ -1,5 +1,6 @@
 import { Controller, Post, Get, Put, Body, Param, Res, UseGuards, UseInterceptors, BadRequestException, Inject } from '@nestjs/common';
 import { AdminService } from './admin.service';
+import { RankService } from '../rank/rank.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -11,7 +12,10 @@ import * as express from 'express';
 @Controller('admin')
 @UseGuards(ThrottlerGuard)
 export class AdminController {
-  constructor(@Inject(AdminService) private adminService: AdminService) {}
+  constructor(
+    @Inject(AdminService) private adminService: AdminService,
+    @Inject(RankService) private rankService: RankService,
+  ) {}
 
   private setTokenCookies(res: express.Response, accessToken: string) {
     const isProduction = process.env.NODE_ENV === 'production';
@@ -288,4 +292,82 @@ export class AdminController {
       data: result,
     };
   }
+  // ─── Admin Rank Management Endpoints (FR-RANK-ADM-001 to FR-RANK-ADM-005) ───
+
+  /**
+   * GET /admin/api/ranks
+   * Returns all users with their current rank, directQualifyingCount, and totalTeamSize.
+   * Supports FR-RANK-ADM-001 (view all user ranks) and FR-RANK-ADM-002 (qualification progress).
+   */
+  @Get('api/ranks')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async getAllRanks() {
+    const data = await this.rankService.getAllUsersRankData();
+    return { success: true, data };
+  }
+
+  /**
+   * GET /admin/api/ranks/:userId/history
+   * Returns the complete rank change history for a specific user.
+   * Supports FR-RANK-ADM-005 (view complete rank history).
+   */
+  @Get('api/ranks/:userId/history')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async getUserRankHistory(@Param('userId') userId: string) {
+    const history = await this.rankService.getUserRankHistory(userId);
+    return { success: true, data: history };
+  }
+
+  /**
+   * POST /admin/api/ranks/recalculate
+   * Manually triggers a full rank recalculation across all users.
+   * Supports FR-RANK-ADM-003 (auto upgrade) and FR-RANK-ADM-004 (auto downgrade).
+   * Only SUPER_ADMIN may trigger this to prevent abuse.
+   */
+  @Post('api/ranks/recalculate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @UseInterceptors(AuditLogInterceptor)
+  async manualRecalculateRanks(@CurrentUser('userId') adminId: string) {
+    const result = await this.rankService.triggerManualRecalculation(adminId);
+    return {
+      success: true,
+      message: `Rank recalculation complete. Upgrades: ${result.upgrades}, Downgrades: ${result.downgrades}, Unchanged: ${result.unchanged}.`,
+      data: result,
+    };
+  }
+
+  /**
+   * GET /admin/stats
+   * Returns high-level platform statistics (deposits, withdrawals, users, compounding growth).
+   */
+  @Get('stats')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async getDashboardStats() {
+    const stats = await this.adminService.getDashboardStats();
+    return { success: true, data: stats };
+  }
+
+  /**
+   * GET /admin/health
+   * Returns live service health for database, Redis, and SMTP mail.
+   * Each service is checked independently; one degraded service does not mask others.
+   * Requires admin authentication so health details are not publicly exposed.
+   */
+  @Get('health')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async getHealth() {
+    const status = await this.adminService.getHealthStatus();
+    const allHealthy = Object.values(status).every(v => v === 'healthy' || typeof v !== 'string' || v === status.checkedAt);
+    return {
+      success: true,
+      healthy: status.database === 'healthy' && status.redis === 'healthy' && status.mail === 'healthy',
+      data: status,
+    };
+  }
 }
+

@@ -9,6 +9,7 @@ import {
   ArrowUpCircle,
   Users,
   Share2,
+  Trophy,
   LogOut,
   Menu,
   X,
@@ -91,6 +92,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       name: 'Referral',
       href: '/referrals',
       icon: <Share2 className="nav-icon" />,
+    },
+    {
+      name: 'Ranks',
+      href: '/ranks',
+      icon: <Trophy className="nav-icon" />,
     },
     {
       name: 'Audit Logs',

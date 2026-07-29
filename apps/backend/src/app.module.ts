@@ -17,9 +17,11 @@ import { CompoundingModule } from './compounding/compounding.module';
 import { ReferralModule } from './referral/referral.module';
 import { NotificationModule } from './notification/notification.module';
 import { AdminModule } from './admin/admin.module';
+import { RankModule } from './rank/rank.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { RedisThrottlerStorage } from './common/throttler-storage/redis-throttler-storage';
 import { ScheduleModule } from '@nestjs/schedule';
+import { MarketModule } from './market/market.module';
 
 @Module({
   imports: [
@@ -50,6 +52,8 @@ import { ScheduleModule } from '@nestjs/schedule';
     ReferralModule,
     NotificationModule,
     AdminModule,
+    RankModule,
+    MarketModule,
   ],
   controllers: [AppController],
   providers: [AppService],

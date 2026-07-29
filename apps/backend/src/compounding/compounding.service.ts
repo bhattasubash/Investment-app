@@ -1,6 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { NotificationService } from '../notification/notification.service';
 import { Cron } from '@nestjs/schedule';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
@@ -11,12 +12,14 @@ export class CompoundingService {
   constructor(
     @Inject(PrismaService) private prisma: PrismaService,
     @Inject(RedisService) private redisService: RedisService,
+    @Inject(NotificationService) private notificationService: NotificationService,
   ) {}
 
   /**
    * Automates daily 1% compounding growth at midnight UTC.
    * Leverages Redis distributed locks to ensure single-instance execution
    * and unique database constraints to prevent double-compounding.
+   * Writes an audit log entry on completion and notifies each user.
    */
   @Cron('0 0 * * *') // Midnight UTC
   async runDailyCompounding() {
@@ -49,12 +52,13 @@ export class CompoundingService {
 
     let successCount = 0;
     let failCount = 0;
+    const notifiedUserIds: string[] = [];
 
     const rate = new Prisma.Decimal(String(DAILY_COMPOUNDING_RATE_RATIO)); // 1% daily interest
 
     for (const wallet of wallets) {
       try {
-        await this.prisma.$transaction(async (tx) => {
+        const result = await this.prisma.$transaction(async (tx) => {
           // Lock the specific wallet row to block concurrent mutations during compounding
           await tx.$executeRaw`SELECT * FROM wallets WHERE id = ${wallet.id}::uuid FOR UPDATE`;
 
@@ -63,7 +67,7 @@ export class CompoundingService {
           });
 
           if (!activeWallet || activeWallet.currentBalance.lessThanOrEqualTo(0)) {
-            return;
+            return null;
           }
 
           const previousBalance = activeWallet.currentBalance;
@@ -104,9 +108,22 @@ export class CompoundingService {
               description: `Daily 1% compounded growth interest credited.`,
             },
           });
+
+          return { userId: wallet.userId, interest: interest.toFixed(4), newBalance: newBalance.toFixed(4) };
         });
 
-        successCount++;
+        if (result) {
+          successCount++;
+          notifiedUserIds.push(result.userId);
+
+          // Notify user of their daily compounding credit (fire-and-forget)
+          this.notificationService.createNotification(
+            result.userId,
+            'WALLET_UPDATE' as any,
+            'Daily Compound Interest Credited',
+            `Your daily 1% compound interest of $${result.interest} USDT has been credited. Your new balance is $${result.newBalance} USDT.`,
+          ).catch(err => console.error(`[Compounding] Notification failed for user ${result.userId}:`, err?.message));
+        }
       } catch (err: any) {
         // Log individual errors (e.g. duplicate unique index violation on compounding date)
         // without halting the entire compounding batch execution for other users.
@@ -116,5 +133,18 @@ export class CompoundingService {
     }
 
     console.log(`[Compounding] Completed daily run: ${successCount} successful, ${failCount} failed.`);
+
+    // 3. Write audit log for the entire cron run
+    await this.prisma.auditLog.create({
+      data: {
+        eventType: 'CRON_COMPOUNDING_COMPLETED',
+        description: `Daily compounding cron completed for ${todayStr}. Success: ${successCount}, Failed: ${failCount}, Total wallets: ${wallets.length}.`,
+        result: failCount === 0 ? 'SUCCESS' : 'FAILURE',
+        remarks: failCount > 0
+          ? `${failCount} of ${wallets.length} wallets failed to compound. ${successCount} were processed successfully. Check server logs for details.`
+          : `All ${successCount} wallets compounded successfully.`,
+      },
+    });
   }
 }
+

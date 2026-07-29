@@ -27,10 +27,43 @@ interface DashboardMetrics {
   lockDaysRemaining: number;
 }
 
+interface MarketAsset {
+  symbol: string;
+  name: string;
+  pair: string;
+  price: string;
+  change: string;
+  isNegative: boolean;
+  logo: string;
+}
+
+const FALLBACK_MARKET: MarketAsset[] = [
+  { symbol: 'BTC', name: 'BTC', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=024' },
+  { symbol: 'ETH', name: 'ETH', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/ethereum-eth-logo.svg?v=024' },
+  { symbol: 'SOL', name: 'SOL', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/solana-sol-logo.svg?v=024' },
+  { symbol: 'XRP', name: 'XRP', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/xrp-xrp-logo.svg?v=024' },
+  { symbol: 'LTC', name: 'LTC', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/litecoin-ltc-logo.svg?v=024' },
+  { symbol: 'BCH', name: 'BCH', pair: '/USDT', price: '—', change: '—', isNegative: false, logo: 'https://cryptologos.cc/logos/bitcoin-cash-bch-logo.svg?v=024' },
+];
+
+const COIN_IDS = 'bitcoin,ethereum,solana,ripple,litecoin,bitcoin-cash';
+const COINGECKO_URL = `https://api.coingecko.com/api/v3/simple/price?ids=${COIN_IDS}&vs_currencies=usd&include_24hr_change=true`;
+
+const COIN_MAP: Record<string, { symbol: string; name: string; logo: string }> = {
+  bitcoin:        { symbol: 'BTC', name: 'BTC', logo: 'https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=024' },
+  ethereum:       { symbol: 'ETH', name: 'ETH', logo: 'https://cryptologos.cc/logos/ethereum-eth-logo.svg?v=024' },
+  solana:         { symbol: 'SOL', name: 'SOL', logo: 'https://cryptologos.cc/logos/solana-sol-logo.svg?v=024' },
+  ripple:         { symbol: 'XRP', name: 'XRP', logo: 'https://cryptologos.cc/logos/xrp-xrp-logo.svg?v=024' },
+  litecoin:       { symbol: 'LTC', name: 'LTC', logo: 'https://cryptologos.cc/logos/litecoin-ltc-logo.svg?v=024' },
+  'bitcoin-cash': { symbol: 'BCH', name: 'BCH', logo: 'https://cryptologos.cc/logos/bitcoin-cash-bch-logo.svg?v=024' },
+};
+
 export default function DashboardPage() {
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [marketAssets, setMarketAssets] = useState<MarketAsset[]>(FALLBACK_MARKET);
   const [isLoading, setIsLoading] = useState(true);
+  const [marketError, setMarketError] = useState(false);
 
   useEffect(() => {
     const fetchMetrics = async () => {
@@ -43,7 +76,21 @@ export default function DashboardPage() {
         setIsLoading(false);
       }
     };
+
+    const fetchLiveMarket = async () => {
+      try {
+        const assets = await api.get<MarketAsset[]>('/market/prices');
+        if (Array.isArray(assets) && assets.length > 0) {
+          setMarketAssets(assets);
+          setMarketError(false);
+        }
+      } catch {
+        setMarketError(true);
+      }
+    };
+
     fetchMetrics();
+    fetchLiveMarket();
   }, []);
 
   const handleToggleBalance = () => {
@@ -57,63 +104,6 @@ export default function DashboardPage() {
   const handleWithdraw = () => {
     window.location.href = '/withdraw';
   };
-
-  const marketAssets = [
-    {
-      symbol: 'BTC',
-      name: 'BTC',
-      pair: '/USDT',
-      price: '61,800.00',
-      change: '-1.87%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=024',
-    },
-    {
-      symbol: 'ETH',
-      name: 'ETH',
-      pair: '/USDT',
-      price: '1,727.83',
-      change: '-1.71%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/ethereum-eth-logo.svg?v=024',
-    },
-    {
-      symbol: 'BCH',
-      name: 'BCH',
-      pair: '/USDT',
-      price: '232.40',
-      change: '-2.68%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/bitcoin-cash-bch-logo.svg?v=024',
-    },
-    {
-      symbol: 'SOL',
-      name: 'SOL',
-      pair: '/USDT',
-      price: '77.06',
-      change: '-2.52%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/solana-sol-logo.svg?v=024',
-    },
-    {
-      symbol: 'LTC',
-      name: 'LTC',
-      pair: '/USDT',
-      price: '43.50',
-      change: '-0.34%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/litecoin-ltc-logo.svg?v=024',
-    },
-    {
-      symbol: 'XRP',
-      name: 'XRP',
-      pair: '/USDT',
-      price: '1.0848',
-      change: '-1.41%',
-      isNegative: true,
-      logo: 'https://cryptologos.cc/logos/xrp-xrp-logo.svg?v=024',
-    },
-  ];
 
   if (isLoading) {
     return (
@@ -217,9 +207,7 @@ export default function DashboardPage() {
           <div className={styles.marketCard}>
             <div className={styles.marketHeader}>
               <h3 className={styles.marketTitle}>Market Watch</h3>
-              <a className={styles.marketLink} href="#">
-                View more
-              </a>
+              <span className={styles.marketLink}>{marketError ? 'Using fallback' : 'Live prices'}</span>
             </div>
             <div className={styles.marketList}>
               {marketAssets.map((asset) => (

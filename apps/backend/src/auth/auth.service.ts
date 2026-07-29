@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException, Inject } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException, ConflictException, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { JwtService } from '@nestjs/jwt';
@@ -94,8 +94,14 @@ export class AuthService {
     };
   }
 
+  // ─── Account lockout constants ─────────────────────────────────────────────
+  private static readonly MAX_LOGIN_ATTEMPTS = 5;
+  private static readonly LOCKOUT_WINDOW_SECONDS = 15 * 60; // 15 minutes
+
   /**
-   * Authenticates a user, enforcing single-device session validation.
+   * Authenticates a user with account lockout after 5 consecutive failed attempts.
+   * Failed attempt count is stored in Redis and cleared on successful login.
+   * Sends a push + email notification when a login occurs from a new session.
    */
   async login(input: LoginInput) {
     const user = await this.prisma.user.findUnique({
@@ -116,15 +122,82 @@ export class AuthService {
       });
     }
 
-    const passwordValid = await bcrypt.compare(input.password, user.passwordHash);
-    if (!passwordValid) {
+    // ── Account lockout check ───────────────────────────────────────────────
+    const lockKey = `login:lock:${user.id}`;
+    const attemptsKey = `login:attempts:${user.id}`;
+    const isLocked = await this.redisService.get(lockKey);
+
+    if (isLocked) {
+      const ttl = await this.redisService.getClient().ttl(lockKey);
+      const minutes = Math.ceil(ttl / 60);
       throw new UnauthorizedException({
-        message: 'Invalid email address or password.',
+        message: `Account temporarily locked due to too many failed login attempts. Try again in ${minutes} minute${minutes !== 1 ? 's' : ''}.`,
+        errorCode: 'ERR_AUTH_009',
+      });
+    }
+
+    const passwordValid = await bcrypt.compare(input.password, user.passwordHash);
+
+    if (!passwordValid) {
+      // Increment failed attempt counter
+      const client = this.redisService.getClient();
+      const attempts = await client.incr(attemptsKey);
+      // Set/refresh expiry on the attempts key
+      await client.expire(attemptsKey, AuthService.LOCKOUT_WINDOW_SECONDS);
+
+      const remaining = AuthService.MAX_LOGIN_ATTEMPTS - attempts;
+
+      if (attempts >= AuthService.MAX_LOGIN_ATTEMPTS) {
+        // Lock the account
+        await this.redisService.set(lockKey, '1', AuthService.LOCKOUT_WINDOW_SECONDS);
+        await client.del(attemptsKey);
+
+        // Write audit log
+        await this.prisma.auditLog.create({
+          data: {
+            eventType: 'ACCOUNT_LOCKED',
+            userId: user.id,
+            description: `Account locked after ${AuthService.MAX_LOGIN_ATTEMPTS} consecutive failed login attempts for ${user.email}.`,
+            result: 'FAILURE',
+          },
+        });
+
+        throw new UnauthorizedException({
+          message: `Account locked for 15 minutes after ${AuthService.MAX_LOGIN_ATTEMPTS} failed attempts. Check your email if you need to reset your password.`,
+          errorCode: 'ERR_AUTH_009',
+        });
+      }
+
+      throw new UnauthorizedException({
+        message: `Invalid email address or password. ${remaining} attempt${remaining !== 1 ? 's' : ''} remaining before account lock.`,
         errorCode: 'ERR_AUTH_001',
       });
     }
 
+    // ── Login successful — clear lockout state ──────────────────────────────
+    await this.redisService.del(attemptsKey);
+    await this.redisService.del(lockKey);
+
+    // ── Generate session ────────────────────────────────────────────────────
     const tokens = await this.generateUserSession(user.id, user.email, 'USER');
+
+    // ── New-device notification (fire-and-forget) ──────────────────────────
+    // Notify user of login so they can detect unauthorised access
+    this.mailService.sendStyledMail({
+      to: user.email,
+      subject: 'New Login Detected — FundNest',
+      title: 'New Login to Your Account',
+      bodyContent: `
+        <p>Hello ${user.fullName},</p>
+        <p>A new login was detected on your FundNest account.</p>
+        <p><strong>Time:</strong> ${new Date().toUTCString()}</p>
+        <p>If this was you, no action is needed. If you did not log in, please reset your password immediately.</p>
+      `,
+      text: `Hello ${user.fullName},\n\nA new login was detected on your FundNest account at ${new Date().toUTCString()}.\n\nIf this was not you, reset your password immediately.`,
+      buttonText: 'Reset Password',
+      buttonUrl: `${this.configService.get<string>('WEB_APP_URL') || 'http://localhost:3000'}/forgot-password`,
+    }).catch(err => console.error('[AuthService] Login notification email failed:', err?.message));
+
     return {
       user: {
         id: user.id,
@@ -301,8 +374,49 @@ export class AuthService {
    * Stubbed forgot password email trigger. Logs tokens to standard output.
    */
   async forgotPassword(email: string) {
+    // ── Per-email OTP rate limit ─────────────────────────────────────────────
+    // Maximum 3 password-reset emails per email address per 10-minute window.
+    // This is enforced using an atomic Redis counter keyed to the normalised
+    // email so it cannot be bypassed by rotating source IPs.
+    // ─────────────────────────────────────────────────────────────────────────
+    const OTP_RATE_LIMIT_MAX     = 3;
+    const OTP_RATE_LIMIT_WINDOW  = 10 * 60; // 10 minutes in seconds
+    const normalizedEmail        = email.trim().toLowerCase();
+    const rateLimitKey           = `otp:rate:${normalizedEmail}`;
+
+    const requestCount = await this.redisService.increment(rateLimitKey, OTP_RATE_LIMIT_WINDOW);
+
+    if (requestCount > OTP_RATE_LIMIT_MAX) {
+      const remainingTtl = await this.redisService.ttl(rateLimitKey);
+      const remainingMins = Math.ceil(remainingTtl / 60);
+
+      // Write audit log for visibility even when user account may not exist
+      const user = await this.prisma.user.findUnique({ where: { email: normalizedEmail } });
+      if (user) {
+        await this.prisma.auditLog.create({
+          data: {
+            eventType: 'OTP_RATE_LIMITED',
+            userId: user.id,
+            description: `Password reset rate limit exceeded for ${normalizedEmail}. Attempt ${requestCount}/${OTP_RATE_LIMIT_MAX}. Next request allowed in ~${remainingMins} minute(s).`,
+            result: 'FAILURE',
+          },
+        });
+      }
+
+      console.warn(`[AuthService] OTP rate limit hit for email: ${normalizedEmail} — attempt ${requestCount}, TTL remaining: ${remainingTtl}s`);
+
+      throw new HttpException(
+        {
+          message: `Too many password reset requests. Please wait approximately ${remainingMins} minute(s) before trying again.`,
+          errorCode: 'ERR_AUTH_OTP_RATE_LIMIT',
+          retryAfterSeconds: remainingTtl,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
@@ -392,6 +506,61 @@ export class AuthService {
 
     // Invalidate reset token and terminate active sessions immediately for security
     await this.redisService.del(`password-reset:${token}`);
+    await this.invalidateUserSessions(userId);
+  }
+
+  /**
+   * Changes a user's password after verifying the current password.
+   * Invalidates all active sessions on success so the user must re-login everywhere.
+   * Writes an audit log entry on both success and failure.
+   */
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, passwordHash: true, fullName: true },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException({ message: 'User not found.', errorCode: 'ERR_AUTH_001' });
+    }
+
+    const isCurrentValid = await bcrypt.compare(currentPassword, user.passwordHash);
+
+    if (!isCurrentValid) {
+      // Audit the failed attempt
+      await this.prisma.auditLog.create({
+        data: {
+          eventType: 'PASSWORD_CHANGE_FAILED',
+          userId,
+          description: `Failed password change attempt for ${user.email} — incorrect current password.`,
+          result: 'FAILURE',
+        },
+      });
+      throw new BadRequestException({
+        message: 'The current password you entered is incorrect.',
+        errorCode: 'ERR_AUTH_010',
+      });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 12);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash: newHash },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          eventType: 'PASSWORD_CHANGED',
+          userId,
+          description: `Password changed successfully for ${user.email}.`,
+          result: 'SUCCESS',
+        },
+      });
+    });
+
+    // Terminate all active sessions — user must re-login with the new password
     await this.invalidateUserSessions(userId);
   }
 }

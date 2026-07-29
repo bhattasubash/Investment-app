@@ -38,6 +38,10 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return this.client;
   }
 
+  async ping(): Promise<string> {
+    return this.client.ping();
+  }
+
   async get(key: string): Promise<string | null> {
     return this.client.get(key);
   }
@@ -54,6 +58,32 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async del(key: string): Promise<void> {
     await this.client.del(key);
+  }
+
+  /**
+   * Atomically increments a counter key and sets its TTL on the FIRST increment
+   * (i.e. when the key does not yet exist). Subsequent increments on an already-
+   * expiring key do NOT reset the TTL, so the window is a fixed sliding window
+   * anchored to the first event.
+   *
+   * Returns the new value of the counter after incrementing.
+   */
+  async increment(key: string, ttlSeconds: number): Promise<number> {
+    const newValue = await this.client.incr(key);
+    if (newValue === 1) {
+      // First occurrence — set the expiry window now
+      await this.client.expire(key, ttlSeconds);
+    }
+    return newValue;
+  }
+
+  /**
+   * Returns the remaining time-to-live (in seconds) for a key.
+   * Returns -1 if the key exists but has no TTL.
+   * Returns -2 if the key does not exist.
+   */
+  async ttl(key: string): Promise<number> {
+    return this.client.ttl(key);
   }
 
   /**

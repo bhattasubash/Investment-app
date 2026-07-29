@@ -48,8 +48,8 @@ export class MailService implements OnModuleInit {
       await this.transporter.verify();
       console.log('✅ SMTP Mail Transporter verified and ready.');
     } catch (err: any) {
-      console.error('❌ SMTP Mail Connection failed:', err.message || err);
-      throw new Error(`SMTP Mail Connection failed: ${err.message}`);
+      console.error('⚠️ [MailService] SMTP connection verification failed:', err.message || err);
+      console.warn('⚠️ [MailService] Email delivery will be unavailable until SMTP credentials are corrected. Server will continue.');
     }
   }
 
@@ -102,6 +102,15 @@ export class MailService implements OnModuleInit {
       </body>
       </html>
     `;
+  }
+
+  /**
+   * Public health-check probe: calls nodemailer's transporter.verify()
+   * which opens a real SMTP connection and checks credentials.
+   * Throws on failure (caller decides what to do); resolves silently if healthy.
+   */
+  async verifyTransporter(): Promise<void> {
+    await this.transporter.verify();
   }
 
   async sendMail(options: {

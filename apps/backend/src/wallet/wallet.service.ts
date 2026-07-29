@@ -38,15 +38,23 @@ export class WalletService {
       _sum: { requestedAmount: true },
     });
 
+    // Today's compounding growth (credited by the midnight cron)
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const todayGrowthAgg = await this.prisma.dailyCompounding.aggregate({
+      where: { userId, executionDate: { gte: today } },
+      _sum: { interestAmount: true },
+    });
+
     return {
       currentBalance: wallet.currentBalance.toString(),
       totalDeposited: (depositAgg._sum.amount || 0).toString(),
       totalWithdrawn: (withdrawalAgg._sum.requestedAmount || 0).toString(),
-      todaysGrowth: '0.00000000', // Place holder, compounding CRON calculates this daily
+      todaysGrowth: (todayGrowthAgg._sum.interestAmount || 0).toString(),
       totalCompoundedGrowth: (growthAgg._sum.interestAmount || 0).toString(),
-      pendingReferralEarnings: wallet.pendingReferral.toString(),
-      totalCreditedReferralEarnings: wallet.totalReferralEarned.toString(),
-      availableWithdrawalBalance: wallet.currentBalance.toString(), // Subject to 90-day lock check inside withdraw controller
+      pendingReferral: wallet.pendingReferral.toString(),
+      totalReferralEarned: wallet.totalReferralEarned.toString(),
+      availableWithdrawalBalance: wallet.currentBalance.toString(),
     };
   }
 

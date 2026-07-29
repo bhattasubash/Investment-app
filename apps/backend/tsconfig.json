@@ -21,8 +21,9 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false
   },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test*.js"],
   "ts-node": {
     "transpileOnly": true
   }
 }
-
